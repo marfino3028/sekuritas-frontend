@@ -6,7 +6,7 @@
       <div class="absolute -bottom-12 -left-6 w-36 h-36 rounded-full bg-accent-300/20 blur-2xl"></div>
       <div class="relative">
         <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide mb-4">Verifikasi Akun</span>
-        <h1 class="text-3xl lg:text-4xl font-display font-extrabold tracking-tight">Verifikasi KYC</h1>
+        <h1 class="text-3xl lg:text-4xl font-display font-bold tracking-brand">Verifikasi KYC</h1>
         <p class="text-white/80 text-sm mt-2 max-w-md">Lengkapi data untuk memulai investasi</p>
       </div>
     </div>
@@ -30,7 +30,7 @@
     <div class="mb-8">
       <div class="flex items-center justify-between mb-2">
         <span class="inline-flex items-center rounded-full bg-primary-50 text-primary-700 px-3 py-1 text-xs font-semibold">Langkah {{ currentStep }} dari {{ totalSteps }}</span>
-        <span class="text-sm font-extrabold text-primary-600">{{ progressPercent }}%</span>
+        <span class="text-sm font-bold text-primary-600">{{ progressPercent }}%</span>
       </div>
       <div class="w-full bg-slate-100 rounded-full h-2.5">
         <div
@@ -68,7 +68,7 @@
     <div class="bg-white rounded-card border border-slate-100 shadow-card overflow-hidden">
       <!-- Step 1: Risk Profile -->
       <div v-if="currentStep === 1" class="p-6 lg:p-8">
-        <h2 class="text-xl font-display font-extrabold tracking-tight text-slate-800 mb-1">Profil Risiko</h2>
+        <h2 class="text-xl font-display font-bold tracking-brand text-slate-800 mb-1">Profil Risiko</h2>
         <p class="text-sm text-slate-500 mb-6">Jawab pertanyaan berikut untuk menentukan profil risiko investasi Anda</p>
 
         <div class="space-y-6">
@@ -97,7 +97,7 @@
 
       <!-- Step 2: KTP Photo -->
       <div v-else-if="currentStep === 2" class="p-6 lg:p-8">
-        <h2 class="text-xl font-display font-extrabold tracking-tight text-slate-800 mb-1">Foto KTP</h2>
+        <h2 class="text-xl font-display font-bold tracking-brand text-slate-800 mb-1">Foto KTP</h2>
         <p class="text-sm text-slate-500 mb-6">Upload foto KTP Anda dengan jelas dan tidak buram</p>
 
         <div class="bg-primary-50 border border-primary-100 rounded-xl p-4 mb-6">
@@ -136,7 +136,7 @@
 
       <!-- Step 3: Selfie -->
       <div v-else-if="currentStep === 3" class="p-6 lg:p-8">
-        <h2 class="text-xl font-display font-extrabold tracking-tight text-slate-800 mb-1">Foto Selfie dengan KTP</h2>
+        <h2 class="text-xl font-display font-bold tracking-brand text-slate-800 mb-1">Foto Selfie dengan KTP</h2>
         <p class="text-sm text-slate-500 mb-6">Upload foto selfie Anda sambil memegang KTP</p>
 
         <div class="bg-accent-50 border border-accent-100 rounded-xl p-4 mb-6">
@@ -174,7 +174,7 @@
 
       <!-- Step 4: Personal Data -->
       <div v-else-if="currentStep === 4" class="p-6 lg:p-8">
-        <h2 class="text-xl font-display font-extrabold tracking-tight text-slate-800 mb-1">Data Pribadi</h2>
+        <h2 class="text-xl font-display font-bold tracking-brand text-slate-800 mb-1">Data Pribadi</h2>
         <p class="text-sm text-slate-500 mb-6">Lengkapi data pribadi sesuai KTP Anda</p>
 
         <div class="space-y-4">
@@ -254,7 +254,7 @@
 
       <!-- Step 5: Bank Data -->
       <div v-else-if="currentStep === 5" class="p-6 lg:p-8">
-        <h2 class="text-xl font-display font-extrabold tracking-tight text-slate-800 mb-1">Data Rekening Bank</h2>
+        <h2 class="text-xl font-display font-bold tracking-brand text-slate-800 mb-1">Data Rekening Bank</h2>
         <p class="text-sm text-slate-500 mb-6">Rekening ini digunakan untuk pencairan dana investasi</p>
 
         <div class="space-y-4">

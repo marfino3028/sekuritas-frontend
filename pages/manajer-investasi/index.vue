@@ -9,7 +9,7 @@
         <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold tracking-wide uppercase backdrop-blur mb-4">
           Peringkat AUM
         </span>
-        <h1 class="font-display font-extrabold tracking-tight text-3xl lg:text-4xl text-white">Manajer Investasi</h1>
+        <h1 class="font-display font-bold tracking-brand text-3xl lg:text-4xl text-white">Manajer Investasi</h1>
         <p class="text-primary-100 text-sm lg:text-base mt-2">
           Daftar manajer investasi terkemuka, diurutkan berdasarkan total dana kelolaan (AUM).
         </p>
@@ -89,7 +89,7 @@
         <!-- Rank badge -->
         <div class="absolute top-4 right-4 z-10">
           <span
-            class="inline-flex items-center justify-center min-w-[2rem] h-7 px-2 rounded-full text-xs font-extrabold shadow-soft"
+            class="inline-flex items-center justify-center min-w-[2rem] h-7 px-2 rounded-full text-xs font-bold shadow-soft"
             :class="rankBadgeClass(idx)"
           >
             #{{ idx + 1 }}
@@ -100,13 +100,13 @@
           <!-- Header -->
           <div class="flex items-start gap-3 mb-4 pr-10">
             <div
-              class="w-11 h-11 rounded-2xl flex items-center justify-center text-white font-extrabold text-base flex-shrink-0 shadow-soft"
+              class="w-11 h-11 rounded-2xl flex items-center justify-center text-white font-bold text-base flex-shrink-0 shadow-soft"
               :style="{ backgroundColor: avatarColor(idx) }"
             >
               {{ initials(mi.investment_manager) }}
             </div>
             <div class="flex-1 min-w-0">
-              <h3 class="font-display text-[15px] font-extrabold tracking-tight text-slate-900 leading-tight group-hover:text-primary-700 transition-colors line-clamp-2">
+              <h3 class="font-display text-[15px] font-bold tracking-brand text-slate-900 leading-tight group-hover:text-primary-700 transition-colors line-clamp-2">
                 {{ mi.investment_manager }}
               </h3>
               <p class="text-xs text-slate-500 mt-1">{{ mi.fund_count }} produk reksa dana</p>
@@ -117,12 +117,12 @@
           <div class="grid grid-cols-2 gap-2.5 mb-4">
             <div class="bg-primary-50/60 rounded-2xl p-3">
               <p class="text-[11px] font-medium text-slate-500 mb-1">Total Dana Kelolaan</p>
-              <p class="text-base font-extrabold tracking-tight text-slate-800">{{ formatAUMShort(mi.total_aum) }}</p>
+              <p class="text-base font-bold tracking-brand text-slate-800">{{ formatAUMShort(mi.total_aum) }}</p>
             </div>
             <div class="bg-accent-50/60 rounded-2xl p-3">
               <p class="text-[11px] font-medium text-slate-500 mb-1">Rata-rata 1 Tahun</p>
               <p
-                class="text-base font-extrabold tracking-tight"
+                class="text-base font-bold tracking-brand"
                 :class="Number(mi.avg_performance_1yr) >= 0 ? 'text-green-600' : 'text-red-500'"
               >
                 {{ formatPercent(Number(mi.avg_performance_1yr) || 0) }}
@@ -193,7 +193,7 @@ const initials = (name: string): string => {
   return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase()
 }
 
-const avatarColors = ['#14365F', '#198754', '#234A74', '#0F3D75', '#157347', '#1F4F87']
+const avatarColors = ['#1D5191', '#E8762E', '#33629C', '#1A4882', '#D06A29', '#1D5191']
 const avatarColor = (idx: number) => avatarColors[idx % avatarColors.length]
 
 const rankBadgeClass = (idx: number): string => {

@@ -71,7 +71,7 @@
 
       <!-- Header -->
       <header>
-        <h1 class="font-display font-extrabold tracking-tight text-3xl sm:text-4xl leading-[1.15] text-slate-900">
+        <h1 class="font-display font-bold tracking-brand text-3xl sm:text-4xl leading-[1.15] text-slate-900">
           {{ article.title }}
         </h1>
         <!-- Meta -->
@@ -114,7 +114,7 @@
 
       <!-- Related articles -->
       <section v-if="related.length" class="pt-6 border-t border-slate-100">
-        <h2 class="font-display font-extrabold tracking-tight text-xl text-slate-900 mb-5">Artikel Terkait</h2>
+        <h2 class="font-display font-bold tracking-brand text-xl text-slate-900 mb-5">Artikel Terkait</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <NuxtLink
             v-for="rel in related"
@@ -277,7 +277,7 @@ watch(slug, (val) => {
 watchEffect(() => {
   if (article.value) {
     useHead({
-      title: `${article.value.title} — Danapathi`,
+      title: `${article.value.title} — LiF`,
       meta: [{ name: 'description', content: article.value.excerpt || article.value.title }],
     })
   }

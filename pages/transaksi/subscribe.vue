@@ -16,7 +16,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
           </svg>
         </div>
-        <h2 class="text-2xl font-display font-extrabold tracking-tight text-slate-900 mb-2">Pembelian Berhasil!</h2>
+        <h2 class="text-2xl font-display font-bold tracking-brand text-slate-900 mb-2">Pembelian Berhasil!</h2>
         <p class="text-slate-500">Pesanan Anda sedang diproses. Lakukan pembayaran sebelum batas waktu.</p>
       </div>
 
@@ -27,7 +27,7 @@
           <div class="bg-brand-soft ring-1 ring-primary-100 rounded-xl p-4">
             <p class="text-xs text-primary-700 font-semibold uppercase tracking-wide mb-1">Nomor Virtual Account</p>
             <div class="flex items-center gap-2">
-              <p class="text-2xl font-display font-extrabold text-primary-800 tracking-wider">{{ vaNumber }}</p>
+              <p class="text-2xl font-display font-bold text-primary-800 tracking-wider">{{ vaNumber }}</p>
               <button @click="copyVA" class="text-xs text-accent-600 font-semibold hover:underline">Salin</button>
             </div>
             <p class="text-xs text-primary-600 mt-1">Bank Transfer BCA</p>
@@ -45,7 +45,7 @@
           <div class="bg-slate-50 rounded-xl p-4">
             <p class="text-xs text-slate-500 mb-1">Transfer ke Rekening</p>
             <p class="font-bold text-slate-900">BCA - 8127-0000-1234</p>
-            <p class="text-sm text-slate-600">a/n PT Danapathi Asset Management</p>
+            <p class="text-sm text-slate-600">a/n PT LiF Manajemen Investasi</p>
           </div>
           <div class="flex justify-between">
             <span class="text-sm text-slate-500">Jumlah Transfer</span>
@@ -77,7 +77,7 @@
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold backdrop-blur-sm mb-3">
             Transaksi Pembelian
           </span>
-          <h1 class="text-2xl font-display font-extrabold tracking-tight mb-1">Pembelian Reksa Dana</h1>
+          <h1 class="text-2xl font-display font-bold tracking-brand mb-1">Pembelian Reksa Dana</h1>
           <p class="text-primary-100 text-sm">Isi detail pembelian reksa dana</p>
         </div>
       </div>

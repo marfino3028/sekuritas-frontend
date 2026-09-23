@@ -43,17 +43,17 @@
 
     <!-- Content -->
     <div v-else-if="fund" class="space-y-5">
-      <!-- Fund hero card (indigo gradient) -->
-      <div class="relative overflow-hidden rounded-card bg-brand-gradient shadow-card p-6 text-white">
-        <div class="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
-        <div class="absolute -bottom-16 -left-8 w-44 h-44 rounded-full bg-accent-400/30 blur-3xl pointer-events-none"></div>
+      <!-- Fund hero card: foto produk LiF + overlay (pola banner produk situs LiF) -->
+      <div class="relative overflow-hidden rounded-card bg-primary-900 shadow-card p-6 text-white">
+        <img :src="fundImage(fund.fund_code)" alt="" class="absolute inset-0 w-full h-full object-cover pointer-events-none" />
+        <div class="absolute inset-0 bg-black/55 pointer-events-none"></div>
 
         <div class="relative flex items-start gap-4">
-          <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-primary-700 bg-white font-display font-extrabold text-2xl flex-shrink-0 shadow-lg">
+          <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-primary-700 bg-white font-display font-bold text-2xl flex-shrink-0 shadow-lg">
             {{ fund.name?.charAt(0) }}
           </div>
           <div class="flex-1 min-w-0">
-            <h1 class="font-display font-extrabold tracking-tight text-2xl leading-tight">{{ fund.name }}</h1>
+            <h1 class="font-display font-bold tracking-brand text-2xl leading-tight">{{ fund.name }}</h1>
             <p class="text-sm text-white/70 mt-0.5">{{ fund.fund_code }} • {{ fund.investment_manager }}</p>
             <div class="flex flex-wrap items-center gap-2 mt-3">
               <span v-if="fund.fund_type_label" class="px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white backdrop-blur">
@@ -114,7 +114,7 @@
       <div class="bg-white rounded-card border border-slate-100 shadow-card p-6">
         <div class="flex items-center justify-between mb-5">
           <div>
-            <h2 class="font-display font-extrabold tracking-tight text-lg text-slate-800">Grafik NAV</h2>
+            <h2 class="font-display font-bold tracking-brand text-lg text-slate-800">Grafik NAV</h2>
             <p v-if="navTrendPct !== null" class="text-xs mt-0.5 font-semibold" :class="navTrendPct >= 0 ? 'text-green-600' : 'text-red-500'">
               {{ formatPercent(navTrendPct) }} ({{ activePeriodLabel }})
             </p>
@@ -139,12 +139,12 @@
             <svg class="w-full h-full" viewBox="0 0 400 120" preserveAspectRatio="none">
               <defs>
                 <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#198754" stop-opacity="0.18" />
-                  <stop offset="100%" stop-color="#198754" stop-opacity="0" />
+                  <stop offset="0%" stop-color="#E8762E" stop-opacity="0.18" />
+                  <stop offset="100%" stop-color="#E8762E" stop-opacity="0" />
                 </linearGradient>
                 <linearGradient id="chartLine" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#14365F" />
-                  <stop offset="100%" stop-color="#198754" />
+                  <stop offset="0%" stop-color="#1D5191" />
+                  <stop offset="100%" stop-color="#E8762E" />
                 </linearGradient>
               </defs>
               <path :d="chartAreaPath" fill="url(#chartGrad)" />
@@ -181,7 +181,7 @@
 
       <!-- Performance -->
       <div class="bg-white rounded-card border border-slate-100 shadow-card p-6">
-        <h2 class="font-display font-extrabold tracking-tight text-lg text-slate-800 mb-5">Kinerja</h2>
+        <h2 class="font-display font-bold tracking-brand text-lg text-slate-800 mb-5">Kinerja</h2>
         <div class="grid grid-cols-3 gap-3">
           <div v-for="perf in performanceData" :key="perf.label" class="rounded-2xl bg-brand-soft ring-1 ring-primary-50 p-4 text-center">
             <p class="text-xs text-slate-500 mb-1">{{ perf.label }}</p>
@@ -194,7 +194,7 @@
 
       <!-- Fund info -->
       <div class="bg-white rounded-card border border-slate-100 shadow-card p-6">
-        <h2 class="font-display font-extrabold tracking-tight text-lg text-slate-800 mb-5">Informasi Produk</h2>
+        <h2 class="font-display font-bold tracking-brand text-lg text-slate-800 mb-5">Informasi Produk</h2>
         <div class="space-y-1">
           <div v-for="info in fundInfo" :key="info.label" class="flex justify-between gap-4 py-2.5 border-b border-slate-100 last:border-0">
             <span class="text-sm text-slate-500 flex-shrink-0">{{ info.label }}</span>
@@ -205,7 +205,7 @@
 
       <!-- Description -->
       <div v-if="fund.description" class="bg-white rounded-card border border-slate-100 shadow-card p-6">
-        <h2 class="font-display font-extrabold tracking-tight text-lg text-slate-800 mb-3">Deskripsi</h2>
+        <h2 class="font-display font-bold tracking-brand text-lg text-slate-800 mb-3">Deskripsi</h2>
         <p class="text-sm text-slate-600 leading-relaxed">{{ fund.description }}</p>
       </div>
 

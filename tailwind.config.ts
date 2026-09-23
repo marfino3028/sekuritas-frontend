@@ -1,36 +1,38 @@
 import type { Config } from 'tailwindcss'
 
 // ============================================================
-// Design System — Danapathi Asset Management
-// Sumber: CSS asli danapathi.co.id (lihat sekuritas-infra/DESIGN_DANAPATHI.md).
-// Navy = semua teks/judul/tombol utama, hijau = aksen kecil (CTA, angka naik).
-// Nama token `primary`(navy) & `accent`(hijau) dipertahankan agar kelas lama ikut.
+// Design System — PT LiF Manajemen Investasi
+// Sumber: CSS asli lif-investasi.co.id (lihat sekuritas-infra/DESIGN_LIF.md).
+// Biru LiF = judul/tombol/angka NAB, oranye (titik "i" logo) = aksen, navy = footer.
+// Nama token `primary`(biru) & `accent`(oranye) dipertahankan agar kelas lama ikut.
 // ============================================================
 
-const navy = {
-  50: '#EEF3F9',
-  100: '#D9E3EF',
-  200: '#B3C6DD',
-  300: '#8AA5C6',
-  400: '#4F6F97',
-  500: '#234A74', // link
-  600: '#14365F', // tombol utama / judul section
-  700: '#0F2F5F', // tab aktif, angka NAB
-  800: '#082C53', // judul hero
-  900: '#00214A', // heading & logo
+// Semua langkah ada di CSS situs (rumus situs: 50–400 campur putih, 600–900 digelapkan)
+const lifBlue = {
+  50: '#D1DCE9',
+  100: '#A4B9D3',
+  200: '#7796BD',
+  300: '#4A73A7',
+  400: '#33629C',
+  500: '#1D5191', // biru utama: eyebrow, tombol, angka NAB
+  600: '#1A4882', // hover tombol, panel biru
+  700: '#174074',
+  800: '#113057',
+  900: '#0B203A', // navy footer & judul gelap
 }
 
-const green = {
-  50: '#E9F5EF',
-  100: '#CDEBDC',
-  200: '#9FD6BB',
-  300: '#6CBF96',
-  400: '#3AA672',
-  500: '#198754', // aksen utama
-  600: '#157347', // hover
-  700: '#146B40',
-  800: '#0F5533',
-  900: '#0B4027',
+// Oranye logo. 50–300 & 800 = turunan dengan rumus yang sama
+const lifOrange = {
+  50: '#FAE3D5',
+  100: '#F5C8AB',
+  200: '#F1AC81',
+  300: '#EC9157',
+  400: '#EA8342',
+  500: '#E8762E', // aksen utama
+  600: '#D06A29', // hover
+  700: '#B95E24',
+  800: '#8B461B',
+  900: '#5C2F12',
 }
 
 export default {
@@ -45,57 +47,63 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: navy,
-        accent: green,
-        teal: navy, // alias pengaman kelas teal-* lama
-        ink: { DEFAULT: '#617286', desc: '#5F7084', muted: '#64748B' },
-        surface: { page: '#F9FAFB', soft: '#F8FAFC', hero: '#F5F7FB' },
-        footer: '#1A4978',
-        up: '#1F8A5B',
-        down: '#D84B4B',
-        warn: '#EBBA45',
-        // Netral lama (dipakai beberapa halaman) → netral dingin Danapathi
-        cream: '#F8FAFC',
+        primary: lifBlue,
+        accent: lifOrange,
+        secondary: lifOrange,
+        teal: lifBlue, // alias pengaman kelas teal-* lama
+        brand: { logo: '#004AAD', navy: '#0B203A' },
+        ink: { DEFAULT: '#6B7280', desc: '#6B7280', muted: '#9CA3AF', nav: '#374151', strong: '#1F2937', article: '#333333' },
+        surface: { page: '#FFFFFF', soft: '#F9FAFB', muted: '#F3F4F6', hero: '#F9FAFB', result: '#EBF5FF' },
+        footer: '#0B203A',
+        up: '#39A117',
+        down: '#D21818',
+        warn: '#FCCD69',
+        // Netral lama (dipakai beberapa halaman) → netral abu Tailwind ala LiF
+        cream: '#F9FAFB',
         paper: '#FFFFFF',
         sand: '#E5E7EB',
         mist: '#E2E8F0',
       },
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
-        inter: ['Inter', 'sans-serif'],
+        // Situs memakai Futura Bk BT (komersial) → Jost = pengganti bebas yang mirip
+        sans: ['Jost', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['Jost', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        inter: ['Jost', 'sans-serif'],
       },
       letterSpacing: {
-        heading: '-0.04em',
-        eyebrow: '0.14em',
+        heading: '0.025em', // LiF: judul tracking-wide, bukan negatif
+        eyebrow: '0.025em',
+        brand: '0.025em',
       },
       maxWidth: {
-        container: '1360px',
+        container: '1280px',
       },
       borderRadius: {
-        btnsm: '12px',
-        btn: '18px',
-        input: '16px',
-        card: '22px',
-        strip: '28px',
-        panel: '30px',
-        box: '34px',
-        '2xl': '18px',
-        '3xl': '24px',
+        btnsm: '8px',
+        btn: '12px',
+        input: '8px',
+        card: '8px',
+        strip: '16px',
+        panel: '16px',
+        box: '16px',
       },
       boxShadow: {
-        // sangat tipis, di-tint navy (gaya Danapathi)
-        card: '0 2px 10px rgba(16,47,85,0.04)',
-        'card-hover': '0 14px 34px rgba(16,47,85,0.08)',
-        soft: '0 4px 18px rgba(15,53,103,0.06)',
-        strip: '0 12px 40px rgba(15,23,42,0.08)',
-        cta: '0 8px 18px rgba(25,135,84,0.25)',
+        // bayangan abu standar Tailwind (gaya LiF, tidak di-tint)
+        card: '0 1px 3px 0 rgba(0,0,0,.1), 0 1px 2px -1px rgba(0,0,0,.1)',
+        'card-hover': '0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -4px rgba(0,0,0,.1)',
+        soft: '0 1px 2px 0 rgba(0,0,0,.05)',
+        strip: '0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1)',
+        cta: '0 8px 18px rgba(232,118,46,0.25)',
+        input: '0 20px 25px -5px #7796BD, 0 8px 10px -6px #7796BD',
       },
       backgroundImage: {
-        'brand-gradient': 'linear-gradient(160deg, #14365F 0%, #0F2F55 100%)',
-        'brand-soft': 'linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%)',
-        trust: 'linear-gradient(135deg, #0F3D75 0%, #1F4F87 100%)',
-        'hero-fade': 'linear-gradient(90deg, rgba(248,249,251,.97) 0%, rgba(248,249,251,.9) 35%, rgba(248,249,251,.62) 55%, rgba(248,249,251,.2) 75%, rgba(248,249,251,0) 100%)',
+        'brand-gradient': 'linear-gradient(135deg, #1D5191 0%, #1A4882 55%, #0B203A 100%)', // turunan
+        'brand-soft': 'linear-gradient(180deg, #FFFFFF 0%, #F9FAFB 100%)',
+        trust: 'linear-gradient(135deg, #1A4882 0%, #1D5191 100%)',
+        'bank-teal': 'linear-gradient(to right, #10B981, #0694A2, #22D3EE)', // kartu rekening bank (asli)
+        'bank-dark': 'linear-gradient(to right, #1F2937, #374151, #111827)',
+        'hero-fade': 'linear-gradient(0deg, rgba(0,0,0,.6), rgba(0,0,0,.6))', // overlay banner subhalaman
+        'hero-tint': 'linear-gradient(0deg, rgba(29,81,145,.3), rgba(29,81,145,.3)), linear-gradient(0deg, rgba(0,0,0,.3), rgba(0,0,0,.3))',
       },
     },
   },

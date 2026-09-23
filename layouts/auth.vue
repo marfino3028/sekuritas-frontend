@@ -1,25 +1,35 @@
 <template>
-  <div class="min-h-screen flex flex-col relative overflow-hidden bg-surface-hero font-sans">
-    <!-- Foto gedung (gaya hero Danapathi) memudar ke kiri -->
-    <img src="/images/hero.jpg" alt="" class="absolute inset-y-0 right-0 h-full w-full lg:w-[60%] object-cover pointer-events-none" />
-    <div class="absolute inset-0 bg-hero-fade pointer-events-none"></div>
-    <div class="absolute inset-0 bg-white/50 lg:hidden pointer-events-none"></div>
+  <div class="min-h-screen flex bg-white font-sans">
+    <div class="flex-1 flex flex-col">
+      <header class="py-6 px-6 sm:px-10 flex-shrink-0">
+        <NuxtLink to="/" class="inline-flex">
+          <img src="/logo.png" alt="PT LiF Manajemen Investasi" class="h-12 w-auto" />
+        </NuxtLink>
+      </header>
 
-    <header class="relative z-10 py-6 px-6 sm:px-10 flex-shrink-0">
-      <NuxtLink to="/" class="inline-flex">
-        <img src="/logo.png" alt="Danapathi Asset Management" class="h-11 w-auto" />
-      </NuxtLink>
-    </header>
+      <main class="flex-1 flex items-center justify-center px-4 sm:px-10 lg:px-16 py-8">
+        <div class="w-full max-w-md">
+          <slot />
+        </div>
+      </main>
 
-    <main class="relative z-10 flex-1 flex items-center justify-center lg:justify-start px-4 sm:px-10 lg:px-24 py-8">
-      <div class="w-full max-w-md">
-        <slot />
+      <footer class="py-6 px-6 sm:px-10 lg:px-16 flex-shrink-0 text-xs text-ink">
+        <p>Berizin dan diawasi oleh <span class="font-semibold text-primary-500">Otoritas Jasa Keuangan (OJK)</span></p>
+        <p class="mt-1">&copy; {{ new Date().getFullYear() }} PT LiF Manajemen Investasi. All Rights Reserved.</p>
+      </footer>
+    </div>
+
+    <!-- Foto + overlay biru LiF (pola slide blog situs LiF) -->
+    <aside class="hidden lg:flex relative w-[45%] overflow-hidden">
+      <img src="/images/lif/banner/about-us.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" />
+      <div class="absolute inset-0 bg-hero-tint"></div>
+      <div class="relative mt-auto p-14 text-white">
+        <p class="text-sm font-bold uppercase tracking-brand text-accent-500 mb-3">PT LiF Manajemen Investasi</p>
+        <p class="text-4xl font-bold leading-tight tracking-brand mb-4">Invest for Your Future LiFe</p>
+        <p class="text-white/85 leading-relaxed max-w-md">
+          Buka rekening reksa dana online dengan e-KTP, verifikasi wajah otomatis, dan tanda tangan digital.
+        </p>
       </div>
-    </main>
-
-    <footer class="relative z-10 py-6 px-6 sm:px-10 lg:px-24 flex-shrink-0 text-xs text-slate-500">
-      <p>Berizin dan diawasi oleh <span class="font-semibold text-primary-900">Otoritas Jasa Keuangan (OJK)</span></p>
-      <p class="mt-1">&copy; {{ new Date().getFullYear() }} PT Danapathi Asset Management. Hak cipta dilindungi.</p>
-    </footer>
+    </aside>
   </div>
 </template>

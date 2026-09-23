@@ -9,7 +9,7 @@
         <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold tracking-wide uppercase backdrop-blur mb-4">
           Wawasan Pasar Modal
         </span>
-        <h1 class="font-display font-extrabold tracking-tight text-3xl lg:text-4xl text-white">Artikel &amp; Berita</h1>
+        <h1 class="font-display font-bold tracking-brand text-3xl lg:text-4xl text-white">Artikel &amp; Berita</h1>
         <p class="text-primary-100 text-sm lg:text-base mt-2">
           Edukasi, analisis, dan kabar terbaru seputar reksa dana &amp; investasi untuk membantu keputusan finansial Anda.
         </p>
@@ -150,7 +150,7 @@
 
         <!-- Body -->
         <div class="p-5 flex flex-col flex-1">
-          <h3 class="font-display text-base font-extrabold tracking-tight text-slate-900 leading-snug group-hover:text-primary-700 transition-colors line-clamp-2">
+          <h3 class="font-display text-base font-bold tracking-brand text-slate-900 leading-snug group-hover:text-primary-700 transition-colors line-clamp-2">
             {{ article.title }}
           </h3>
           <p class="text-sm text-slate-500 mt-2 leading-relaxed line-clamp-3 flex-1">
@@ -277,5 +277,5 @@ watch(activeCategory, fetchArticles)
 
 onMounted(fetchArticles)
 
-useHead({ title: 'Artikel & Berita — Danapathi' })
+useHead({ title: 'Artikel & Berita — LiF' })
 </script>

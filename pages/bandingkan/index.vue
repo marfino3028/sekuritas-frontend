@@ -1,7 +1,7 @@
 <template>
   <div class="max-w-6xl mx-auto px-4 py-8 lg:py-12">
     <div class="mb-6">
-      <h1 class="text-3xl lg:text-4xl font-display font-extrabold tracking-tight text-slate-800">Bandingkan</h1>
+      <h1 class="text-3xl lg:text-4xl font-display font-bold tracking-brand text-slate-800">Bandingkan</h1>
       <p class="text-slate-500 mt-2">Pilih hingga 3 untuk membandingkan performa dan karakteristiknya.</p>
     </div>
 
@@ -154,5 +154,5 @@ const managerRows = [
 ]
 const rows = computed<any[]>(() => (tab.value === 'funds' ? fundRows : managerRows))
 
-useHead({ title: 'Bandingkan — Danapathi' })
+useHead({ title: 'Bandingkan — LiF' })
 </script>

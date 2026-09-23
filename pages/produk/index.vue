@@ -6,7 +6,7 @@
       <div class="absolute -bottom-20 -left-12 w-64 h-64 rounded-full bg-primary-400/30 blur-3xl pointer-events-none"></div>
 
       <div class="relative max-w-2xl">
-        <h1 class="font-display font-extrabold tracking-tight text-3xl lg:text-4xl text-white">Reksa Dana</h1>
+        <h1 class="font-display font-bold tracking-brand text-3xl lg:text-4xl text-white">Reksa Dana</h1>
         <p class="text-primary-100 text-sm lg:text-base mt-2">Temukan produk investasi yang tepat untuk Anda</p>
 
         <div class="flex flex-wrap gap-2 mt-5">
@@ -128,13 +128,13 @@
           <!-- Header -->
           <div class="flex items-start gap-3 mb-4">
             <div
-              class="w-11 h-11 rounded-2xl flex items-center justify-center text-white font-extrabold text-base flex-shrink-0 shadow-soft"
+              class="w-11 h-11 rounded-2xl flex items-center justify-center text-white font-bold text-base flex-shrink-0 shadow-soft"
               :style="{ backgroundColor: avatarColor(fund.id) }"
             >
               {{ fund.name?.charAt(0) }}
             </div>
             <div class="flex-1 min-w-0">
-              <h3 class="font-display text-[15px] font-extrabold tracking-tight text-slate-900 leading-tight group-hover:text-primary-700 transition-colors line-clamp-2">
+              <h3 class="font-display text-[15px] font-bold tracking-brand text-slate-900 leading-tight group-hover:text-primary-700 transition-colors line-clamp-2">
                 {{ fund.name }}
               </h3>
               <p class="text-xs text-slate-500 mt-1 truncate">{{ fund.investment_manager }}</p>
@@ -158,13 +158,13 @@
           <div class="grid grid-cols-2 gap-2.5 mb-4">
             <div class="bg-primary-50/60 rounded-2xl p-3">
               <p class="text-[11px] font-medium text-slate-500 mb-1">Performa 1 Tahun</p>
-              <p class="text-base font-extrabold tracking-tight" :class="(fund.performance_1yr ?? 0) >= 0 ? 'text-green-600' : 'text-red-500'">
+              <p class="text-base font-bold tracking-brand" :class="(fund.performance_1yr ?? 0) >= 0 ? 'text-green-600' : 'text-red-500'">
                 {{ formatPercent(fund.performance_1yr ?? 0) }}
               </p>
             </div>
             <div class="bg-accent-50/60 rounded-2xl p-3">
               <p class="text-[11px] font-medium text-slate-500 mb-1">Dana Kelolaan</p>
-              <p class="text-base font-extrabold tracking-tight text-slate-800">{{ formatAUM(fund.total_aum) }}</p>
+              <p class="text-base font-bold tracking-brand text-slate-800">{{ formatAUM(fund.total_aum) }}</p>
             </div>
           </div>
 
@@ -251,7 +251,7 @@ const sortOptions = [
 ]
 
 // --- helpers ---
-const avatarColors = ['#14365F', '#198754', '#234A74', '#0F3D75', '#157347', '#1F4F87']
+const avatarColors = ['#1D5191', '#E8762E', '#33629C', '#1A4882', '#D06A29', '#1D5191']
 const avatarColor = (id: number) => avatarColors[id % avatarColors.length]
 
 const formatAUM = (aum: number) => {

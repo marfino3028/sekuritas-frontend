@@ -7,14 +7,14 @@
       <!-- Fund header -->
       <div class="flex items-start gap-3 mb-4">
         <div
-          class="w-11 h-11 rounded-2xl flex items-center justify-center text-white font-extrabold text-base flex-shrink-0 shadow-soft"
+          class="w-11 h-11 rounded-2xl flex items-center justify-center text-white font-bold text-base flex-shrink-0 shadow-soft"
           :style="{ backgroundColor: avatarColor }"
         >
           {{ fund.name?.charAt(0) }}
         </div>
         <div class="flex-1 min-w-0">
           <NuxtLink :to="`/produk/${fund.id}`" class="block">
-            <h3 class="font-display text-[15px] font-extrabold tracking-tight text-slate-900 leading-tight hover:text-primary-700 transition-colors line-clamp-2">
+            <h3 class="font-display text-[15px] font-bold tracking-brand text-slate-900 leading-tight hover:text-primary-700 transition-colors line-clamp-2">
               {{ fund.name }}
             </h3>
           </NuxtLink>
@@ -45,13 +45,13 @@
       <div class="grid grid-cols-2 gap-2.5 mb-4">
         <div class="bg-primary-50/60 rounded-2xl p-3">
           <p class="text-[11px] font-medium text-slate-500 mb-1">Return 1 Tahun</p>
-          <p class="text-base font-extrabold tracking-tight" :class="fund.return_1y >= 0 ? 'text-green-600' : 'text-red-500'">
+          <p class="text-base font-bold tracking-brand" :class="fund.return_1y >= 0 ? 'text-green-600' : 'text-red-500'">
             {{ fund.return_1y >= 0 ? '+' : '' }}{{ fund.return_1y?.toFixed(2) }}%
           </p>
         </div>
         <div class="bg-accent-50/60 rounded-2xl p-3">
           <p class="text-[11px] font-medium text-slate-500 mb-1">Dana Kelolaan</p>
-          <p class="text-base font-extrabold tracking-tight text-slate-800">{{ formatAUM(fund.aum) }}</p>
+          <p class="text-base font-bold tracking-brand text-slate-800">{{ formatAUM(fund.aum) }}</p>
         </div>
       </div>
 
@@ -111,7 +111,7 @@ interface Fund {
 const props = defineProps<{ fund: Fund }>()
 defineEmits<{ buy: [fund: Fund] }>()
 
-const avatarColors = ['#14365F', '#198754', '#234A74', '#0F3D75', '#157347', '#1F4F87']
+const avatarColors = ['#1D5191', '#E8762E', '#33629C', '#1A4882', '#D06A29', '#1D5191']
 const avatarColor = computed(() => avatarColors[props.fund.id % avatarColors.length])
 
 const formatAUM = (aum: number) => {

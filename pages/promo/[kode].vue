@@ -18,7 +18,7 @@
         <img v-if="event.banner_url" :src="event.banner_url" class="absolute inset-0 w-full h-full object-cover" :alt="event.name" />
         <div class="relative">
           <span class="inline-flex items-center rounded-full bg-white/20 text-white px-2.5 py-1 text-xs font-semibold backdrop-blur mb-2">{{ event.event_type_label }}</span>
-          <h1 class="text-2xl lg:text-3xl font-display font-extrabold text-white leading-tight">{{ event.name }}</h1>
+          <h1 class="text-2xl lg:text-3xl font-display font-bold text-white leading-tight">{{ event.name }}</h1>
         </div>
       </div>
 
@@ -103,5 +103,5 @@ const join = async () => {
   }
 }
 
-useHead(() => ({ title: (event.value?.name || 'Promo') + ' — Danapathi' }))
+useHead(() => ({ title: (event.value?.name || 'Promo') + ' — LiF' }))
 </script>

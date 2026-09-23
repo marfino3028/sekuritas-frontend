@@ -10,7 +10,7 @@
             <div class="w-16 h-16 bg-primary-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
               <svg class="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
             </div>
-            <h1 class="font-display text-2xl font-extrabold text-slate-900 mb-1.5">Cek Email Anda</h1>
+            <h1 class="font-display text-2xl font-bold text-slate-900 mb-1.5">Cek Email Anda</h1>
             <p class="text-sm text-slate-500 mb-1">Kami mengirim link aktivasi ke</p>
             <p class="text-sm font-semibold text-primary-700 mb-5">{{ form.email }}</p>
             <p class="text-xs text-slate-400 mb-6">Klik link di email untuk mengaktifkan akun, lalu login untuk melanjutkan pembukaan rekening.</p>
@@ -21,7 +21,7 @@
           <!-- Form daftar -->
           <template v-else>
             <span class="inline-flex items-center rounded-full bg-accent-100 text-accent-600 text-[11px] font-bold uppercase tracking-wider px-3 py-1 mb-3">Daftar</span>
-            <h1 class="font-display text-3xl font-extrabold tracking-tight text-slate-900 mb-1.5">Buat Akun</h1>
+            <h1 class="font-display text-3xl font-bold tracking-brand text-slate-900 mb-1.5">Buat Akun</h1>
             <p class="text-slate-500 text-sm mb-6">Daftar dengan email untuk mendapatkan User ID Anda.</p>
 
             <p v-if="error" class="mb-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl">{{ error }}</p>
@@ -46,7 +46,7 @@
 
               <label class="flex items-start gap-3 text-sm text-slate-600">
                 <input v-model="agree" type="checkbox" class="mt-0.5 rounded border-slate-300 text-primary-600 focus:ring-primary-500" />
-                <span>Saya menyetujui <a href="#" class="text-primary-600 font-semibold">Syarat &amp; Ketentuan</a> dan <a href="#" class="text-primary-600 font-semibold">Kebijakan Privasi</a> PT Danapathi Asset Management.</span>
+                <span>Saya menyetujui <a href="#" class="text-primary-600 font-semibold">Syarat &amp; Ketentuan</a> dan <a href="#" class="text-primary-600 font-semibold">Kebijakan Privasi</a> PT LiF Manajemen Investasi.</span>
               </label>
 
               <button type="submit" :disabled="!canSubmit || authStore.loading"
@@ -95,5 +95,5 @@ const submit = async () => {
   }
 }
 
-useHead({ title: 'Daftar — Danapathi' })
+useHead({ title: 'Daftar — LiF' })
 </script>

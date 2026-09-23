@@ -43,7 +43,7 @@
     <!-- Greeting + date -->
     <div class="mb-6 flex items-start justify-between gap-4">
       <div>
-        <h2 class="font-display text-2xl lg:text-3xl font-extrabold tracking-tight text-slate-900">
+        <h2 class="font-display text-2xl lg:text-3xl font-bold tracking-brand text-slate-900">
           Selamat Datang, {{ firstName }}!
         </h2>
         <p class="text-slate-400 text-xs mt-1">{{ todayDate }}</p>
@@ -59,15 +59,15 @@
     <div class="relative overflow-hidden rounded-card mb-6 text-white bg-brand-gradient shadow-soft">
       <!-- Decorative orbs -->
       <div class="absolute -top-20 -right-16 w-64 h-64 rounded-full opacity-25 blur-2xl"
-           style="background: radial-gradient(circle, #9FD6BB, transparent 70%)"></div>
+           style="background: radial-gradient(circle, #F1AC81, transparent 70%)"></div>
       <div class="absolute -bottom-16 -left-12 w-48 h-48 rounded-full opacity-20 blur-2xl"
-           style="background: radial-gradient(circle, #8AA5C6, transparent 70%)"></div>
+           style="background: radial-gradient(circle, #7796BD, transparent 70%)"></div>
 
       <div class="relative p-6 lg:p-7">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
           <div>
             <p class="text-xs font-medium mb-2 text-white/70">Total Nilai Portofolio</p>
-            <p class="font-display text-4xl font-extrabold tracking-tight">{{ formatIDR(portfolioData.totalValue) }}</p>
+            <p class="font-display text-4xl font-bold tracking-brand">{{ formatIDR(portfolioData.totalValue) }}</p>
             <div class="flex items-center gap-2 mt-3">
               <div class="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold"
                    :class="portfolioData.returnPercent >= 0 ? 'bg-green-500/20 text-green-200' : 'bg-red-500/20 text-red-200'">
@@ -254,10 +254,10 @@ const checklist = computed(() => [
 ])
 
 const quickActions = [
-  { label: 'Beli', icon: '📈', to: '/produk', bg: 'linear-gradient(135deg, #D9E3EF, #CDEBDC)' },
-  { label: 'Portofolio', icon: '💼', to: '/portofolio', bg: 'linear-gradient(135deg, #EEF3F9, #D9E3EF)' },
-  { label: 'Transaksi', icon: '📋', to: '/transaksi', bg: 'linear-gradient(135deg, #E9F5EF, #CDEBDC)' },
-  { label: 'Profil', icon: '⚙️', to: '/profil', bg: 'linear-gradient(135deg, #F8FAFC, #EEF3F9)' },
+  { label: 'Beli', icon: '📈', to: '/produk', bg: 'linear-gradient(135deg, #D1DCE9, #F5C8AB)' },
+  { label: 'Portofolio', icon: '💼', to: '/portofolio', bg: 'linear-gradient(135deg, #EBF5FF, #D1DCE9)' },
+  { label: 'Transaksi', icon: '📋', to: '/transaksi', bg: 'linear-gradient(135deg, #FAE3D5, #F5C8AB)' },
+  { label: 'Profil', icon: '⚙️', to: '/profil', bg: 'linear-gradient(135deg, #F9FAFB, #EBF5FF)' },
 ]
 
 const recentTransactions: any[] = []

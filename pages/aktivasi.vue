@@ -11,7 +11,7 @@
           <div class="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <svg class="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
           </div>
-          <h1 class="font-display text-2xl font-extrabold text-slate-900 mb-1.5">Akun Aktif!</h1>
+          <h1 class="font-display text-2xl font-bold text-slate-900 mb-1.5">Akun Aktif!</h1>
           <p class="text-sm text-slate-500 mb-6">Akun Anda berhasil diaktivasi. Silakan login untuk melanjutkan pembukaan rekening.</p>
           <NuxtLink to="/login" class="inline-block bg-brand-gradient text-white text-sm font-semibold px-6 py-3 rounded-xl shadow-card">Masuk Sekarang</NuxtLink>
         </div>
@@ -20,7 +20,7 @@
           <div class="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
           </div>
-          <h1 class="font-display text-2xl font-extrabold text-slate-900 mb-1.5">Aktivasi Gagal</h1>
+          <h1 class="font-display text-2xl font-bold text-slate-900 mb-1.5">Aktivasi Gagal</h1>
           <p class="text-sm text-slate-500 mb-6">{{ message }}</p>
           <NuxtLink to="/register" class="inline-block text-primary-600 font-semibold">Daftar ulang</NuxtLink>
         </div>
@@ -50,5 +50,5 @@ onMounted(async () => {
   }
 })
 
-useHead({ title: 'Aktivasi Akun — Danapathi' })
+useHead({ title: 'Aktivasi Akun — LiF' })
 </script>

@@ -1,6 +1,6 @@
 <template>
   <span
-    class="inline-flex items-center gap-1.5 font-semibold rounded-full ring-1 ring-inset ring-black/5 tracking-tight"
+    class="inline-flex items-center gap-1.5 font-semibold rounded-full ring-1 ring-inset ring-black/5 tracking-brand"
     :class="[sizeClass, colorClass]"
   >
     <span v-if="showDot" class="w-1.5 h-1.5 rounded-full" :class="dotClass"></span>

@@ -7,11 +7,11 @@
       <div class="pointer-events-none absolute -bottom-14 -left-10 w-44 h-44 rounded-full bg-primary-300/20 blur-3xl"></div>
 
       <div class="relative flex items-center gap-4">
-        <div class="w-16 h-16 bg-white/15 ring-2 ring-white/25 rounded-2xl flex items-center justify-center text-3xl font-display font-extrabold">
+        <div class="w-16 h-16 bg-white/15 ring-2 ring-white/25 rounded-2xl flex items-center justify-center text-3xl font-display font-bold">
           {{ userInitial }}
         </div>
         <div>
-          <h2 class="text-2xl font-display font-extrabold tracking-tight">{{ authStore.user?.name || 'Pengguna' }}</h2>
+          <h2 class="text-2xl font-display font-bold tracking-brand">{{ authStore.user?.name || 'Pengguna' }}</h2>
           <p class="text-primary-100 text-sm">+62{{ authStore.user?.phone }}</p>
           <div class="mt-2">
             <StatusBadge :status="kycStatus" />
@@ -115,7 +115,7 @@
     </button>
 
     <!-- App version -->
-    <p class="text-center text-xs text-slate-400 mt-8">Danapathi Asset Management v1.0.0 • Berizin dan Diawasi OJK</p>
+    <p class="text-center text-xs text-slate-400 mt-8">LiF Manajemen Investasi v1.0.0 • Berizin dan Diawasi OJK</p>
 
     <!-- Logout confirmation modal -->
     <div v-if="confirmLogout" class="fixed inset-0 z-50 flex items-center justify-center p-4" @click.self="confirmLogout = false">
@@ -126,7 +126,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
           </svg>
         </div>
-        <h3 class="text-lg font-display font-extrabold tracking-tight text-slate-800 mb-2">Keluar dari Akun?</h3>
+        <h3 class="text-lg font-display font-bold tracking-brand text-slate-800 mb-2">Keluar dari Akun?</h3>
         <p class="text-slate-500 text-sm mb-6">Anda harus masuk kembali untuk mengakses akun Anda.</p>
         <div class="flex gap-3">
           <button

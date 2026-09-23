@@ -2,54 +2,53 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Komponen gaya Danapathi — dipakai lintas halaman. Token warna di tailwind.config.ts */
+/* Komponen gaya LiF — dipakai lintas halaman. Token warna di tailwind.config.ts */
 @layer base {
   body {
     @apply font-sans antialiased;
   }
   h1, h2, h3, h4 {
-    @apply font-display;
+    @apply font-display tracking-brand;
   }
 }
 
 @layer components {
-  /* Pill hijau "Portal Investor" di navbar */
+  /* Tombol CTA navbar "Buka Rekening" — oranye logo */
   .btn-cta {
-    @apply inline-flex items-center justify-center h-[42px] px-[22px] rounded-full bg-accent-500 text-white
-      font-display font-semibold text-[15px] transition-all duration-200
-      hover:bg-accent-600 hover:-translate-y-0.5 hover:shadow-cta;
+    @apply inline-flex items-center justify-center h-[42px] px-5 rounded-btn bg-accent-500 text-white
+      font-display font-semibold text-sm tracking-brand transition-colors duration-300
+      hover:bg-accent-600;
   }
-  /* Tombol utama navy */
+  /* Tombol utama biru LiF */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 min-h-[54px] px-[30px] rounded-btn bg-primary-600 text-white
-      font-display font-semibold text-base transition-all duration-200
-      hover:bg-primary-700 hover:-translate-y-0.5;
+    @apply inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-btn bg-primary-500 text-white
+      font-display font-semibold text-base tracking-brand transition-colors duration-300
+      hover:bg-primary-600;
   }
-  /* Tombol sekunder putih transparan */
+  /* Tombol outline putih (di atas foto/banner) */
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 min-h-[54px] px-[30px] rounded-btn bg-white/85 text-primary-600
-      border border-primary-600/10 font-display font-semibold text-base transition-all duration-200
-      hover:border-primary-500;
+    @apply inline-flex items-center justify-center gap-2 min-h-[46px] px-8 rounded-btn border border-white text-white
+      font-display font-semibold text-sm uppercase tracking-brand transition-colors duration-300
+      hover:bg-white hover:text-primary-500;
   }
-  /* Tombol outline kecil "Lihat Semua →" */
+  /* Tombol outline biru kecil "Lihat Semua →" */
   .btn-outline {
-    @apply inline-flex items-center gap-2 px-[22px] py-3 rounded-btnsm bg-white text-primary-600 border border-primary-600/10
-      font-display font-semibold text-[13px] transition-all duration-200
-      hover:bg-primary-600 hover:text-white;
+    @apply inline-flex items-center gap-2 px-5 py-2.5 rounded-btn border border-primary-300 text-primary-500
+      font-display font-semibold text-xs uppercase tracking-brand transition-colors duration-300
+      hover:bg-primary-500 hover:text-white;
   }
-  /* Label kecil uppercase di atas judul */
+  /* Eyebrow biru uppercase di atas judul section (WHY CHOOSE US, OUR PRODUCTS…) */
   .eyebrow {
-    @apply inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-eyebrow text-primary-600;
+    @apply inline-block text-sm lg:text-base font-bold uppercase tracking-brand text-primary-500;
   }
-  .eyebrow-bar::before {
-    content: '';
-    @apply inline-block w-6 h-[3px] rounded-full bg-accent-500;
+  .eyebrow-bar {
+    @apply block;
   }
-  /* Judul section: besar, rapat */
+  /* Judul section: hitam, tracking-wide */
   .h-section {
-    @apply font-display font-bold text-primary-600 text-[28px] sm:text-[34px] lg:text-[44px] leading-[1.1] tracking-heading;
+    @apply font-display font-bold text-black text-2xl md:text-3xl lg:text-4xl leading-tight tracking-brand;
   }
   .p-section {
-    @apply text-[15px] leading-[1.9] text-ink-desc;
+    @apply text-base lg:text-lg leading-relaxed tracking-brand text-ink;
   }
 }

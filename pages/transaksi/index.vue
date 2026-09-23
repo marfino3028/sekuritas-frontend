@@ -7,7 +7,7 @@
         <div class="absolute -bottom-12 left-1/3 w-40 h-40 rounded-full bg-primary-300/20 blur-3xl pointer-events-none"></div>
         <div class="relative">
           <p class="text-xs font-medium uppercase tracking-widest text-white/70 mb-2">Aktivitas</p>
-          <h1 class="text-3xl lg:text-4xl font-display font-extrabold tracking-tight text-white">Transaksi</h1>
+          <h1 class="text-3xl lg:text-4xl font-display font-bold tracking-brand text-white">Transaksi</h1>
         </div>
       </div>
 
@@ -130,7 +130,7 @@
       <div class="absolute inset-0 bg-black/50" @click="selectedTrx = null"></div>
       <div class="relative bg-white rounded-card shadow-card-hover ring-1 ring-primary-50 w-full max-w-md p-6 z-10">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="font-display font-extrabold tracking-tight text-gray-800">Detail Transaksi</h3>
+          <h3 class="font-display font-bold tracking-brand text-gray-800">Detail Transaksi</h3>
           <button @click="selectedTrx = null" class="p-1 rounded-lg hover:bg-primary-50">
             <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />

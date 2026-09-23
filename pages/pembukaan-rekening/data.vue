@@ -5,7 +5,7 @@
       <div class="absolute -top-10 -right-10 w-44 h-44 rounded-full bg-white/10 blur-2xl"></div>
       <div class="relative">
         <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide mb-4">Pembukaan Rekening</span>
-        <h1 class="text-2xl lg:text-3xl font-display font-extrabold tracking-tight">Lengkapi Data Nasabah</h1>
+        <h1 class="text-2xl lg:text-3xl font-display font-bold tracking-brand">Lengkapi Data Nasabah</h1>
       </div>
     </div>
 
@@ -29,7 +29,7 @@
 
       <!-- STEP 1: Data Pribadi -->
       <div v-show="step === 1" class="space-y-4">
-        <h2 class="text-lg font-display font-extrabold text-slate-800">Data Pribadi</h2>
+        <h2 class="text-lg font-display font-bold text-slate-800">Data Pribadi</h2>
         <F label="NIK (16 digit)"><input v-model="f.nik" maxlength="16" class="fld" placeholder="32xxxxxxxxxxxxxx" /></F>
         <F label="Nama Ibu Kandung"><input v-model="f.mother_maiden_name" class="fld" /></F>
         <div class="grid grid-cols-2 gap-3">
@@ -50,7 +50,7 @@
 
       <!-- STEP 2: Data Pekerjaan -->
       <div v-show="step === 2" class="space-y-4">
-        <h2 class="text-lg font-display font-extrabold text-slate-800">Data Pekerjaan</h2>
+        <h2 class="text-lg font-display font-bold text-slate-800">Data Pekerjaan</h2>
         <div class="grid grid-cols-2 gap-3">
           <F label="Pekerjaan"><select v-model="f.occupation" class="fld"><option value="">Pilih</option><option value="pns">PNS</option><option value="tni_polri">TNI/Polri</option><option value="karyawan_swasta">Karyawan Swasta</option><option value="wiraswasta">Wiraswasta</option><option value="profesional">Profesional</option><option value="ibu_rumah_tangga">Ibu Rumah Tangga</option><option value="pelajar">Pelajar/Mahasiswa</option><option value="pensiunan">Pensiunan</option><option value="other">Lainnya</option></select></F>
           <F label="Sumber Dana"><select v-model="f.source_of_fund" class="fld"><option value="">Pilih</option><option value="gaji">Gaji</option><option value="usaha">Usaha</option><option value="investasi">Hasil Investasi</option><option value="warisan">Warisan</option><option value="hadiah">Hadiah</option><option value="other">Lainnya</option></select></F>
@@ -97,7 +97,7 @@
 
       <!-- STEP 3: Informasi Tambahan -->
       <div v-show="step === 3" class="space-y-5">
-        <h2 class="text-lg font-display font-extrabold text-slate-800">Informasi Investasi</h2>
+        <h2 class="text-lg font-display font-bold text-slate-800">Informasi Investasi</h2>
         <F label="Tujuan Investasi">
           <select v-model="add.investment_objective" class="fld"><option value="">Pilih</option><option value="keuntungan">Keuntungan</option><option value="jangka_panjang">Investasi Jangka Panjang</option><option value="penghasilan">Penghasilan</option><option value="spekulasi">Spekulasi</option><option value="lainnya">Lainnya</option></select>
         </F>
@@ -114,7 +114,7 @@
               <label class="flex items-center gap-1"><input type="radio" :value="false" v-model="add.questions[i]" /> Tidak</label>
             </div>
           </div>
-          <F label="Darimana Anda mengetahui Danapathi?" class="mt-3">
+          <F label="Darimana Anda mengetahui LiF?" class="mt-3">
             <select v-model="add.know_from" class="fld"><option value="">Pilih</option><option value="keluarga">Keluarga/Teman</option><option value="event">Event</option><option value="medsos">Media Sosial</option><option value="website">Website</option><option value="internet">Internet</option><option value="spm">Sekolah Pasar Modal</option><option value="lainnya">Lainnya</option></select>
           </F>
         </div>
@@ -139,10 +139,10 @@
 
       <!-- STEP 4: Persyaratan & Ketentuan -->
       <div v-show="step === 4" class="space-y-5">
-        <h2 class="text-lg font-display font-extrabold text-slate-800">Persyaratan &amp; Ketentuan</h2>
+        <h2 class="text-lg font-display font-bold text-slate-800">Persyaratan &amp; Ketentuan</h2>
         <div class="rounded-xl border border-slate-200 p-4 max-h-40 overflow-y-auto text-xs text-slate-500 leading-relaxed">
           <p class="font-semibold text-slate-700 mb-1">Persyaratan dan Ketentuan Umum</p>
-          Persyaratan dan ketentuan ini mengatur hubungan antara PT Danapathi Asset Management selaku Manajer Investasi dan Nasabah selaku Pemegang Unit Penyertaan. Pembelian dan penjualan kembali unit penyertaan diproses sesuai prospektus dan Kontrak Investasi Kolektif (KIK) masing-masing reksa dana. Transaksi dilaksanakan apabila Nasabah telah memiliki SID dan IFUA atas namanya serta dana telah efektif diterima di rekening reksa dana pada bank kustodian.
+          Persyaratan dan ketentuan ini mengatur hubungan antara PT LiF Manajemen Investasi selaku Manajer Investasi dan Nasabah selaku Pemegang Unit Penyertaan. Pembelian dan penjualan kembali unit penyertaan diproses sesuai prospektus dan Kontrak Investasi Kolektif (KIK) masing-masing reksa dana. Transaksi dilaksanakan apabila Nasabah telah memiliki SID dan IFUA atas namanya serta dana telah efektif diterima di rekening reksa dana pada bank kustodian.
         </div>
         <label class="flex items-start gap-3 text-sm text-slate-600">
           <input type="checkbox" v-model="agreeTnc" class="mt-0.5 rounded text-primary-600" />
@@ -210,7 +210,7 @@ async function setupPads() {
     canvas.width = canvas.offsetWidth * ratio
     canvas.height = canvas.offsetHeight * ratio
     canvas.getContext('2d')!.scale(ratio, ratio)
-    const pad = new SignaturePad(canvas, { penColor: '#00214A', minWidth: 1, maxWidth: 2.5 })
+    const pad = new SignaturePad(canvas, { penColor: '#0B203A', minWidth: 1, maxWidth: 2.5 })
     pad.addEventListener('endStroke', onEnd)
     return pad
   }
@@ -264,10 +264,10 @@ const add = ref({
 })
 
 const questions = [
-  'Apakah Anda/Keluarga memiliki rekening reksa dana di Danapathi?',
-  'Apakah Anda memiliki hubungan dengan pemegang saham/Komisaris/Direksi/Karyawan Danapathi?',
-  'Apakah Anda pemegang saham pengendali dari perusahaan yang memiliki rekening reksa dana di Danapathi?',
-  'Apakah Anda memiliki kendali terhadap salah satu rekening reksa dana di Danapathi?',
+  'Apakah Anda/Keluarga memiliki rekening reksa dana di LiF?',
+  'Apakah Anda memiliki hubungan dengan pemegang saham/Komisaris/Direksi/Karyawan LiF?',
+  'Apakah Anda pemegang saham pengendali dari perusahaan yang memiliki rekening reksa dana di LiF?',
+  'Apakah Anda memiliki kendali terhadap salah satu rekening reksa dana di LiF?',
   'Apakah Anda memiliki 5% atau lebih saham suatu perusahaan publik?',
   'Apakah Anda/Keluarga menduduki/dicalonkan untuk posisi publik/politis (PEP)?',
   'Apakah data yang Anda berikan benar dan dapat dipertanggungjawabkan?',
@@ -358,7 +358,7 @@ const Upload = (props: { label: string; type: string; done: boolean }, { emit }:
 }
 Upload.emits = ['uploaded', 'err']
 
-useHead({ title: 'Lengkapi Data — Danapathi' })
+useHead({ title: 'Lengkapi Data — LiF' })
 </script>
 
 <style scoped>

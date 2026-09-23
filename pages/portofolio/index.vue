@@ -1,7 +1,7 @@
 <template>
   <div class="p-4 lg:p-8">
     <div class="max-w-3xl mx-auto">
-      <h1 class="text-3xl lg:text-4xl font-display font-extrabold tracking-tight text-slate-900 mb-6">Portofolio</h1>
+      <h1 class="text-3xl lg:text-4xl font-display font-bold tracking-brand text-slate-900 mb-6">Portofolio</h1>
 
       <!-- Summary hero -->
       <div class="mb-8">
@@ -14,7 +14,7 @@
             <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white/90 mb-4">
               Total Nilai Investasi
             </span>
-            <p class="text-4xl lg:text-5xl font-display font-extrabold tracking-tight">{{ formatIDR(summary.totalValue) }}</p>
+            <p class="text-4xl lg:text-5xl font-display font-bold tracking-brand">{{ formatIDR(summary.totalValue) }}</p>
 
             <div class="flex flex-wrap items-center gap-2.5 mt-5">
               <div class="inline-flex items-center gap-2 rounded-full bg-white/12 px-4 py-2">
@@ -164,7 +164,7 @@
           <div class="flex items-center justify-center mb-6">
             <div class="relative w-40 h-40">
               <svg viewBox="0 0 40 40" class="w-full h-full transform -rotate-90">
-                <circle cx="20" cy="20" r="15.9155" fill="none" stroke="#EEF3F9" stroke-width="5" />
+                <circle cx="20" cy="20" r="15.9155" fill="none" stroke="#EBF5FF" stroke-width="5" />
                 <circle
                   v-for="(segment, i) in pieSegments"
                   :key="i"
@@ -254,7 +254,7 @@ const summary = computed(() => {
 })
 
 // Indigo Premium palette: indigo -> violet
-const pieColors = ['#14365F', '#198754', '#4F6F97', '#6CBF96', '#8AA5C6', '#EBBA45']
+const pieColors = ['#1D5191', '#E8762E', '#4A73A7', '#EC9157', '#7796BD', '#FCCD69']
 
 const composition = (h: any) => {
   if (!summary.value.totalValue) return 0
