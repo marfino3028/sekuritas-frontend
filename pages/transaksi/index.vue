@@ -145,6 +145,15 @@
           <div class="flex justify-between"><span class="text-sm text-gray-500">Tanggal</span><span class="text-sm font-medium text-gray-800">{{ new Date(selectedTrx.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) }}</span></div>
           <div class="flex justify-between"><span class="text-sm text-gray-500">Nomor Order</span><span class="text-sm font-medium text-gray-800">{{ selectedTrx.order_number }}</span></div>
           <div class="flex justify-between items-center"><span class="text-sm text-gray-500">Status</span><StatusBadge :status="selectedTrx.status" /></div>
+          <!-- Pembelian belum dibayar: simulasi bayar (server demo belum tersambung payment gateway) -->
+          <button v-if="selectedTrx.type === 'subscription' && selectedTrx.status === 'pending'" :disabled="paying"
+            class="w-full mt-2 py-3 rounded-xl bg-accent-500 text-white text-sm font-semibold hover:bg-accent-600 disabled:opacity-60"
+            @click="simulatePay(selectedTrx)">
+            {{ paying ? 'Memproses…' : 'Saya Sudah Bayar (Simulasi Demo)' }}
+          </button>
+          <p v-if="selectedTrx.status === 'paid'" class="text-xs text-slate-500 bg-slate-50 rounded-lg p-3 mt-2">
+            Menunggu tim Operasional mengirim order ke S-INVEST. Unit/dana diproses setelah itu.
+          </p>
         </div>
       </div>
     </div>
@@ -157,7 +166,20 @@ import { formatIDR } from '~/composables/useApi'
 
 definePageMeta({ middleware: 'auth' })
 
-const { get } = useApi()
+const { get, post } = useApi()
+const paying = ref(false)
+
+const simulatePay = async (trx: any) => {
+  paying.value = true
+  try {
+    await post('/payment/confirm', { transaction_id: trx.id })
+    trx.status = 'paid'
+  } catch (e: any) {
+    alert(e?.data?.message || 'Konfirmasi pembayaran gagal.')
+  } finally {
+    paying.value = false
+  }
+}
 
 const activeMainTab = ref('orders')
 const activeTypeFilter = ref('all')
@@ -185,7 +207,7 @@ const typeLabel = (type: string) => TYPE_LABELS[type] || type
 
 const STATUS_LABELS: Record<string, string> = {
   pending: 'Menunggu Pembayaran',
-  paid: 'Pembayaran Diterima',
+  paid: 'Dibayar — menunggu proses S-INVEST',
   processing: 'Sedang Diproses',
   settled: 'Selesai',
   failed: 'Gagal',
@@ -216,39 +238,7 @@ onMounted(async () => {
     const data = await get<{ data: any[] }>('/transactions')
     transactions.value = data.data
   } catch {
-    // Demo data
-    transactions.value = [
-      {
-        id: 1,
-        fund_name: 'Sequis Dana Kas Prima',
-        type: 'subscription',
-        amount: 500000,
-        units: 399.84,
-        date: '5 Jun 2026',
-        order_code: 'TRX202606050001',
-        status: 'waiting_payment',
-      },
-      {
-        id: 2,
-        fund_name: 'Manulife Obligasi Unggulan',
-        type: 'subscription',
-        amount: 1000000,
-        units: 289.85,
-        date: '3 Jun 2026',
-        order_code: 'TRX202606030001',
-        status: 'waiting_confirm',
-      },
-      {
-        id: 3,
-        fund_name: 'BNI-AM Dana Saham',
-        type: 'redemption',
-        amount: 750000,
-        units: 146.5,
-        date: '1 Jun 2026',
-        order_code: 'TRX202606010001',
-        status: 'completed',
-      },
-    ]
+    transactions.value = []
   } finally {
     loading.value = false
   }
