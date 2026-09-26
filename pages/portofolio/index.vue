@@ -286,35 +286,25 @@ onMounted(async () => {
   loading.value = true
   try {
     const data = await get<{ data: any[] }>('/portfolio')
-    holdings.value = data.data
+    // Bentuk respons API (Portfolio + relasi fund) → bentuk yang dipakai tampilan
+    holdings.value = (data.data ?? []).map((p: any) => {
+      const currentValue = Number(p.current_value) || 0
+      const invested = Number(p.total_invested) || 0
+      return {
+        fund_id: p.fund_id,
+        fund_code: p.fund?.fund_code,
+        fund_name: p.fund?.name,
+        fund_type: p.fund_type_label,
+        units: Number(p.total_units) || 0,
+        nav: Number(p.fund?.nav_per_unit) || 0,
+        current_value: currentValue,
+        invested,
+        return_amount: currentValue - invested,
+        return_percent: invested > 0 ? ((currentValue - invested) / invested) * 100 : 0,
+      }
+    })
   } catch {
-    // Demo data
-    holdings.value = [
-      {
-        fund_id: 1,
-        fund_code: 'RDPU001',
-        fund_name: 'Sequis Dana Kas Prima',
-        fund_type: 'Pasar Uang',
-        units: 399.84,
-        nav: 1250.45,
-        current_value: 499980,
-        invested: 480000,
-        return_amount: 19980,
-        return_percent: 4.16,
-      },
-      {
-        fund_id: 2,
-        fund_code: 'RDPT002',
-        fund_name: 'Manulife Obligasi Unggulan',
-        fund_type: 'Pendapatan Tetap',
-        units: 289.85,
-        nav: 3450.20,
-        current_value: 999975,
-        invested: 950000,
-        return_amount: 49975,
-        return_percent: 5.26,
-      },
-    ]
+    holdings.value = []
   } finally {
     loading.value = false
   }
