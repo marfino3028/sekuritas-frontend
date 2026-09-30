@@ -26,7 +26,7 @@
           </p>
           <p class="text-xs mt-0.5" :class="authStore.isKycSubmitted ? 'text-amber-700' : 'text-primary-700'">
             {{ authStore.isKycSubmitted
-              ? 'Mohon tunggu maksimal 2 hari kerja.'
+              ? 'Tim Operasional memeriksa data Anda, maksimal 1×24 jam kerja.'
               : 'Verifikasi identitas Anda untuk mulai bertransaksi.' }}
           </p>
         </div>
@@ -238,7 +238,7 @@ const checklist = computed(() => [
     desc: authStore.isKycApproved
       ? 'Identitas Anda sudah diverifikasi'
       : authStore.isKycSubmitted
-        ? 'Sedang dalam proses verifikasi (1-2 hari kerja)'
+        ? 'Sedang diperiksa tim Operasional (maks. 1×24 jam kerja)'
         : 'Lengkapi data diri dan upload KTP',
     done: authStore.isKycApproved,
     link: authStore.isKycApproved ? null : '/kyc',

@@ -29,7 +29,7 @@
         </svg>
         <p class="text-sm text-white">
           {{ authStore.isKycSubmitted
-            ? 'Akun sedang diverifikasi. Mohon tunggu 1-2 hari kerja.'
+            ? 'Akun sedang diperiksa tim Operasional, maksimal 1×24 jam kerja.'
             : 'Lengkapi verifikasi KYC untuk mulai berinvestasi.' }}
         </p>
       </div>
