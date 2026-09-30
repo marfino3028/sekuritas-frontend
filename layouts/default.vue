@@ -40,7 +40,7 @@
     </aside>
 
     <!-- Main content area -->
-    <div class="flex-1 lg:ml-64 flex flex-col min-h-screen">
+    <div class="flex-1 min-w-0 lg:ml-64 flex flex-col min-h-screen">
       <!-- Top bar -->
       <header class="bg-white/80 backdrop-blur-md border-b border-slate-100 sticky top-0 z-20 shadow-card">
         <div class="flex items-center justify-between px-4 lg:px-6 h-16">
