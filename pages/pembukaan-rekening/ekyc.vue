@@ -92,9 +92,9 @@
               <template v-for="row in ocrRows" :key="row[0]"><dt class="text-slate-400">{{ row[0] }}</dt><dd class="font-semibold text-slate-800">{{ row[1] || '—' }}</dd></template>
             </dl>
             <div class="px-4 pb-4 flex flex-wrap gap-2">
-              <Check :ok="!ocrResult.is_blur" text="Foto tajam (tidak buram)" />
-              <Check :ok="!ocrResult.is_low_light" text="Pencahayaan cukup" />
-              <Check :ok="!ocrResult.is_screenshot" text="Bukan tangkapan layar" />
+              <Check :ok="!ocrResult.is_blur" :text="ocrResult.is_blur ? 'Foto buram' : 'Foto tajam (tidak buram)'" />
+              <Check :ok="!ocrResult.is_low_light" :text="ocrResult.is_low_light ? 'Pencahayaan kurang' : 'Pencahayaan cukup'" />
+              <Check :ok="!ocrResult.is_screenshot" :text="ocrResult.is_screenshot ? 'Terindikasi tangkapan layar' : 'Bukan tangkapan layar'" />
               <Check v-if="dukcapil" :ok="!!dukcapil.verified" :text="dukcapil.verified ? 'NIK valid (Dukcapil)' : 'NIK belum tervalidasi Dukcapil'" />
             </div>
           </div>
@@ -146,10 +146,10 @@
             </div>
             <div class="p-4 flex flex-wrap gap-2">
               <Check :ok="!!livenessResult.liveness_passed" :text="livenessResult.liveness_passed ? 'Wajah asli (liveness lolos)' : 'Liveness tidak lolos'" />
-              <Check :ok="!livenessResult.is_printed_photo" text="Bukan foto cetak" />
-              <Check :ok="!livenessResult.is_replay" text="Bukan foto dari layar" />
-              <Check v-if="livenessResult.ktp_detected != null" :ok="!!livenessResult.ktp_detected" text="e-KTP terlihat di swafoto" />
-              <Check v-if="livenessResult.nik_match != null" :ok="!!livenessResult.nik_match" text="NIK di swafoto sama" />
+              <Check :ok="!livenessResult.is_printed_photo" :text="livenessResult.is_printed_photo ? 'Terindikasi foto cetak' : 'Bukan foto cetak'" />
+              <Check :ok="!livenessResult.is_replay" :text="livenessResult.is_replay ? 'Terindikasi foto dari layar' : 'Bukan foto dari layar'" />
+              <Check v-if="livenessResult.ktp_detected != null" :ok="!!livenessResult.ktp_detected" :text="livenessResult.ktp_detected ? 'e-KTP terlihat di swafoto' : 'e-KTP tidak terlihat di swafoto'" />
+              <Check v-if="livenessResult.nik_match != null" :ok="!!livenessResult.nik_match" :text="livenessResult.nik_match ? 'NIK di e-KTP yang dipegang sama' : 'NIK di e-KTP yang dipegang berbeda'" />
               <Check v-if="faceResult" :ok="!!faceResult.face_matched" :text="faceResult.face_matched ? 'Wajah cocok dengan foto e-KTP' : 'Wajah tidak cocok dengan foto e-KTP'" />
             </div>
           </div>
