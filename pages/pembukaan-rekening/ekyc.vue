@@ -132,8 +132,8 @@
               <span class="inline-block w-3.5 h-3.5 border-2 border-primary-300 border-t-primary-600 rounded-full animate-spin"></span>
               {{ selfieStage }} {{ selfieElapsed }} dtk
             </p>
-            <div class="mt-2 h-1.5 bg-white rounded-full overflow-hidden"><div class="h-full bg-primary-500 transition-all duration-1000" :style="{ width: progress(selfieElapsed, 35) + '%' }"></div></div>
-            <p class="text-xs text-primary-600/80 mt-2">Biasanya 20–40 detik.</p>
+            <div class="mt-2 h-1.5 bg-white rounded-full overflow-hidden"><div class="h-full bg-primary-500 transition-all duration-1000" :style="{ width: progress(selfieElapsed, 75) + '%' }"></div></div>
+            <p class="text-xs text-primary-600/80 mt-2">Biasanya sekitar 1 menit (AI juga membaca NIK di e-KTP yang Anda pegang).</p>
           </div>
 
           <div v-if="livenessResult" class="mt-4 rounded-xl border border-slate-200 overflow-hidden">
@@ -391,7 +391,7 @@ const selfieError = ref('')
 const selfieWaiting = computed(() => isAuto.value && !!selfieFile.value && !livenessResult.value && !selfieScanning.value && !selfieError.value && !ktpError.value)
 const aiFailed = computed(() => !!ktpError.value || !!selfieError.value)
 
-// Penghitung detik proses AI (CPU: OCR ±30–60 dtk, wajah ±20–40 dtk)
+// Penghitung detik proses AI (server CPU: OCR ±30–60 dtk, pemeriksaan wajah ±1 menit)
 const now = ref(Date.now())
 const ktpStartedAt = ref(0)
 const selfieStartedAt = ref(0)
@@ -425,7 +425,9 @@ const selfieInput = ref<HTMLInputElement | null>(null)
 let mediaStream: MediaStream | null = null
 
 function onPick(e: Event, type: 'ktp' | 'selfie') {
-  const file = (e.target as HTMLInputElement).files?.[0]
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = '' // agar memilih file yang sama lagi tetap memicu change
   if (file) setImage(file, type)
 }
 async function openCamera(which: 'ktp' | 'selfie', facing: 'environment' | 'user') {
@@ -465,7 +467,22 @@ onMounted(async () => {
 })
 onBeforeUnmount(() => { closeCamera(); clearInterval(ticker) })
 
-function setImage(file: File, type: 'ktp' | 'selfie') {
+/** Perkecil foto (maks. 1280 px sisi terpanjang): foto HP 12 MP lambat diunggah & diproses AI, dan bisa melebihi batas 5 MB. */
+async function downscale(file: File, max = 1280): Promise<File> {
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' })
+    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height))
+    if (scale === 1 && file.size <= 1.5 * 1024 * 1024) { bmp.close(); return file }
+    const c = document.createElement('canvas')
+    c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale)
+    c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height); bmp.close()
+    const blob = await new Promise<Blob | null>((resolve) => c.toBlob(resolve, 'image/jpeg', 0.9))
+    return blob ? new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file
+  } catch { return file }
+}
+
+async function setImage(raw: File, type: 'ktp' | 'selfie') {
+  const file = await downscale(raw)
   const url = URL.createObjectURL(file)
   if (type === 'ktp') {
     ktpFile.value = file; ktpPreview.value = url
