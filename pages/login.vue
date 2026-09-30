@@ -78,9 +78,9 @@ const submit = async () => {
         localStorage.removeItem('promo_ref')
       }
     }
-    // KYC belum approved → lanjut pembukaan rekening; sudah → dashboard
+    // KYC belum approved → pilih metode verifikasi / lihat status; sudah → dashboard
     const approved = authStore.user?.kyc_status === 'approved'
-    router.push(approved ? '/dashboard' : '/pembukaan-rekening/ekyc')
+    router.push(approved ? '/dashboard' : '/kyc')
   } catch (e: any) {
     error.value = e?.data?.message || 'Email atau password salah.'
     needActivation.value = !!e?.data?.need_activation

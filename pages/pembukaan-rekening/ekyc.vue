@@ -4,8 +4,11 @@
     <div class="relative overflow-hidden bg-brand-gradient rounded-card shadow-card p-6 lg:p-8 mb-6 text-white">
       <div class="absolute -top-10 -right-10 w-44 h-44 rounded-full bg-white/10 blur-2xl"></div>
       <div class="relative">
-        <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide mb-3">Pembukaan Rekening Online</span>
-        <h1 class="text-2xl lg:text-3xl font-display font-extrabold tracking-tight">{{ steps[step - 1] }}</h1>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide">{{ isAuto ? 'Verifikasi Otomatis (eKYC)' : 'Verifikasi Manual' }}</span>
+          <NuxtLink v-if="step === 1" to="/kyc" class="text-xs font-semibold text-white/80 hover:text-white underline underline-offset-2">Ganti metode</NuxtLink>
+        </div>
+        <h1 class="text-2xl lg:text-3xl font-display font-extrabold tracking-tight">{{ step <= steps.length ? steps[step - 1] : (autoApproved ? 'Verifikasi Berhasil' : 'Pengajuan Terkirim') }}</h1>
       </div>
     </div>
 
@@ -17,60 +20,167 @@
           {{ s }}
         </span>
       </div>
-      <div class="w-full bg-slate-100 rounded-full h-1.5 mt-3"><div class="bg-brand-gradient h-1.5 rounded-full transition-all" :style="{ width: (step / steps.length) * 100 + '%' }"></div></div>
+      <div class="w-full bg-slate-100 rounded-full h-1.5 mt-3"><div class="bg-brand-gradient h-1.5 rounded-full transition-all" :style="{ width: (Math.min(step, steps.length) / steps.length) * 100 + '%' }"></div></div>
     </div>
 
     <div class="bg-white rounded-card border border-slate-100 shadow-card p-6 lg:p-8">
       <p v-if="error" class="mb-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl">{{ error }}</p>
 
-      <!-- STEP 1: Verifikasi (Foto KTP) -->
-      <div v-show="step === 1">
-        <h2 class="text-lg font-display font-extrabold text-slate-800 mb-1">Foto e-KTP</h2>
-        <p class="text-sm text-slate-500 mb-5">Ambil / unggah foto KTP asli. Data akan terbaca otomatis (OCR) dan mengisi form.</p>
-        <div v-if="cameraFor === 'ktp'" class="rounded-xl overflow-hidden bg-black">
+      <!-- STEP 1: foto e-KTP + swafoto. Otomatis: dibaca & dinilai AI (sekuritas-ai). Manual: dicek tim Operasional. -->
+      <div v-show="step === 1" class="space-y-6">
+        <!-- Kamera (dipakai KTP & swafoto) -->
+        <div v-if="cameraFor" class="rounded-xl overflow-hidden bg-black">
           <div class="relative">
-            <video ref="videoEl" autoplay playsinline class="w-full max-h-72 bg-black object-cover"></video>
-            <div class="absolute inset-0 flex items-center justify-center pointer-events-none p-6">
+            <video ref="videoEl" autoplay playsinline class="w-full max-h-80 bg-black object-cover" :style="cameraFor === 'selfie' ? 'transform: scaleX(-1)' : ''"></video>
+            <div v-if="cameraFor === 'ktp'" class="absolute inset-0 flex items-center justify-center pointer-events-none p-6">
               <div class="w-full max-w-sm aspect-[1.586/1] border-2 border-dashed border-white/90 rounded-2xl shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]"></div>
             </div>
-            <p class="absolute bottom-2 inset-x-0 text-center text-white text-xs font-medium drop-shadow pointer-events-none px-4">Posisikan seluruh KTP di dalam kotak</p>
+            <div v-else class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none p-4 gap-3">
+              <div class="w-40 h-52 border-2 border-dashed border-white/90 rounded-[50%] shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]"></div>
+              <div class="w-48 h-14 border-2 border-dashed border-white/70 rounded-lg"></div>
+            </div>
+            <p class="absolute bottom-2 inset-x-0 text-center text-white text-xs font-medium drop-shadow pointer-events-none px-4">
+              {{ cameraFor === 'ktp' ? 'Posisikan seluruh e-KTP di dalam kotak' : 'Wajah di oval, e-KTP di kotak bawah' }}
+            </p>
           </div>
           <div class="flex gap-2 p-3 bg-slate-900">
-            <button class="flex-1 py-2.5 bg-brand-gradient text-white text-sm font-semibold rounded-lg" @click="capture('ktp')">📸 Ambil Foto</button>
+            <button class="flex-1 py-2.5 bg-brand-gradient text-white text-sm font-semibold rounded-lg" @click="capture(cameraFor!)">📸 Ambil Foto</button>
             <button class="px-4 py-2.5 bg-white/10 text-white text-sm rounded-lg" @click="closeCamera">Batal</button>
           </div>
         </div>
-        <div v-else-if="ktpPreview" class="border-2 border-primary-400 bg-primary-50 rounded-xl p-4 text-center">
-          <img :src="ktpPreview" class="max-h-52 mx-auto rounded-lg" alt="KTP" />
-          <button class="mt-2 text-xs text-slate-500" @click="ktpFile = null; ktpPreview = ''">Ganti foto</button>
-        </div>
-        <div v-else class="grid grid-cols-2 gap-3">
-          <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="ktpInput?.click()"><span class="text-2xl">📁</span><span class="text-sm font-semibold text-slate-700">Upload File</span></button>
-          <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="openCamera('ktp', 'environment')"><span class="text-2xl">📷</span><span class="text-sm font-semibold text-slate-700">Buka Kamera</span></button>
-          <input ref="ktpInput" type="file" accept="image/*" class="hidden" @change="onPick($event, 'ktp')" />
-        </div>
-        <p v-if="ocrScanning" class="mt-3 text-sm text-primary-600 flex items-center gap-2">
-          <span class="inline-block w-3 h-3 border-2 border-primary-300 border-t-primary-600 rounded-full animate-spin"></span> Membaca KTP…
-        </p>
-        <div v-if="localOcr && (localOcr.nik || localOcr.name)" class="mt-4 text-sm bg-primary-50 rounded-xl p-4">
-          <p class="font-semibold text-primary-700 mb-2">Data terbaca otomatis</p>
-          <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-primary-700">
-            <span class="text-primary-400">NIK</span><b>{{ localOcr.nik || '—' }}</b>
-            <span class="text-primary-400">Nama</span><b>{{ localOcr.name || '—' }}</b>
-            <span class="text-primary-400">TTL</span><b>{{ [localOcr.birth_place, localOcr.birth_date].filter(Boolean).join(', ') || '—' }}</b>
-            <span class="text-primary-400">Kelamin</span><b>{{ localOcr.gender === 'F' ? 'Perempuan' : localOcr.gender === 'M' ? 'Laki-laki' : '—' }}</b>
-            <span class="text-primary-400">Alamat</span><b>{{ localOcr.address || '—' }}</b>
+
+        <!-- 1. Foto e-KTP -->
+        <section v-show="!cameraFor">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-6 h-6 rounded-full bg-primary-600 text-white text-xs font-bold grid place-items-center">1</span>
+            <h2 class="text-lg font-display font-extrabold text-slate-800">Foto e-KTP</h2>
           </div>
-        </div>
-        <div v-if="dukcapil" class="mt-3 text-sm rounded-xl p-4 flex items-center gap-2" :class="dukcapil.verified ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'">
-          <span>🪪 Verifikasi NIK: <b>{{ dukcapil.verified ? 'Valid' : 'Belum valid' }}</b> <span class="text-xs opacity-70">({{ dukcapil.source }})</span></span>
-        </div>
+          <p class="text-sm text-slate-500 mb-4">
+            Pilih unggah foto atau ambil langsung dengan kamera.
+            {{ isAuto ? 'AI membaca NIK, nama, tanggal lahir, dan data lain secara otomatis.' : 'Pastikan seluruh e-KTP terlihat, tulisan terbaca, tidak buram, dan tidak terpotong.' }}
+          </p>
+          <div v-if="ktpPreview" class="border-2 border-primary-200 bg-primary-50/50 rounded-xl p-3 text-center">
+            <img :src="ktpPreview" class="max-h-48 mx-auto rounded-lg" alt="e-KTP" />
+            <div class="flex justify-center gap-4 mt-2 text-xs font-semibold">
+              <button class="text-primary-600" :disabled="ocrScanning" @click="ktpInput?.click()">📁 Ganti (unggah)</button>
+              <button class="text-primary-600" :disabled="ocrScanning" @click="openCamera('ktp', 'environment')">📷 Foto ulang</button>
+            </div>
+          </div>
+          <div v-else class="grid grid-cols-2 gap-3">
+            <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="ktpInput?.click()"><span class="text-2xl">📁</span><span class="text-sm font-semibold text-slate-700">Upload File</span><span class="text-[11px] text-slate-400">JPG/PNG dari galeri</span></button>
+            <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="openCamera('ktp', 'environment')"><span class="text-2xl">📷</span><span class="text-sm font-semibold text-slate-700">Foto dengan Kamera</span><span class="text-[11px] text-slate-400">Kamera belakang</span></button>
+          </div>
+          <input ref="ktpInput" type="file" accept="image/*" class="hidden" @change="onPick($event, 'ktp')" />
+
+          <!-- Proses AI -->
+          <div v-if="ocrScanning" class="mt-4 rounded-xl border border-primary-100 bg-primary-50 p-4">
+            <p class="text-sm font-semibold text-primary-700 flex items-center gap-2">
+              <span class="inline-block w-3.5 h-3.5 border-2 border-primary-300 border-t-primary-600 rounded-full animate-spin"></span>
+              AI sedang membaca e-KTP… {{ ktpElapsed }} dtk
+            </p>
+            <div class="mt-2 h-1.5 bg-white rounded-full overflow-hidden"><div class="h-full bg-primary-500 transition-all duration-1000" :style="{ width: progress(ktpElapsed, 45) + '%' }"></div></div>
+            <p class="text-xs text-primary-600/80 mt-2">Biasanya 30–60 detik. Sambil menunggu, Anda bisa langsung menyiapkan swafoto di bawah.</p>
+          </div>
+
+          <!-- Hasil baca AI -->
+          <div v-if="ocrResult" class="mt-4 rounded-xl border border-slate-200 overflow-hidden">
+            <div class="flex items-center justify-between gap-3 px-4 py-3 bg-slate-50 border-b border-slate-200">
+              <p class="text-sm font-semibold text-slate-800">Hasil baca AI</p>
+              <ScoreBadge :score="ocrResult.ocr_confidence" :min="thr.ocr" label="Keterbacaan" />
+            </div>
+            <dl class="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1.5 px-4 py-3 text-sm">
+              <template v-for="row in ocrRows" :key="row[0]"><dt class="text-slate-400">{{ row[0] }}</dt><dd class="font-semibold text-slate-800">{{ row[1] || '—' }}</dd></template>
+            </dl>
+            <div class="px-4 pb-4 flex flex-wrap gap-2">
+              <Check :ok="!ocrResult.is_blur" text="Foto tajam (tidak buram)" />
+              <Check :ok="!ocrResult.is_low_light" text="Pencahayaan cukup" />
+              <Check :ok="!ocrResult.is_screenshot" text="Bukan tangkapan layar" />
+              <Check v-if="dukcapil" :ok="!!dukcapil.verified" :text="dukcapil.verified ? 'NIK valid (Dukcapil)' : 'NIK belum tervalidasi Dukcapil'" />
+            </div>
+          </div>
+          <p v-if="ktpError" class="mt-3 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl">{{ ktpError }}
+            <button v-if="ktpFile" class="ml-1 font-semibold underline" @click="runKtpOcr(ktpFile)">Coba lagi</button>
+          </p>
+        </section>
+
+        <!-- 2. Swafoto dengan e-KTP -->
+        <section v-show="!cameraFor" class="pt-5 border-t border-slate-100">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-6 h-6 rounded-full bg-primary-600 text-white text-xs font-bold grid place-items-center">2</span>
+            <h2 class="text-lg font-display font-extrabold text-slate-800">Swafoto dengan e-KTP</h2>
+          </div>
+          <p class="text-sm text-slate-500 mb-4">
+            Foto wajah sambil memegang e-KTP di bawah dagu.
+            {{ isAuto ? 'AI mengecek keaslian wajah (liveness) dan mencocokkannya dengan foto di e-KTP.' : 'Wajah dan e-KTP harus terlihat jelas dalam satu foto, tanpa kacamata gelap atau masker.' }}
+          </p>
+          <div v-if="selfiePreview" class="border-2 border-primary-200 bg-primary-50/50 rounded-xl p-3 text-center">
+            <img :src="selfiePreview" class="max-h-48 mx-auto rounded-lg" alt="Swafoto dengan e-KTP" />
+            <div class="flex justify-center gap-4 mt-2 text-xs font-semibold">
+              <button class="text-primary-600" :disabled="selfieScanning" @click="selfieInput?.click()">📁 Ganti (unggah)</button>
+              <button class="text-primary-600" :disabled="selfieScanning" @click="openCamera('selfie', 'user')">📷 Foto ulang</button>
+            </div>
+          </div>
+          <div v-else class="grid grid-cols-2 gap-3">
+            <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="selfieInput?.click()"><span class="text-2xl">📁</span><span class="text-sm font-semibold text-slate-700">Upload File</span><span class="text-[11px] text-slate-400">JPG/PNG dari galeri</span></button>
+            <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="openCamera('selfie', 'user')"><span class="text-2xl">🤳</span><span class="text-sm font-semibold text-slate-700">Foto dengan Kamera</span><span class="text-[11px] text-slate-400">Kamera depan</span></button>
+          </div>
+          <input ref="selfieInput" type="file" accept="image/*" class="hidden" @change="onPick($event, 'selfie')" />
+
+          <p v-if="selfieFile && selfieWaiting" class="mt-3 text-sm text-slate-500">⏳ Swafoto siap. Pemeriksaan wajah dimulai setelah AI selesai membaca e-KTP.</p>
+          <div v-if="selfieScanning" class="mt-4 rounded-xl border border-primary-100 bg-primary-50 p-4">
+            <p class="text-sm font-semibold text-primary-700 flex items-center gap-2">
+              <span class="inline-block w-3.5 h-3.5 border-2 border-primary-300 border-t-primary-600 rounded-full animate-spin"></span>
+              {{ selfieStage }} {{ selfieElapsed }} dtk
+            </p>
+            <div class="mt-2 h-1.5 bg-white rounded-full overflow-hidden"><div class="h-full bg-primary-500 transition-all duration-1000" :style="{ width: progress(selfieElapsed, 35) + '%' }"></div></div>
+            <p class="text-xs text-primary-600/80 mt-2">Biasanya 20–40 detik.</p>
+          </div>
+
+          <div v-if="livenessResult" class="mt-4 rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2 justify-between">
+              <p class="text-sm font-semibold text-slate-800">Hasil pemeriksaan wajah</p>
+              <div class="flex flex-wrap gap-2">
+                <ScoreBadge :score="livenessResult.liveness_score" :min="thr.liveness" label="Keaslian wajah" />
+                <ScoreBadge v-if="faceResult" :score="faceResult.face_match_score" :min="thr.face_match" label="Cocok dgn KTP" />
+              </div>
+            </div>
+            <div class="p-4 flex flex-wrap gap-2">
+              <Check :ok="!!livenessResult.liveness_passed" :text="livenessResult.liveness_passed ? 'Wajah asli (liveness lolos)' : 'Liveness tidak lolos'" />
+              <Check :ok="!livenessResult.is_printed_photo" text="Bukan foto cetak" />
+              <Check :ok="!livenessResult.is_replay" text="Bukan foto dari layar" />
+              <Check v-if="livenessResult.ktp_detected != null" :ok="!!livenessResult.ktp_detected" text="e-KTP terlihat di swafoto" />
+              <Check v-if="livenessResult.nik_match != null" :ok="!!livenessResult.nik_match" text="NIK di swafoto sama" />
+              <Check v-if="faceResult" :ok="!!faceResult.face_matched" :text="faceResult.face_matched ? 'Wajah cocok dengan foto e-KTP' : 'Wajah tidak cocok dengan foto e-KTP'" />
+            </div>
+          </div>
+          <p v-if="selfieError" class="mt-3 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl">{{ selfieError }}
+            <button v-if="selfieFile && ocrResult" class="ml-1 font-semibold underline" @click="runSelfie()">Coba lagi</button>
+          </p>
+        </section>
+
+        <!-- Ringkasan skor eKYC -->
+        <section v-if="estimate" class="rounded-xl p-4 border" :class="estimate.cls">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wide opacity-70">Perkiraan skor eKYC</p>
+              <p class="text-3xl font-bold">{{ estimate.score }}<span class="text-base font-semibold opacity-60">/100</span></p>
+            </div>
+            <div class="text-right">
+              <p class="font-bold">{{ estimate.label }}</p>
+              <p class="text-xs opacity-80">{{ estimate.hint }}</p>
+            </div>
+          </div>
+          <p class="text-[11px] opacity-70 mt-2">Bobot: keterbacaan KTP 20% · keaslian wajah 35% · kecocokan wajah 45%. Keputusan akhir dihitung saat pengajuan dikirim.</p>
+        </section>
+        <p v-if="isAuto && aiFailed" class="text-xs text-slate-500">
+          AI belum berhasil memeriksa foto. Anda bisa coba lagi, atau tetap lanjut — pengajuan akan diperiksa manual oleh tim Operasional.
+        </p>
       </div>
 
       <!-- STEP 2: Data Pribadi -->
       <div v-show="step === 2" class="space-y-4">
         <h2 class="text-lg font-display font-extrabold text-slate-800">Data Pribadi</h2>
-        <p class="text-xs text-slate-400 -mt-2">Sebagian terisi otomatis dari KTP — periksa & lengkapi.</p>
+        <p class="text-xs text-slate-400 -mt-2">{{ localOcr ? 'Sebagian terisi otomatis dari e-KTP — periksa & lengkapi.' : 'Isi sesuai data di e-KTP Anda.' }}</p>
         <F label="NIK (16 digit)"><input v-model="f.nik" maxlength="16" class="fld" /></F>
         <F label="Nama Ibu Kandung"><input v-model="f.mother_maiden_name" class="fld" /></F>
         <div class="grid grid-cols-2 gap-3">
@@ -166,36 +276,6 @@
           <span>Saya telah membaca, memahami, dan menyetujui seluruh Syarat &amp; Ketentuan yang berlaku.</span>
         </label>
 
-        <!-- Selfie dengan KTP (liveness + face match) -->
-        <div class="pt-2 border-t border-slate-100">
-          <p class="text-sm font-semibold text-primary-700 mb-1">Selfie dengan e-KTP</p>
-          <p class="text-xs text-slate-400 mb-3">Foto wajah sambil memegang KTP (dagu & KTP terlihat). Digunakan untuk verifikasi wajah.</p>
-          <div v-if="cameraFor === 'selfie'" class="rounded-xl overflow-hidden bg-black">
-            <div class="relative">
-              <video ref="videoEl" autoplay playsinline class="w-full max-h-72 bg-black object-cover" style="transform: scaleX(-1)"></video>
-              <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none p-4 gap-3">
-                <div class="w-40 h-52 border-2 border-dashed border-white/90 rounded-[50%] shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]"></div>
-                <div class="w-48 h-14 border-2 border-dashed border-white/70 rounded-lg"></div>
-              </div>
-              <p class="absolute bottom-2 inset-x-0 text-center text-white text-xs font-medium drop-shadow pointer-events-none px-4">Posisikan wajah di oval, KTP di kotak bawah</p>
-            </div>
-            <div class="flex gap-2 p-3 bg-slate-900">
-              <button class="flex-1 py-2.5 bg-brand-gradient text-white text-sm font-semibold rounded-lg" @click="capture('selfie')">📸 Ambil Foto</button>
-              <button class="px-4 py-2.5 bg-white/10 text-white text-sm rounded-lg" @click="closeCamera">Batal</button>
-            </div>
-          </div>
-          <div v-else-if="selfiePreview" class="border-2 border-primary-400 bg-primary-50 rounded-xl p-4 text-center">
-            <img :src="selfiePreview" class="max-h-52 mx-auto rounded-lg" alt="Selfie dengan KTP" />
-            <button class="mt-2 text-xs text-slate-500" @click="selfieFile = null; selfiePreview = ''">Ganti foto</button>
-          </div>
-          <div v-else class="grid grid-cols-2 gap-3">
-            <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="selfieInput?.click()"><span class="text-2xl">📁</span><span class="text-sm font-semibold text-slate-700">Upload File</span></button>
-            <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="openCamera('selfie', 'user')"><span class="text-2xl">📷</span><span class="text-sm font-semibold text-slate-700">Buka Kamera</span></button>
-            <input ref="selfieInput" type="file" accept="image/*" class="hidden" @change="onPick($event, 'selfie')" />
-          </div>
-          <div v-if="livenessResult" class="mt-2 text-xs text-slate-500">Liveness: <b :class="livenessResult.liveness_passed ? 'text-emerald-600' : 'text-red-500'">{{ livenessResult.liveness_passed ? 'LOLOS' : 'GAGAL' }}</b> · Face: <b>{{ faceResult?.face_match_score ?? '-' }}%</b></div>
-        </div>
-
         <!-- Dokumen -->
         <div class="pt-2 border-t border-slate-100">
           <p class="text-sm font-semibold text-primary-700 mb-3">Foto Dokumen</p>
@@ -225,13 +305,32 @@
 
       <!-- STEP 6: Hasil -->
       <div v-show="step === 6" class="text-center">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-50 grid place-items-center mb-4">
-          <svg class="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        <div class="w-16 h-16 mx-auto rounded-2xl grid place-items-center mb-4" :class="autoApproved ? 'bg-emerald-50' : 'bg-primary-50'">
+          <svg v-if="autoApproved" class="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          <svg v-else class="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
         </div>
-        <h2 class="text-xl font-display font-extrabold text-slate-800 mb-1">Pengajuan Terkirim!</h2>
-        <p class="text-sm text-slate-500 mb-2">Data pembukaan rekening Anda sedang diverifikasi tim kami.</p>
-        <p v-if="verifyResult" class="text-sm text-slate-500 mb-6">Skor eKYC: <b>{{ verifyResult.final_score }}</b> &mdash; Status: <b class="text-amber-600">Pending (menunggu review tim kami)</b></p>
-        <NuxtLink to="/dashboard" class="inline-block px-6 py-3 bg-brand-gradient text-white text-sm font-semibold rounded-xl shadow-card">Ke Dashboard</NuxtLink>
+        <h2 class="text-xl font-display font-extrabold text-slate-800 mb-1">{{ autoApproved ? 'Identitas Terverifikasi!' : 'Pengajuan Terkirim!' }}</h2>
+        <p class="text-sm text-slate-500 mb-2 max-w-md mx-auto">{{ resultText }}</p>
+        <div v-if="verifyResult" class="max-w-md mx-auto my-6 rounded-xl border border-slate-200 text-left overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+            <span class="text-sm font-semibold text-slate-800">Skor eKYC</span>
+            <span class="text-2xl font-bold text-primary-700">{{ verifyResult.final_score }}<span class="text-sm text-slate-400">/100</span></span>
+          </div>
+          <div class="p-4 space-y-2 text-sm">
+            <div class="flex justify-between"><span class="text-slate-500">Keterbacaan e-KTP</span><ScoreBadge :score="verifyResult.ocr_score" :min="thr.ocr" /></div>
+            <div class="flex justify-between"><span class="text-slate-500">Keaslian wajah</span><ScoreBadge :score="verifyResult.liveness_score" :min="thr.liveness" /></div>
+            <div class="flex justify-between"><span class="text-slate-500">Kecocokan wajah</span><ScoreBadge :score="verifyResult.face_match_score" :min="thr.face_match" /></div>
+            <p class="pt-2 border-t border-slate-100 text-slate-600">
+              Hasil AI: <b>{{ decisionLabel(verifyResult.decision) }}</b>. Status:
+              <b :class="autoApproved ? 'text-emerald-600' : 'text-amber-600'">{{ autoApproved ? 'disetujui — SID sedang diproses KSEI' : 'menunggu review tim Operasional' }}</b>.
+            </p>
+          </div>
+        </div>
+        <p v-else class="text-sm text-slate-500 mb-6">Status: <b class="text-amber-600">menunggu review tim Operasional</b>.</p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <NuxtLink to="/kyc" class="inline-block px-6 py-3 border border-slate-200 text-slate-700 text-sm font-semibold rounded-xl">Lihat Status</NuxtLink>
+          <NuxtLink to="/dashboard" class="inline-block px-6 py-3 bg-brand-gradient text-white text-sm font-semibold rounded-xl shadow-card">Ke Dashboard</NuxtLink>
+        </div>
       </div>
 
       <!-- Actions -->
@@ -239,7 +338,7 @@
         <button v-if="step > 1" class="px-4 py-2.5 text-sm text-slate-500" :disabled="loading" @click="step--">Kembali</button>
         <span v-else></span>
         <button v-if="step < 5" class="px-6 py-2.5 bg-brand-gradient text-white text-sm font-semibold rounded-xl shadow-card disabled:opacity-50" :disabled="!stepValid || loading" @click="nextStep">
-          {{ loading ? 'Memproses…' : 'Berikutnya' }}
+          {{ step === 1 && isAuto && (ocrScanning || selfieScanning || selfieWaiting) ? 'Menunggu AI…' : loading ? 'Memproses…' : 'Berikutnya' }}
         </button>
         <button v-else class="px-6 py-2.5 bg-brand-gradient text-white text-sm font-semibold rounded-xl shadow-card disabled:opacity-50" :disabled="loading || !canSubmit" @click="submit">
           {{ loading ? 'Mengirim…' : 'Submit' }}
@@ -251,31 +350,55 @@
 
 <script setup lang="ts">
 import { ref, computed, h, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import ScoreBadge from '~/components/ui/ScoreBadge.vue'
 
 const ekyc = useEkyc()
 const { post, postFormData } = useApi()
 const authStore = useAuthStore()
 const router = useRouter()
 
-const steps = ['Verifikasi', 'Data Pribadi', 'Data Pekerjaan', 'Informasi Tambahan', 'Persyaratan']
+// Metode dipilih di /kyc: otomatis (eKYC AI, hasil instan) atau manual (dicek tim Operasional)
+const route = useRoute()
+const isAuto = computed(() => route.query.metode !== 'manual')
+
+const steps = computed(() => [isAuto.value ? 'Verifikasi' : 'Dokumen', 'Data Pribadi', 'Data Pekerjaan', 'Informasi Tambahan', 'Persyaratan'])
 const step = ref(1)
 const loading = ref(false)
 const error = ref('')
 const sessionId = ref('')
 
-// KTP + OCR
+// Ambang skor dari API (config ekyc.thresholds); nilai awal = default server
+const thr = ref({ ocr: 70, liveness: 80, face_match: 80, auto_approve: 85, min_reject: 50 })
+
+// KTP + OCR (AI sekuritas-ai: Nanonets OCR)
 const ktpFile = ref<File | null>(null)
 const ktpPreview = ref('')
 const localOcr = ref<any>(null)
 const ocrScanning = ref(false)
 const ocrResult = ref<any>(null)
 const dukcapil = ref<any>(null)
+const ktpError = ref('')
 
-// Selfie dengan KTP
+// Swafoto dengan KTP (AI: liveness + InsightFace face match)
 const selfieFile = ref<File | null>(null)
 const selfiePreview = ref('')
 const livenessResult = ref<any>(null)
 const faceResult = ref<any>(null)
+const selfieScanning = ref(false)
+const selfieStage = ref('')
+const selfieError = ref('')
+// Swafoto sudah dipilih tapi menunggu OCR KTP selesai (face match butuh foto KTP)
+const selfieWaiting = computed(() => isAuto.value && !!selfieFile.value && !livenessResult.value && !selfieScanning.value && !selfieError.value && !ktpError.value)
+const aiFailed = computed(() => !!ktpError.value || !!selfieError.value)
+
+// Penghitung detik proses AI (CPU: OCR ±30–60 dtk, wajah ±20–40 dtk)
+const now = ref(Date.now())
+const ktpStartedAt = ref(0)
+const selfieStartedAt = ref(0)
+let ticker: ReturnType<typeof setInterval> | undefined
+const ktpElapsed = computed(() => (ocrScanning.value ? Math.round((now.value - ktpStartedAt.value) / 1000) : 0))
+const selfieElapsed = computed(() => (selfieScanning.value ? Math.round((now.value - selfieStartedAt.value) / 1000) : 0))
+const progress = (sec: number, typical: number) => Math.min(95, Math.round((sec / typical) * 100))
 
 // Data
 const f = ref({ nik: '', mother_maiden_name: '', birth_date: '', gender: '', marital_status: '', education: '', address: '', province: '', city: '', postal_code: '', occupation: '', source_of_fund: '', income_level: '' })
@@ -322,42 +445,68 @@ function capture(which: 'ktp' | 'selfie') {
 }
 function closeCamera() { mediaStream?.getTracks().forEach((t) => t.stop()); mediaStream = null; cameraFor.value = null }
 
+async function startSession() {
+  const s: any = await ekyc.createSession()
+  sessionId.value = s.id
+  if (s.thresholds) thr.value = { ...thr.value, ...s.thresholds }
+}
+
 onMounted(async () => {
   if (!authStore.token) { router.push('/login'); return }
-  try { sessionId.value = (await ekyc.createSession()).id }
+  // Sudah disetujui → tidak perlu buka rekening lagi
+  if (authStore.user?.kyc_status === 'approved') { router.replace('/kyc'); return }
+  if (!isAuto.value) return
+  ticker = setInterval(() => (now.value = Date.now()), 1000)
+  try { await startSession() }
   catch (e: any) {
     if ((e?.response?.status || e?.statusCode) === 401) { router.push('/login'); return }
     error.value = `Gagal memulai sesi eKYC: ${e?.data?.message || e?.message || 'error'}`
   }
 })
-onBeforeUnmount(() => closeCamera())
+onBeforeUnmount(() => { closeCamera(); clearInterval(ticker) })
 
 function setImage(file: File, type: 'ktp' | 'selfie') {
   const url = URL.createObjectURL(file)
-  if (type === 'ktp') { ktpFile.value = file; ktpPreview.value = url; runKtpOcr(file) }
-  else { selfieFile.value = file; selfiePreview.value = url }
+  if (type === 'ktp') {
+    ktpFile.value = file; ktpPreview.value = url
+    if (!isAuto.value) return
+    // KTP diganti → hasil wajah lama tidak berlaku (dicocokkan ulang dengan KTP baru)
+    livenessResult.value = null; faceResult.value = null; selfieError.value = ''
+    runKtpOcr(file)
+  } else {
+    selfieFile.value = file; selfiePreview.value = url
+    if (!isAuto.value) return
+    livenessResult.value = null; faceResult.value = null; selfieError.value = ''
+    if (ocrResult.value && !ocrScanning.value) runSelfie()
+  }
 }
 
-/** Normalisasi field OCR server (PaddleOCR) → bentuk yang dipakai UI/autofill. */
+const MARITAL: Record<string, string> = { 'BELUM KAWIN': 'single', KAWIN: 'married', 'CERAI HIDUP': 'divorced', 'CERAI MATI': 'widowed' }
+
+/** Normalisasi hasil OCR server (sekuritas-ai) → bentuk yang dipakai autofill. */
 function normalizeOcr(o: any) {
   const g = String(o?.gender || '').toUpperCase()
+  const r = o?.raw_ocr || {}
   return {
     nik: o?.nik || null, name: o?.name || null,
     birth_place: o?.birth_place || null, birth_date: o?.birth_date || null,
     gender: g.includes('PEREMPUAN') ? 'F' : g.includes('LAKI') ? 'M' : (o?.gender || null),
     address: o?.address || null, religion: o?.religion || null,
-    marital_status: o?.marital_status || null, occupation: o?.occupation || null,
-    rt_rw: o?.rt_rw || null, village: o?.village || null, district: o?.district || null,
+    marital_status: MARITAL[String(o?.marital_status || '').toUpperCase().trim()] || null, occupation: o?.occupation || null,
+    rt_rw: o?.rt_rw || r.rt_rw || null, village: o?.village || r.kelurahan_desa || null, district: o?.district || r.kecamatan || null,
+    province: r.province || null, city: r.city || null,
   }
 }
 
-/** OCR KTP via server (PaddleOCR). Jalan begitu foto dipilih/diambil kamera. */
+/** OCR e-KTP oleh AI (sekuritas-ai). Jalan begitu foto dipilih/diambil kamera. */
 async function runKtpOcr(file: File) {
+  if (ocrScanning.value) return
   if (!sessionId.value) {
-    try { sessionId.value = (await ekyc.createSession()).id }
-    catch { error.value = 'Sesi eKYC belum siap. Muat ulang halaman.'; return }
+    try { await startSession() }
+    catch { ktpError.value = 'Sesi eKYC belum siap. Muat ulang halaman.'; return }
   }
-  error.value = ''; ocrScanning.value = true; localOcr.value = null; dukcapil.value = null
+  ktpError.value = ''; ocrScanning.value = true; ktpStartedAt.value = Date.now()
+  ocrResult.value = null; localOcr.value = null; dukcapil.value = null
   try {
     const res = await ekyc.ocr(sessionId.value, file)
     ocrResult.value = res.ocr
@@ -365,9 +514,57 @@ async function runKtpOcr(file: File) {
     if (ocrResult.value?.nik) { try { dukcapil.value = (await ekyc.verifyNik(sessionId.value)).dukcapil } catch {} }
     autofill()
   } catch (e: any) {
-    error.value = e?.data?.message || 'Gagal membaca KTP. Pastikan layanan OCR (PaddleOCR) aktif.'
+    ktpError.value = e?.data?.message || 'Gagal membaca e-KTP. Coba lagi atau gunakan foto yang lebih jelas.'
   } finally { ocrScanning.value = false }
+  // Swafoto yang sudah dipilih langsung diperiksa setelah KTP terbaca
+  if (ocrResult.value && selfieFile.value && !livenessResult.value) runSelfie()
 }
+
+/** Pemeriksaan swafoto oleh AI: liveness (+ NIK di KTP yang dipegang), lalu kecocokan wajah dengan foto e-KTP. */
+async function runSelfie() {
+  if (selfieScanning.value || !selfieFile.value || !ocrResult.value) return
+  selfieError.value = ''; selfieScanning.value = true; selfieStartedAt.value = Date.now()
+  livenessResult.value = null; faceResult.value = null
+  try {
+    selfieStage.value = 'AI memeriksa keaslian wajah…'
+    livenessResult.value = (await ekyc.liveness(sessionId.value, selfieFile.value)).liveness
+    selfieStage.value = 'AI mencocokkan wajah dengan foto e-KTP…'
+    faceResult.value = (await ekyc.faceMatch(sessionId.value)).face_match
+  } catch (e: any) {
+    selfieError.value = e?.data?.message || 'Gagal memeriksa swafoto. Coba lagi atau ambil ulang foto.'
+  } finally { selfieScanning.value = false }
+}
+
+// Baris hasil baca AI (field utama + detail dari raw_ocr)
+const ocrRows = computed(() => {
+  const o = ocrResult.value || {}; const r = o.raw_ocr || {}
+  const g = String(o.gender || '').toUpperCase()
+  const d = o.birth_date ? new Date(o.birth_date) : null
+  const tgl = d ? (isNaN(d.getTime()) ? String(o.birth_date) : d.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })) : ''
+  return [
+    ['NIK', o.nik], ['Nama', o.name], ['Tempat, Tgl Lahir', [o.birth_place, tgl].filter(Boolean).join(', ')],
+    ['Jenis Kelamin', g.includes('PEREMPUAN') ? 'Perempuan' : g.includes('LAKI') ? 'Laki-laki' : o.gender],
+    ['Alamat', o.address], ['RT/RW', r.rt_rw], ['Kel/Desa', r.kelurahan_desa], ['Kecamatan', r.kecamatan],
+    ['Kota/Kab', r.city], ['Provinsi', r.province], ['Agama', o.religion], ['Status Perkawinan', o.marital_status],
+    ['Pekerjaan', o.occupation], ['Kewarganegaraan', r.nationality], ['Berlaku Hingga', r.valid_until],
+  ].filter((row) => row[1])
+})
+
+// Perkiraan skor & keputusan (rumus sama dengan server: 20% OCR, 35% liveness, 45% face match)
+const estimate = computed(() => {
+  if (!ocrResult.value || !livenessResult.value || !faceResult.value) return null
+  const score = Math.round(Number(ocrResult.value.ocr_confidence || 0) * 0.2 + Number(livenessResult.value.liveness_score || 0) * 0.35
+    + Number(faceResult.value.face_match_score || 0) * 0.45)
+  const hardFail = ocrResult.value.is_blur || ocrResult.value.is_low_light || ocrResult.value.is_screenshot
+    || livenessResult.value.is_printed_photo || livenessResult.value.is_replay || !livenessResult.value.liveness_passed
+  if (hardFail || score < thr.value.min_reject)
+    return { score, label: 'Kemungkinan ditolak', hint: 'Ulangi foto e-KTP/swafoto agar lebih jelas', cls: 'bg-red-50 border-red-200 text-red-700' }
+  if (score >= thr.value.auto_approve && faceResult.value.face_matched)
+    return { score, label: 'Lolos verifikasi otomatis', hint: `Skor ≥ ${thr.value.auto_approve}`, cls: 'bg-emerald-50 border-emerald-200 text-emerald-700' }
+  return { score, label: 'Akan direview tim Operasional', hint: `Skor ${thr.value.min_reject}–${thr.value.auto_approve - 1}`, cls: 'bg-amber-50 border-amber-200 text-amber-700' }
+})
+
+const decisionLabel = (d: string) => ({ approved: 'lolos verifikasi otomatis', review: 'perlu direview tim Operasional', rejected: 'tidak lolos verifikasi otomatis' } as Record<string, string>)[d] || d
 
 function autofill() {
   const o = localOcr.value || {}
@@ -378,24 +575,22 @@ function autofill() {
   if (o.marital_status) f.value.marital_status = o.marital_status
   const parts = [o.address, o.rt_rw ? `RT/RW ${o.rt_rw}` : '', o.village ? `Kel. ${o.village}` : '', o.district || d.kecamatan ? `Kec. ${o.district || d.kecamatan}` : ''].filter(Boolean)
   if (parts.length) f.value.address = parts.join(', ')
-  if (d.provinsi) f.value.province = d.provinsi
-  if (d.kabupaten) f.value.city = d.kabupaten
+  if (d.provinsi || o.province) f.value.province = d.provinsi || o.province
+  if (d.kabupaten || o.city) f.value.city = d.kabupaten || o.city
   if (d.kode_pos) f.value.postal_code = String(d.kode_pos)
 }
 
 const stepValid = computed(() => {
-  if (step.value === 1) return !!ktpFile.value
+  if (step.value === 1) return !!ktpFile.value && !!selfieFile.value && !ocrScanning.value && !selfieScanning.value && !selfieWaiting.value
   if (step.value === 2) return f.value.nik.length === 16 && f.value.mother_maiden_name && f.value.birth_date && f.value.gender && f.value.marital_status && f.value.education && f.value.address && f.value.province && f.value.city
   if (step.value === 3) return f.value.occupation && f.value.source_of_fund && f.value.income_level && emp.value.company_name
   if (step.value === 4) return !!add.value.investment_objective && !!add.value.investment_experience && !!add.value.know_from
   return true
 })
-const canSubmit = computed(() => agreeTnc.value && !!selfieFile.value && hasSig.value && hasParaf.value)
+const canSubmit = computed(() => agreeTnc.value && hasSig.value && hasParaf.value)
 
 async function nextStep() {
   error.value = ''
-  // Jika OCR belum sempat jalan (mis. gagal), coba sekali lagi sebelum lanjut.
-  if (step.value === 1 && ktpFile.value && !localOcr.value) await runKtpOcr(ktpFile.value)
   if (step.value === 1) autofill()
   step.value++
 }
@@ -404,23 +599,40 @@ async function submit() {
   error.value = ''
   loading.value = true
   try {
-    // 1) Selfie dengan KTP → liveness + face match
-    await ekyc.liveness(sessionId.value, selfieFile.value!).then((r) => (livenessResult.value = r.liveness))
-    await ekyc.faceMatch(sessionId.value).then((r) => (faceResult.value = r.face_match))
+    // 1) Otomatis: skor eKYC akhir (butuh OCR & pemeriksaan wajah AI berhasil di langkah 1)
+    let verified = false
+    if (isAuto.value && ocrResult.value && livenessResult.value && faceResult.value) {
+      try { verifyResult.value = (await ekyc.verify(sessionId.value)).result; verified = true } catch { verified = false }
+    }
+    // Manual, atau AI gagal/tidak lengkap → kirim foto apa adanya, pengajuan direview tim Operasional
+    if (!verified) {
+      for (const [type, file] of [['ktp', ktpFile.value], ['selfie', selfieFile.value]] as const) {
+        if (!file) continue
+        const fd = new FormData(); fd.append('type', type); fd.append('file', file)
+        await postFormData('/kyc/upload', fd)
+      }
+    }
     // 2) tanda tangan & paraf
     await uploadPad('signature', sigPad, 'signature.png')
     await uploadPad('paraf', parafPad, 'paraf.png')
-    // 3) hitung skor eKYC
-    await ekyc.verify(sessionId.value).then((r) => (verifyResult.value = r.result))
-    // 4) submit data lengkap
+    // 3) submit data lengkap; eKYC lolos → langsung disetujui (hasil instan)
     const objMap: any = { keuntungan: 'pertumbuhan_aset', jangka_panjang: 'pertumbuhan_aset', penghasilan: 'pendapatan_rutin', spekulasi: 'other', lainnya: 'other' }
-    await post('/kyc/submit', { ...f.value, investment_objective: objMap[add.value.investment_objective] || 'other', employment: emp.value, additional_info: add.value })
+    const res: any = await post('/kyc/submit', { ...f.value, investment_objective: objMap[add.value.investment_objective] || 'other', employment: emp.value, additional_info: add.value })
+    autoApproved.value = !!res?.data?.auto_approved
+    try { await authStore.fetchMe() } catch {}
     step.value = 6
   } catch (e: any) {
     error.value = e?.data?.message || (e?.data?.errors ? Object.values(e.data.errors)[0]?.[0] : '') || 'Gagal submit.'
   } finally { loading.value = false }
 }
 const verifyResult = ref<any>(null)
+const autoApproved = ref(false)
+const resultText = computed(() => {
+  if (autoApproved.value) return 'Identitas Anda lolos verifikasi otomatis dan data pembukaan rekening disetujui. Tim kami sedang mendaftarkan SID Anda ke KSEI (S-INVEST); Anda akan menerima email saat rekening siap dipakai bertransaksi.'
+  if (verifyResult.value?.decision === 'rejected') return 'Verifikasi otomatis belum lolos. Pengajuan Anda tetap diteruskan ke tim Operasional untuk diperiksa manual maksimal 1×24 jam kerja.'
+  if (verifyResult.value) return 'Hasil AI perlu dicek ulang oleh tim Operasional. Anda akan menerima email hasilnya maksimal 1×24 jam kerja.'
+  return 'Data pembukaan rekening Anda sedang diperiksa tim Operasional maksimal 1×24 jam kerja. Hasilnya dikirim lewat email.'
+})
 
 // ---- tanda tangan ----
 async function setupPads() {
@@ -450,6 +662,10 @@ async function uploadPad(type: string, pad: any, name: string) {
 }
 
 // ---- inline components ----
+const Check = (props: { ok: boolean; text: string }) =>
+  h('span', { class: `inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs ${props.ok ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'}` },
+    `${props.ok ? '✓' : '✗'} ${props.text}`)
+Check.props = ['ok', 'text']
 const F = (props: { label: string }, { slots }: any) => h('div', {}, [h('label', { class: 'block text-xs font-semibold text-slate-600 mb-1.5' }, props.label), slots.default?.()])
 
 const Upload = (props: any, { emit }: any) => {
