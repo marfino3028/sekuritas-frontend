@@ -165,8 +165,8 @@ const pageTitle = computed(() => {
     '/produk': 'Reksa Dana',
     '/transaksi': 'Transaksi',
     '/profil': 'Profil',
-    '/kyc': 'Verifikasi KYC',
-    '/pembukaan-rekening/ekyc': 'Verifikasi eKYC',
+    '/kyc': 'Verifikasi Akun',
+    '/pembukaan-rekening/ekyc': 'Pembukaan Rekening',
     '/pembukaan-rekening/data': 'Lengkapi Data',
   }
   return titles[route.path] || 'LiF'

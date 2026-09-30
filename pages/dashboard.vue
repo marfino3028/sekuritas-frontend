@@ -31,11 +31,11 @@
           </p>
         </div>
         <NuxtLink
-          v-if="!authStore.isKycSubmitted"
           to="/kyc"
-          class="flex-shrink-0 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-primary-600 transition-all hover:bg-primary-700"
+          class="flex-shrink-0 px-4 py-2 rounded-xl text-xs font-semibold transition-all"
+          :class="authStore.isKycSubmitted ? 'text-amber-800 bg-amber-100 hover:bg-amber-200' : 'text-white bg-primary-600 hover:bg-primary-700'"
         >
-          Lengkapi
+          {{ authStore.isKycSubmitted ? 'Lihat Status' : 'Lengkapi' }}
         </NuxtLink>
       </div>
     </div>
@@ -241,8 +241,8 @@ const checklist = computed(() => [
         ? 'Sedang dalam proses verifikasi (1-2 hari kerja)'
         : 'Lengkapi data diri dan upload KTP',
     done: authStore.isKycApproved,
-    link: authStore.isKycPending ? '/kyc' : null,
-    action: 'Lengkapi KYC',
+    link: authStore.isKycApproved ? null : '/kyc',
+    action: authStore.isKycSubmitted ? 'Lihat Status' : 'Lengkapi KYC',
   },
   {
     label: 'Mulai Investasi',
