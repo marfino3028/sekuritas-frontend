@@ -132,8 +132,8 @@
               <span class="inline-block w-3.5 h-3.5 border-2 border-primary-300 border-t-primary-600 rounded-full animate-spin"></span>
               {{ selfieStage }} {{ selfieElapsed }} dtk
             </p>
-            <div class="mt-2 h-1.5 bg-white rounded-full overflow-hidden"><div class="h-full bg-primary-500 transition-all duration-1000" :style="{ width: progress(selfieElapsed, 75) + '%' }"></div></div>
-            <p class="text-xs text-primary-600/80 mt-2">Biasanya sekitar 1 menit (AI juga membaca NIK di e-KTP yang Anda pegang).</p>
+            <div class="mt-2 h-1.5 bg-white rounded-full overflow-hidden"><div class="h-full bg-primary-500 transition-all duration-1000" :style="{ width: progress(selfieElapsed, 15) + '%' }"></div></div>
+            <p class="text-xs text-primary-600/80 mt-2">Biasanya kurang dari 15 detik.</p>
           </div>
 
           <div v-if="livenessResult" class="mt-4 rounded-xl border border-slate-200 overflow-hidden">
@@ -391,7 +391,7 @@ const selfieError = ref('')
 const selfieWaiting = computed(() => isAuto.value && !!selfieFile.value && !livenessResult.value && !selfieScanning.value && !selfieError.value && !ktpError.value)
 const aiFailed = computed(() => !!ktpError.value || !!selfieError.value)
 
-// Penghitung detik proses AI (server CPU: OCR ±30–60 dtk, pemeriksaan wajah ±1 menit)
+// Penghitung detik proses AI (server CPU: OCR ±30–60 dtk, pemeriksaan wajah ±2–15 dtk)
 const now = ref(Date.now())
 const ktpStartedAt = ref(0)
 const selfieStartedAt = ref(0)
