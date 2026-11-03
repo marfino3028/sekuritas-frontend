@@ -25,6 +25,7 @@
 
     <div class="bg-white rounded-card border border-slate-100 shadow-card p-6 lg:p-8">
       <p v-if="error" class="mb-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl">{{ error }}</p>
+      <p v-if="restoredNote && step === 1" class="mb-4 p-3 bg-primary-50 border border-primary-100 text-primary-700 text-sm rounded-xl">Foto dan hasil pemeriksaan sebelumnya dipulihkan. Silakan lanjut, atau ganti foto bila perlu.</p>
 
       <!-- STEP 1: foto e-KTP + swafoto. Otomatis: dibaca & dinilai AI (sekuritas-ai). Manual: dicek tim Operasional. -->
       <div v-show="step === 1" class="space-y-6">
@@ -335,7 +336,7 @@
 
       <!-- Actions -->
       <div v-if="step <= 5" class="mt-8 flex justify-between">
-        <button v-if="step > 1" class="px-4 py-2.5 text-sm text-slate-500" :disabled="loading" @click="step--">Kembali</button>
+        <button v-if="step > 1" class="px-4 py-2.5 text-sm text-slate-500" :disabled="loading" @click="goBack">Kembali</button>
         <span v-else></span>
         <button v-if="step < 5" class="px-6 py-2.5 bg-brand-gradient text-white text-sm font-semibold rounded-xl shadow-card disabled:opacity-50" :disabled="!stepValid || loading" @click="nextStep">
           {{ step === 1 && isAuto && (ocrScanning || selfieScanning || selfieWaiting) ? 'Menunggu AI…' : loading ? 'Memproses…' : 'Berikutnya' }}
@@ -366,6 +367,15 @@ const step = ref(1)
 const loading = ref(false)
 const error = ref('')
 const sessionId = ref('')
+const sessionAt = ref(0)
+
+// Draf (foto + hasil AI + isian) agar tidak hilang saat tab dimuat ulang setelah membuka kamera/galeri,
+// atau saat pengguna menekan tombol kembali di HP. Disimpan per pengguna & metode.
+const draft = useEkycDraft(() => `${authStore.user?.id ?? 'anon'}:${isAuto.value ? 'auto' : 'manual'}`)
+const restoring = ref(true)
+const restoredNote = ref(false)
+/** Sesi eKYC di server berlaku 60 menit; hasil AI lama hanya dipakai bila sesinya masih hidup. */
+const SESSION_REUSE_MS = 50 * 60 * 1000
 
 // Ambang skor dari API (config ekyc.thresholds); nilai awal = default server
 const thr = ref({ ocr: 70, liveness: 80, face_match: 80, auto_approve: 85, min_reject: 50 })
@@ -450,21 +460,90 @@ function closeCamera() { mediaStream?.getTracks().forEach((t) => t.stop()); medi
 async function startSession() {
   const s: any = await ekyc.createSession()
   sessionId.value = s.id
+  sessionAt.value = Date.now()
   if (s.thresholds) thr.value = { ...thr.value, ...s.thresholds }
 }
 
 onMounted(async () => {
   if (!authStore.token) { router.push('/login'); return }
+  // Setelah tab dimuat ulang, data user belum ada → dibutuhkan untuk kunci draf & cek status
+  if (!authStore.user) { try { await authStore.fetchMe() } catch {} }
   // Sudah disetujui → tidak perlu buka rekening lagi
   if (authStore.user?.kyc_status === 'approved') { router.replace('/kyc'); return }
+  await restoreDraft()
+  restoring.value = false
+  syncStepFromQuery()
   if (!isAuto.value) return
   ticker = setInterval(() => (now.value = Date.now()), 1000)
-  try { await startSession() }
-  catch (e: any) {
-    if ((e?.response?.status || e?.statusCode) === 401) { router.push('/login'); return }
-    error.value = `Gagal memulai sesi eKYC: ${e?.data?.message || e?.message || 'error'}`
+  if (!sessionId.value) {
+    try { await startSession() }
+    catch (e: any) {
+      if ((e?.response?.status || e?.statusCode) === 401) { router.push('/login'); return }
+      error.value = `Gagal memulai sesi eKYC: ${e?.data?.message || e?.message || 'error'}`
+      return
+    }
   }
+  // Lanjutkan pemeriksaan AI yang terputus (mis. tab dimuat ulang saat AI masih membaca)
+  if (ktpFile.value && !ocrResult.value) runKtpOcr(ktpFile.value)
+  else if (selfieFile.value && ocrResult.value && !livenessResult.value) runSelfie()
 })
+
+async function restoreDraft() {
+  const d = await draft.load()
+  if (!d) return
+  if (d.thr) thr.value = { ...thr.value, ...d.thr }
+  if (d.f) f.value = { ...f.value, ...d.f }
+  if (d.emp) emp.value = { ...emp.value, ...d.emp, office: { ...emp.value.office, ...(d.emp.office || {}) } }
+  if (d.add) add.value = { ...add.value, ...d.add }
+  if (d.ktp) {
+    ktpFile.value = new File([d.ktp], d.ktpName || 'ktp.jpg', { type: d.ktp.type || 'image/jpeg' })
+    ktpPreview.value = URL.createObjectURL(ktpFile.value)
+  }
+  if (d.selfie) {
+    selfieFile.value = new File([d.selfie], d.selfieName || 'selfie.jpg', { type: d.selfie.type || 'image/jpeg' })
+    selfiePreview.value = URL.createObjectURL(selfieFile.value)
+  }
+  if (isAuto.value && d.sessionId && Date.now() - d.sessionAt < SESSION_REUSE_MS) {
+    sessionId.value = d.sessionId; sessionAt.value = d.sessionAt
+    ocrResult.value = d.ocrResult || null
+    localOcr.value = d.ocrResult ? normalizeOcr(d.ocrResult) : null
+    dukcapil.value = d.dukcapil || null
+    livenessResult.value = d.livenessResult || null
+    faceResult.value = d.faceResult || null
+  }
+  restoredNote.value = !!(d.ktp || d.selfie)
+}
+
+let saveTimer: ReturnType<typeof setTimeout> | undefined
+watch([step, sessionId, ktpFile, selfieFile, ocrResult, dukcapil, livenessResult, faceResult, f, emp, add, thr], () => {
+  if (restoring.value || step.value > 5) return
+  clearTimeout(saveTimer)
+  saveTimer = setTimeout(() => draft.save({
+    step: step.value, sessionId: sessionId.value, sessionAt: sessionAt.value, thr: thr.value,
+    ktp: ktpFile.value, ktpName: ktpFile.value?.name, selfie: selfieFile.value, selfieName: selfieFile.value?.name,
+    ocrResult: ocrResult.value, dukcapil: dukcapil.value, livenessResult: livenessResult.value, faceResult: faceResult.value,
+    f: f.value, emp: emp.value, add: add.value,
+  }), 300)
+}, { deep: true })
+
+// Langkah disimpan di URL (?langkah=N) agar tombol kembali di HP mundur satu langkah, bukan keluar halaman
+function syncStepFromQuery() {
+  let n = Math.min(Math.max(Number(route.query.langkah) || 1, 1), steps.value.length)
+  if (n > 1 && !(ktpFile.value && selfieFile.value)) {
+    n = 1
+    const { langkah, ...query } = route.query
+    router.replace({ query })
+  }
+  step.value = n
+}
+watch(() => route.query.langkah, () => { if (!restoring.value && step.value <= steps.value.length) syncStepFromQuery() })
+function goStep(n: number) { router.push({ query: { ...route.query, langkah: String(n) } }) }
+function goBack() {
+  // Ada riwayat langkah sebelumnya di halaman ini → mundur lewat riwayat; selain itu ganti URL saja
+  const back = String((window.history.state as any)?.back || '')
+  if (back.includes('/pembukaan-rekening/ekyc')) router.back()
+  else router.replace({ query: { ...route.query, langkah: String(step.value - 1) } })
+}
 onBeforeUnmount(() => { closeCamera(); clearInterval(ticker) })
 
 /** Perkecil foto (maks. 1280 px sisi terpanjang): foto HP 12 MP lambat diunggah & diproses AI, dan bisa melebihi batas 5 MB. */
@@ -609,7 +688,7 @@ const canSubmit = computed(() => agreeTnc.value && hasSig.value && hasParaf.valu
 async function nextStep() {
   error.value = ''
   if (step.value === 1) autofill()
-  step.value++
+  goStep(step.value + 1)
 }
 
 async function submit() {
@@ -638,6 +717,8 @@ async function submit() {
     autoApproved.value = !!res?.data?.auto_approved
     try { await authStore.fetchMe() } catch {}
     step.value = 6
+    clearTimeout(saveTimer)
+    await draft.clear()
   } catch (e: any) {
     error.value = e?.data?.message || (e?.data?.errors ? Object.values(e.data.errors)[0]?.[0] : '') || 'Gagal submit.'
   } finally { loading.value = false }
