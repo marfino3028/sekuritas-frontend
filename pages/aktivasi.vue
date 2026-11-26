@@ -50,5 +50,5 @@ onMounted(async () => {
   }
 })
 
-useHead({ title: 'Aktivasi Akun — Danapathi' })
+useHead({ title: 'Aktivasi Akun — Lotus' })
 </script>

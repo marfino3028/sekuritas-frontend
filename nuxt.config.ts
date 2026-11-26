@@ -8,21 +8,21 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      title: 'Danapathi Asset Management — Investasi Reksa Dana Online',
+      title: 'Lotus Andalan Sekuritas — Online Trading Saham (Demo)',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: 'Investasi reksa dana Danapathi Asset Management — buka rekening online dengan e-KTP, berizin dan diawasi OJK' },
+        { name: 'description', content: 'Demo portal Lotus Andalan Sekuritas — buka rekening efek online dengan e-KTP, berizin dan diawasi OJK' },
       ],
       link: [
         // Nama file baru (bukan /favicon.png) agar browser tidak memakai favicon Victoria yang ter-cache
-        { rel: 'icon', type: 'image/png', sizes: '64x64', href: '/favicon-danapathi.png' },
+        { rel: 'icon', type: 'image/png', sizes: '64x64', href: '/favicon-lotus.png' },
         { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/icon-192.png' },
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap' },
+        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap' },
       ],
     },
   },

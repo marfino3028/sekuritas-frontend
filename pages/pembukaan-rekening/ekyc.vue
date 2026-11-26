@@ -176,27 +176,84 @@
         <p v-if="isAuto && aiFailed" class="text-xs text-slate-500">
           AI belum berhasil memeriksa foto. Anda bisa coba lagi, atau tetap lanjut — pengajuan akan diperiksa manual oleh tim Operasional.
         </p>
+
+        <!-- 3. Data verifikasi (langkah #1 CGS): kewarganegaraan, kategori produk, sales, identitas, rekening tabungan -->
+        <section v-show="!cameraFor" class="pt-5 border-t border-slate-100 space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-primary-600 text-white text-xs font-bold grid place-items-center">3</span>
+            <h2 class="text-lg font-display font-extrabold text-slate-800">Data Verifikasi</h2>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <F label="Kewarganegaraan"><select v-model="acc.citizenship" class="fld"><option value="WNI">Indonesia (WNI)</option><option value="WNA">Asing (WNA)</option></select></F>
+            <F label="Kategori Produk Investasi"><select v-model="acc.product" class="fld"><option value="saham_reguler">Saham - Reguler</option><option value="saham_syariah">Saham - Syariah</option><option value="obligasi">Obligasi</option></select></F>
+          </div>
+          <F label="Sales Representative (opsional)">
+            <select v-model="acc.sales" class="fld"><option value="">Tidak ada / langsung online</option><option v-for="s in salesReps" :key="s" :value="s">{{ s }}</option></select>
+          </F>
+          <F label="Nama Lengkap (sesuai e-KTP)"><input v-model="acc.full_name" class="fld" autocomplete="name" /></F>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <F label="No. e-KTP (NIK, 16 digit)"><input v-model="f.nik" maxlength="16" inputmode="numeric" class="fld" /></F>
+            <F label="Nama Ibu Kandung"><input v-model="f.mother_maiden_name" class="fld" /></F>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-3">
+            <F label="Jenis Kelamin"><select v-model="f.gender" class="fld"><option value="">Pilih</option><option value="M">Laki-laki</option><option value="F">Perempuan</option></select></F>
+            <F label="Tempat Lahir"><input v-model="acc.birth_place" class="fld" /></F>
+            <F label="Tanggal Lahir"><input v-model="f.birth_date" type="date" class="fld" /></F>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4 space-y-3">
+            <p class="text-sm font-semibold text-primary-700">Rekening Tabungan (untuk penarikan dana)</p>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <F label="Bank"><select v-model="acc.bank" class="fld"><option value="">Pilih bank</option><option v-for="b in banks" :key="b" :value="b">{{ b }}</option></select></F>
+              <F v-if="acc.bank === 'Bank lainnya'" label="Nama bank"><input v-model="acc.bank_other" class="fld" /></F>
+              <F label="Nomor Rekening"><input v-model="acc.bank_number" inputmode="numeric" class="fld" /></F>
+              <F label="Nama Pemilik Rekening"><input v-model="acc.bank_holder" class="fld" /></F>
+            </div>
+            <p class="text-xs text-slate-500">Rekening Dana Nasabah (RDN) Anda: <b class="text-primary-700">{{ rdn }}</b>. RDN dipilih otomatis mengikuti bank tabungan dan kategori produk.</p>
+          </div>
+        </section>
       </div>
 
       <!-- STEP 2: Data Pribadi -->
       <div v-show="step === 2" class="space-y-4">
         <h2 class="text-lg font-display font-extrabold text-slate-800">Data Pribadi</h2>
         <p class="text-xs text-slate-400 -mt-2">{{ localOcr ? 'Sebagian terisi otomatis dari e-KTP — periksa & lengkapi.' : 'Isi sesuai data di e-KTP Anda.' }}</p>
-        <F label="NIK (16 digit)"><input v-model="f.nik" maxlength="16" class="fld" /></F>
-        <F label="Nama Ibu Kandung"><input v-model="f.mother_maiden_name" class="fld" /></F>
+        <F label="Jenis Layanan Transaksi">
+          <div class="grid sm:grid-cols-2 gap-2">
+            <label v-for="o in services" :key="o.v" class="flex gap-3 rounded-xl border p-3 cursor-pointer text-sm" :class="pri.service === o.v ? 'border-primary-500 bg-primary-50' : 'border-slate-200'">
+              <input v-model="pri.service" type="radio" :value="o.v" class="mt-0.5" />
+              <span><b class="text-slate-800">{{ o.t }}</b><br><span class="text-xs text-slate-500">{{ o.d }}</span></span>
+            </label>
+          </div>
+        </F>
         <div class="grid grid-cols-2 gap-3">
-          <F label="Tanggal Lahir"><input v-model="f.birth_date" type="date" class="fld" /></F>
-          <F label="Jenis Kelamin"><select v-model="f.gender" class="fld"><option value="">Pilih</option><option value="M">Laki-laki</option><option value="F">Perempuan</option></select></F>
+          <F label="Agama"><select v-model="pri.religion" class="fld"><option value="">Pilih</option><option v-for="r in religions" :key="r">{{ r }}</option></select></F>
+          <F label="NPWP">
+            <select v-model="pri.npwp_has" class="fld"><option value="ada">Ada</option><option value="tidak">Tidak ada / tidak bersedia</option></select>
+          </F>
         </div>
+        <F v-if="pri.npwp_has === 'ada'" label="Nomor NPWP (16 digit)"><input v-model="pri.npwp" maxlength="16" inputmode="numeric" class="fld" /></F>
         <div class="grid grid-cols-2 gap-3">
           <F label="Status Perkawinan"><select v-model="f.marital_status" class="fld"><option value="">Pilih</option><option value="single">Belum Menikah</option><option value="married">Menikah</option><option value="divorced">Cerai</option><option value="widowed">Janda/Duda</option></select></F>
           <F label="Pendidikan"><select v-model="f.education" class="fld"><option value="">Pilih</option><option value="sd">SD</option><option value="smp">SMP</option><option value="sma">SMA</option><option value="diploma">Diploma</option><option value="s1">S1</option><option value="s2">S2</option><option value="s3">S3</option><option value="other">Lainnya</option></select></F>
         </div>
-        <F label="Alamat Domisili"><textarea v-model="f.address" rows="2" class="fld"></textarea></F>
+        <F label="Alamat Sesuai e-KTP"><textarea v-model="f.address" rows="2" class="fld"></textarea></F>
         <div class="grid grid-cols-3 gap-3">
           <F label="Provinsi"><input v-model="f.province" class="fld" /></F>
           <F label="Kota"><input v-model="f.city" class="fld" /></F>
           <F label="Kode Pos"><input v-model="f.postal_code" maxlength="10" class="fld" /></F>
+        </div>
+        <label class="flex items-center gap-2 text-sm text-slate-600"><input v-model="pri.same_address" type="checkbox" class="rounded text-primary-600" /> Alamat terkini / korespondensi sama dengan alamat e-KTP</label>
+        <template v-if="!pri.same_address">
+          <F label="Alamat Terkini / Korespondensi"><textarea v-model="pri.curr_address" rows="2" class="fld"></textarea></F>
+          <div class="grid grid-cols-3 gap-3">
+            <F label="Provinsi"><input v-model="pri.curr_province" class="fld" /></F>
+            <F label="Kota"><input v-model="pri.curr_city" class="fld" /></F>
+            <F label="Kode Pos"><input v-model="pri.curr_postal" maxlength="10" class="fld" /></F>
+          </div>
+        </template>
+        <div class="grid grid-cols-2 gap-3">
+          <F label="Nomor Handphone"><input v-model="pri.phone" inputmode="tel" class="fld" placeholder="08…" /></F>
+          <F label="Email"><input :value="authStore.user?.email" readonly class="fld bg-slate-50 text-slate-500" /></F>
         </div>
       </div>
 
@@ -207,6 +264,12 @@
           <F label="Pekerjaan"><select v-model="f.occupation" class="fld"><option value="">Pilih</option><option value="pns">PNS</option><option value="tni_polri">TNI/Polri</option><option value="karyawan_swasta">Karyawan Swasta</option><option value="wiraswasta">Wiraswasta</option><option value="profesional">Profesional</option><option value="ibu_rumah_tangga">Ibu Rumah Tangga</option><option value="pelajar">Pelajar/Mahasiswa</option><option value="pensiunan">Pensiunan</option><option value="other">Lainnya</option></select></F>
           <F label="Sumber Dana"><select v-model="f.source_of_fund" class="fld"><option value="">Pilih</option><option value="gaji">Gaji</option><option value="usaha">Usaha</option><option value="investasi">Hasil Investasi</option><option value="warisan">Warisan</option><option value="hadiah">Hadiah</option><option value="other">Lainnya</option></select></F>
         </div>
+        <F label="Apakah Anda anggota grup/afiliasi PT Lotus Andalan Sekuritas?">
+          <div class="flex gap-6 text-sm pt-1">
+            <label class="flex items-center gap-2"><input type="radio" value="ya" v-model="emp.affiliated" /> Ya</label>
+            <label class="flex items-center gap-2"><input type="radio" value="tidak" v-model="emp.affiliated" /> Tidak</label>
+          </div>
+        </F>
         <F label="Dalam hal ini bertindak sebagai">
           <div class="flex gap-6 text-sm pt-1">
             <label class="flex items-center gap-2"><input type="radio" value="diri_sendiri" v-model="emp.acting_as" /> Diri Sendiri</label>
@@ -246,15 +309,15 @@
           <F label="Pengalaman Investasi"><select v-model="add.investment_experience" class="fld"><option value="">Pilih</option><option value="saham">Saham</option><option value="reksadana">Reksa Dana</option><option value="obligasi">Obligasi</option><option value="belum">Belum ada</option><option value="lainnya">Lainnya</option></select></F>
         </div>
         <div class="pt-2 border-t border-slate-100">
-          <p class="text-sm font-semibold text-primary-700 mb-2">Informasi Tambahan</p>
+          <div class="flex items-center justify-between mb-2"><p class="text-sm font-semibold text-primary-700">Informasi Tambahan</p><button type="button" class="text-xs font-semibold text-primary-600 underline" @click="add.questions = add.questions.map(() => false)">Pilih semua: Tidak</button></div>
           <div v-for="(q, i) in questions" :key="i" class="flex items-start justify-between gap-3 py-2 border-b border-slate-50 text-sm">
             <span class="text-slate-600 flex-1">{{ i + 1 }}. {{ q }}</span>
             <div class="flex gap-3 shrink-0"><label class="flex items-center gap-1"><input type="radio" :value="true" v-model="add.questions[i]" /> Ya</label><label class="flex items-center gap-1"><input type="radio" :value="false" v-model="add.questions[i]" /> Tidak</label></div>
           </div>
-          <F label="Darimana Anda mengetahui Danapathi?" class="mt-3"><select v-model="add.know_from" class="fld"><option value="">Pilih</option><option value="keluarga">Keluarga/Teman</option><option value="event">Event</option><option value="medsos">Media Sosial</option><option value="website">Website</option><option value="internet">Internet</option><option value="spm">Sekolah Pasar Modal</option><option value="lainnya">Lainnya</option></select></F>
+          <F label="Darimana Anda mengetahui Lotus?" class="mt-3"><select v-model="add.know_from" class="fld"><option value="">Pilih</option><option value="keluarga">Keluarga/Teman</option><option value="event">Event</option><option value="medsos">Media Sosial</option><option value="website">Website</option><option value="internet">Internet</option><option value="spm">Sekolah Pasar Modal</option><option value="lainnya">Lainnya</option></select></F>
         </div>
         <div class="pt-2 border-t border-slate-100">
-          <p class="text-sm font-semibold text-primary-700 mb-2">FATCA Deklarasi</p>
+          <div class="flex items-center justify-between mb-2"><p class="text-sm font-semibold text-primary-700">FATCA Deklarasi</p><button type="button" class="text-xs font-semibold text-primary-600 underline" @click="add.fatca = add.fatca.map(() => false); add.tax_other = false">Pilih semua: Tidak</button></div>
           <div v-for="(q, i) in fatca" :key="i" class="flex items-start justify-between gap-3 py-2 border-b border-slate-50 text-sm">
             <span class="text-slate-600 flex-1">{{ i + 1 }}. {{ q }}</span>
             <div class="flex gap-3 shrink-0"><label class="flex items-center gap-1"><input type="radio" :value="true" v-model="add.fatca[i]" /> Ya</label><label class="flex items-center gap-1"><input type="radio" :value="false" v-model="add.fatca[i]" /> Tidak</label></div>
@@ -268,13 +331,21 @@
       <!-- STEP 5: Persyaratan & Ketentuan -->
       <div v-show="step === 5" class="space-y-5">
         <h2 class="text-lg font-display font-extrabold text-slate-800">Persyaratan &amp; Ketentuan</h2>
-        <div class="rounded-xl border border-slate-200 p-4 max-h-40 overflow-y-auto text-xs text-slate-500 leading-relaxed">
-          <p class="font-semibold text-slate-700 mb-1">Persyaratan dan Ketentuan Umum</p>
-          Persyaratan dan ketentuan ini mengatur hubungan antara PT Danapathi Asset Management selaku Manajer Investasi dan Nasabah selaku Pemegang Unit Penyertaan. Pembelian dan penjualan kembali unit penyertaan diproses sesuai prospektus dan Kontrak Investasi Kolektif (KIK) masing-masing reksa dana. Transaksi dilaksanakan apabila Nasabah telah memiliki SID dan IFUA atas namanya serta dana telah efektif diterima di rekening reksa dana pada bank kustodian. Dengan menyetujui, Nasabah menyatakan telah membaca prospektus dan seluruh data yang diberikan benar.
+        <div class="rounded-xl border border-slate-200 p-4 max-h-36 overflow-y-auto text-xs text-slate-500 leading-relaxed">
+          <p class="font-semibold text-slate-700 mb-1">Persyaratan &amp; Ketentuan Rekening Dana Nasabah — {{ rdn }}</p>
+          Rekening Dana Nasabah (RDN) dibuka atas nama Nasabah pada bank yang dipilih dan hanya digunakan untuk menampung dana transaksi efek melalui PT Lotus Andalan Sekuritas. Nasabah memberikan kuasa kepada Lotus untuk melakukan debet/kredit RDN sesuai transaksi efek, serta menyetujui ketentuan pembukaan rekening, biaya, dan penutupan rekening yang berlaku di bank tersebut.
+        </div>
+        <label class="flex items-start gap-3 text-sm text-slate-600">
+          <input type="checkbox" v-model="agreeRdn" class="mt-0.5 rounded text-primary-600" />
+          <span>Saya telah membaca dan menyetujui Persyaratan &amp; Ketentuan {{ rdn }}.</span>
+        </label>
+        <div class="rounded-xl border border-slate-200 p-4 max-h-36 overflow-y-auto text-xs text-slate-500 leading-relaxed">
+          <p class="font-semibold text-slate-700 mb-1">Persyaratan &amp; Ketentuan PT Lotus Andalan Sekuritas</p>
+          Persyaratan ini mengatur hubungan antara PT Lotus Andalan Sekuritas selaku Perusahaan Efek anggota Bursa Efek Indonesia dan Nasabah pemegang rekening efek. Transaksi efek dilakukan melalui platform LOTS (web, desktop, mobile) setelah rekening efek, Single Investor Identification (SID), dan Sub Rekening Efek di KSEI aktif serta dana telah tersedia di RDN. Nasabah memahami risiko investasi di pasar modal dan menyatakan seluruh data yang diberikan benar.
         </div>
         <label class="flex items-start gap-3 text-sm text-slate-600">
           <input type="checkbox" v-model="agreeTnc" class="mt-0.5 rounded text-primary-600" />
-          <span>Saya telah membaca, memahami, dan menyetujui seluruh Syarat &amp; Ketentuan yang berlaku.</span>
+          <span>Saya telah membaca, memahami, dan menyetujui Persyaratan &amp; Ketentuan PT Lotus Andalan Sekuritas.</span>
         </label>
 
         <!-- Dokumen -->
@@ -293,12 +364,12 @@
             <div>
               <p class="text-xs text-slate-500 mb-1.5">Tanda Tangan</p>
               <canvas ref="sigCanvas" class="w-full h-28 border border-slate-300 rounded-xl bg-white touch-none"></canvas>
-              <button type="button" class="text-xs text-slate-500 mt-1" @click="clearPad('sig')">Hapus</button>
+              <div class="flex gap-4 mt-1 text-xs"><button type="button" class="text-slate-500" @click="clearPad('sig')">Hapus</button><label class="text-primary-600 font-semibold cursor-pointer">Upload Signature<input type="file" accept="image/*" class="hidden" @change="loadPadImage($event, 'sig')" /></label></div>
             </div>
             <div>
               <p class="text-xs text-slate-500 mb-1.5">Paraf</p>
               <canvas ref="parafCanvas" class="w-full h-28 border border-slate-300 rounded-xl bg-white touch-none"></canvas>
-              <button type="button" class="text-xs text-slate-500 mt-1" @click="clearPad('paraf')">Hapus</button>
+              <div class="flex gap-4 mt-1 text-xs"><button type="button" class="text-slate-500" @click="clearPad('paraf')">Hapus</button><label class="text-primary-600 font-semibold cursor-pointer">Upload Paraf<input type="file" accept="image/*" class="hidden" @change="loadPadImage($event, 'paraf')" /></label></div>
             </div>
           </div>
         </div>
@@ -334,6 +405,24 @@
         </div>
       </div>
 
+      <!-- Tinjau data sebelum dikirim -->
+      <div v-if="reviewing" class="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-6" @click.self="reviewing = false">
+        <div class="bg-white w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-6">
+          <h2 class="text-xl font-display font-extrabold text-slate-900">Periksa Kembali Data Anda</h2>
+          <p class="text-sm text-slate-500 mt-1">Pastikan data sudah benar sebelum pengajuan dikirim.</p>
+          <dl v-for="sec in reviewRows" :key="sec.t" class="mt-5">
+            <p class="text-xs font-bold uppercase tracking-wide text-primary-700 mb-2">{{ sec.t }}</p>
+            <div class="grid grid-cols-[150px_1fr] gap-x-4 gap-y-1.5 text-sm">
+              <template v-for="r in sec.rows" :key="r[0]"><dt class="text-slate-500">{{ r[0] }}</dt><dd class="font-medium text-slate-800">{{ r[1] || '—' }}</dd></template>
+            </div>
+          </dl>
+          <div class="mt-6 flex gap-3 justify-end">
+            <button type="button" class="px-4 py-2.5 text-sm text-slate-600" @click="reviewing = false">Ubah Data</button>
+            <button type="button" class="px-6 py-2.5 bg-brand-gradient text-white text-sm font-semibold rounded-xl disabled:opacity-50" :disabled="loading" @click="reviewing = false; submit()">{{ loading ? 'Mengirim…' : 'Kirim Pengajuan' }}</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Actions -->
       <div v-if="step <= 5" class="mt-8 flex justify-between">
         <button v-if="step > 1" class="px-4 py-2.5 text-sm text-slate-500" :disabled="loading" @click="goBack">Kembali</button>
@@ -341,7 +430,7 @@
         <button v-if="step < 5" class="px-6 py-2.5 bg-brand-gradient text-white text-sm font-semibold rounded-xl shadow-card disabled:opacity-50" :disabled="!stepValid || loading" @click="nextStep">
           {{ step === 1 && isAuto && (ocrScanning || selfieScanning || selfieWaiting) ? 'Menunggu AI…' : loading ? 'Memproses…' : 'Berikutnya' }}
         </button>
-        <button v-else class="px-6 py-2.5 bg-brand-gradient text-white text-sm font-semibold rounded-xl shadow-card disabled:opacity-50" :disabled="loading || !canSubmit" @click="submit">
+        <button v-else class="px-6 py-2.5 bg-brand-gradient text-white text-sm font-semibold rounded-xl shadow-card disabled:opacity-50" :disabled="loading || !canSubmit" @click="reviewing = true">
           {{ loading ? 'Mengirim…' : 'Submit' }}
         </button>
       </div>
@@ -362,7 +451,7 @@ const router = useRouter()
 const route = useRoute()
 const isAuto = computed(() => route.query.metode !== 'manual')
 
-const steps = computed(() => [isAuto.value ? 'Verifikasi' : 'Dokumen', 'Data Pribadi', 'Data Pekerjaan', 'Informasi Tambahan', 'Persyaratan'])
+const steps = computed(() => ['Verifikasi', 'Data Pribadi', 'Data Pekerjaan', 'Informasi Tambahan', 'Persyaratan & Ketentuan'])
 const step = ref(1)
 const loading = ref(false)
 const error = ref('')
@@ -412,13 +501,28 @@ const progress = (sec: number, typical: number) => Math.min(95, Math.round((sec 
 
 // Data
 const f = ref({ nik: '', mother_maiden_name: '', birth_date: '', gender: '', marital_status: '', education: '', address: '', province: '', city: '', postal_code: '', occupation: '', source_of_fund: '', income_level: '' })
-const emp = ref({ acting_as: 'diri_sendiri', company_name: '', position: '', business_field: '', work_years: 0, work_months: 0, office: { country: 'Indonesia', postal_code: '', province: '', city: '', address: '', phone: '', email: '' } })
+const emp = ref({ affiliated: 'tidak', acting_as: 'diri_sendiri', company_name: '', position: '', business_field: '', work_years: 0, work_months: 0, office: { country: 'Indonesia', postal_code: '', province: '', city: '', address: '', phone: '', email: '' } })
 const add = ref({ investment_objective: '', investment_experience: '', questions: Array(7).fill(false), know_from: '', fatca: Array(4).fill(false), tax_other: false })
 
 const uploads = ref({ npwp: false, bank_book: false })
 const agreeTnc = ref(false)
+const agreeRdn = ref(false)
+const reviewing = ref(false)
 
-const questions = ['Apakah Anda/Keluarga memiliki rekening reksa dana di Danapathi?', 'Hubungan dengan pemegang saham/Komisaris/Direksi/Karyawan Danapathi?', 'Pemegang saham pengendali perusahaan yang punya rekening reksa dana di Danapathi?', 'Punya kendali atas salah satu rekening reksa dana di Danapathi?', 'Memiliki 5% atau lebih saham perusahaan publik?', 'Anda/Keluarga menduduki/dicalonkan posisi publik/politis (PEP)?', 'Data yang diberikan benar dan dapat dipertanggungjawabkan?']
+// Data tambahan mengikuti formulir CGS (disimpan di additional_info)
+const acc = ref({ citizenship: 'WNI', product: 'saham_reguler', sales: '', full_name: '', birth_place: '', bank: '', bank_other: '', bank_number: '', bank_holder: '' })
+const pri = ref({ service: 'full_online', religion: '', npwp_has: 'tidak', npwp: '', same_address: true, curr_address: '', curr_province: '', curr_city: '', curr_postal: '', phone: '' })
+const banks = ['BCA', 'CIMB Niaga', 'Mandiri', 'BNI', 'BRI', 'BSI', 'Bank lainnya']
+const salesReps = ['Andi Wijaya (Jakarta)', 'Rina Kartika (Jakarta)', 'Budi Hartono (Surabaya)', 'Sales Online']
+const religions = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu', 'Lainnya']
+const services = [
+  { v: 'full_service', t: 'Full Service', d: 'Transaksi lewat Sales Representative atau platform online LOTS.' },
+  { v: 'full_online', t: 'Full Online', d: 'Transaksi hanya lewat platform online LOTS (mobile, web, desktop).' },
+]
+// RDN mengikuti bank tabungan: BCA → RDN BCA; syariah → CIMB Niaga Syariah; selain itu → CIMB Niaga
+const rdn = computed(() => acc.value.product === 'saham_syariah' ? 'RDN CIMB Niaga Syariah' : acc.value.bank === 'BCA' ? 'RDN BCA' : 'RDN CIMB Niaga')
+
+const questions = ['Apakah Anda/Keluarga memiliki rekening efek di Lotus?', 'Hubungan dengan pemegang saham/Komisaris/Direksi/Karyawan Lotus?', 'Pemegang saham pengendali perusahaan yang punya rekening efek di Lotus?', 'Punya kendali atas salah satu rekening efek di Lotus?', 'Memiliki 5% atau lebih saham perusahaan publik?', 'Anda/Keluarga menduduki/dicalonkan posisi publik/politis (PEP)?', 'Data yang diberikan benar dan dapat dipertanggungjawabkan?']
 const fatca = ['Saya Warga Negara Amerika Serikat', 'Saya pemegang green card', 'Saya tinggal di Amerika Serikat', 'U.S Indicia lainnya']
 
 // signature pads
@@ -494,7 +598,12 @@ async function restoreDraft() {
   if (d.thr) thr.value = { ...thr.value, ...d.thr }
   if (d.f) f.value = { ...f.value, ...d.f }
   if (d.emp) emp.value = { ...emp.value, ...d.emp, office: { ...emp.value.office, ...(d.emp.office || {}) } }
-  if (d.add) add.value = { ...add.value, ...d.add }
+  if (d.add) {
+    const { _acc, _pri, ...rest } = d.add as any
+    add.value = { ...add.value, ...rest }
+    if (_acc) acc.value = { ...acc.value, ..._acc }
+    if (_pri) pri.value = { ...pri.value, ..._pri }
+  }
   if (d.ktp) {
     ktpFile.value = new File([d.ktp], d.ktpName || 'ktp.jpg', { type: d.ktp.type || 'image/jpeg' })
     ktpPreview.value = URL.createObjectURL(ktpFile.value)
@@ -515,14 +624,14 @@ async function restoreDraft() {
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined
-watch([step, sessionId, ktpFile, selfieFile, ocrResult, dukcapil, livenessResult, faceResult, f, emp, add, thr], () => {
+watch([step, sessionId, ktpFile, selfieFile, ocrResult, dukcapil, livenessResult, faceResult, f, emp, add, acc, pri, thr], () => {
   if (restoring.value || step.value > 5) return
   clearTimeout(saveTimer)
   saveTimer = setTimeout(() => draft.save({
     step: step.value, sessionId: sessionId.value, sessionAt: sessionAt.value, thr: thr.value,
     ktp: ktpFile.value, ktpName: ktpFile.value?.name, selfie: selfieFile.value, selfieName: selfieFile.value?.name,
     ocrResult: ocrResult.value, dukcapil: dukcapil.value, livenessResult: livenessResult.value, faceResult: faceResult.value,
-    f: f.value, emp: emp.value, add: add.value,
+    f: f.value, emp: emp.value, add: { ...add.value, _acc: acc.value, _pri: pri.value },
   }), 300)
 }, { deep: true })
 
@@ -664,6 +773,9 @@ const decisionLabel = (d: string) => ({ approved: 'lolos verifikasi otomatis', r
 
 function autofill() {
   const o = localOcr.value || {}
+  if (o.name && !acc.value.full_name) acc.value.full_name = o.name
+  if (o.name && !acc.value.bank_holder) acc.value.bank_holder = o.name
+  if (o.birth_place && !acc.value.birth_place) acc.value.birth_place = o.birth_place
   const d = dukcapil.value?.data || {}
   if (o.nik) f.value.nik = o.nik
   if (o.birth_date || d.tgl_lahir) f.value.birth_date = o.birth_date || d.tgl_lahir
@@ -678,12 +790,29 @@ function autofill() {
 
 const stepValid = computed(() => {
   if (step.value === 1) return !!ktpFile.value && !!selfieFile.value && !ocrScanning.value && !selfieScanning.value && !selfieWaiting.value
-  if (step.value === 2) return f.value.nik.length === 16 && f.value.mother_maiden_name && f.value.birth_date && f.value.gender && f.value.marital_status && f.value.education && f.value.address && f.value.province && f.value.city
+    && !!acc.value.full_name && f.value.nik.length === 16 && !!f.value.mother_maiden_name && !!f.value.gender && !!f.value.birth_date && !!acc.value.birth_place
+    && !!acc.value.bank && !!acc.value.bank_number && !!acc.value.bank_holder && (acc.value.bank !== 'Bank lainnya' || !!acc.value.bank_other)
+  if (step.value === 2) return !!f.value.marital_status && !!f.value.education && !!pri.value.religion && !!f.value.address && !!f.value.province && !!f.value.city && pri.value.phone.length >= 9
+    && (pri.value.npwp_has === 'tidak' || pri.value.npwp.length >= 15) && (pri.value.same_address || (!!pri.value.curr_address && !!pri.value.curr_city))
   if (step.value === 3) return f.value.occupation && f.value.source_of_fund && f.value.income_level && emp.value.company_name
   if (step.value === 4) return !!add.value.investment_objective && !!add.value.investment_experience && !!add.value.know_from
   return true
 })
-const canSubmit = computed(() => agreeTnc.value && hasSig.value && hasParaf.value)
+const label = (opts: Record<string, string>, v: string) => opts[v] || v
+const reviewRows = computed(() => [
+  { t: 'Verifikasi', rows: [
+    ['Kewarganegaraan', acc.value.citizenship], ['Produk', label({ saham_reguler: 'Saham - Reguler', saham_syariah: 'Saham - Syariah', obligasi: 'Obligasi' }, acc.value.product)],
+    ['Sales', acc.value.sales || 'Langsung online'], ['Nama', acc.value.full_name], ['NIK', f.value.nik], ['Ibu kandung', f.value.mother_maiden_name],
+    ['Lahir', [acc.value.birth_place, f.value.birth_date].filter(Boolean).join(', ')], ['Rekening', `${acc.value.bank === 'Bank lainnya' ? acc.value.bank_other : acc.value.bank} ${acc.value.bank_number} a.n. ${acc.value.bank_holder}`], ['RDN', rdn.value],
+  ] },
+  { t: 'Data Pribadi', rows: [
+    ['Layanan', label({ full_service: 'Full Service', full_online: 'Full Online' }, pri.value.service)], ['Agama', pri.value.religion], ['NPWP', pri.value.npwp_has === 'ada' ? pri.value.npwp : 'Tidak ada'],
+    ['Alamat KTP', [f.value.address, f.value.city, f.value.province, f.value.postal_code].filter(Boolean).join(', ')],
+    ['Alamat terkini', pri.value.same_address ? 'Sama dengan KTP' : [pri.value.curr_address, pri.value.curr_city].filter(Boolean).join(', ')], ['Handphone', pri.value.phone], ['Email', authStore.user?.email || ''],
+  ] },
+  { t: 'Data Pekerjaan', rows: [['Perusahaan', emp.value.company_name], ['Jabatan', emp.value.position], ['Bidang usaha', emp.value.business_field]] },
+])
+const canSubmit = computed(() => agreeTnc.value && agreeRdn.value && hasSig.value && hasParaf.value)
 
 async function nextStep() {
   error.value = ''
@@ -713,7 +842,10 @@ async function submit() {
     await uploadPad('paraf', parafPad, 'paraf.png')
     // 3) submit data lengkap; eKYC lolos → langsung disetujui (hasil instan)
     const objMap: any = { keuntungan: 'pertumbuhan_aset', jangka_panjang: 'pertumbuhan_aset', penghasilan: 'pendapatan_rutin', spekulasi: 'other', lainnya: 'other' }
-    const res: any = await post('/kyc/submit', { ...f.value, investment_objective: objMap[add.value.investment_objective] || 'other', employment: emp.value, additional_info: add.value })
+    const res: any = await post('/kyc/submit', {
+      ...f.value, investment_objective: objMap[add.value.investment_objective] || 'other', employment: emp.value,
+      additional_info: { ...add.value, account: { ...acc.value, rdn: rdn.value }, personal: pri.value },
+    })
     autoApproved.value = !!res?.data?.auto_approved
     try { await authStore.fetchMe() } catch {}
     step.value = 6
@@ -744,6 +876,17 @@ async function setupPads() {
   }
   sigPad = init(sigCanvas.value, () => (hasSig.value = !sigPad.isEmpty()))
   parafPad = init(parafCanvas.value, () => (hasParaf.value = !parafPad.isEmpty()))
+}
+/** Unggah gambar tanda tangan/paraf ke kanvas (alternatif menggambar, seperti tombol Upload di CGS). */
+function loadPadImage(e: Event, w: 'sig' | 'paraf') {
+  const file = (e.target as HTMLInputElement).files?.[0]; (e.target as HTMLInputElement).value = ''
+  const pad = w === 'sig' ? sigPad : parafPad
+  if (!file || !pad) return
+  const reader = new FileReader()
+  reader.onload = () => pad.fromDataURL(String(reader.result), { ratio: 1, width: pad.canvas.offsetWidth, height: pad.canvas.offsetHeight }).then(() => {
+    if (w === 'sig') hasSig.value = true; else hasParaf.value = true
+  })
+  reader.readAsDataURL(file)
 }
 function clearPad(w: 'sig' | 'paraf') { if (w === 'sig') { sigPad?.clear(); hasSig.value = false } else { parafPad?.clear(); hasParaf.value = false } }
 watch(step, (s) => { if (s === 5) requestAnimationFrame(setupPads) })
@@ -781,7 +924,7 @@ const Upload = (props: any, { emit }: any) => {
 Upload.props = ['label', 'type', 'done']
 Upload.emits = ['uploaded', 'err']
 
-useHead({ title: 'Pembukaan Rekening — Danapathi' })
+useHead({ title: 'Pembukaan Rekening — Lotus' })
 </script>
 
 <style scoped>

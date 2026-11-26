@@ -1,36 +1,37 @@
 import type { Config } from 'tailwindcss'
 
 // ============================================================
-// Design System — Danapathi Asset Management
+// Design System — Lotus Andalan Sekuritas (demo)
+// Warna dari logo lotussekuritas.com: navy #252B61, hijau #9BCA41, font Inter.
 // Sumber: CSS asli danapathi.co.id (lihat sekuritas-infra/DESIGN_DANAPATHI.md).
 // Navy = semua teks/judul/tombol utama, hijau = aksen kecil (CTA, angka naik).
 // Nama token `primary`(navy) & `accent`(hijau) dipertahankan agar kelas lama ikut.
 // ============================================================
 
 const navy = {
-  50: '#EEF3F9',
-  100: '#D9E3EF',
-  200: '#B3C6DD',
-  300: '#8AA5C6',
-  400: '#4F6F97',
-  500: '#234A74', // link
-  600: '#14365F', // tombol utama / judul section
-  700: '#0F2F5F', // tab aktif, angka NAB
-  800: '#082C53', // judul hero
-  900: '#00214A', // heading & logo
+  50: '#EEF0F8',
+  100: '#DADEEF',
+  200: '#B5BCDD',
+  300: '#8891C2',
+  400: '#5A649F',
+  500: '#3A4485', // link
+  600: '#2D3577', // tombol utama / judul section
+  700: '#262D68', // tab aktif
+  800: '#252B61', // navy logo Lotus
+  900: '#1C2150', // heading
 }
 
 const green = {
-  50: '#E9F5EF',
-  100: '#CDEBDC',
-  200: '#9FD6BB',
-  300: '#6CBF96',
-  400: '#3AA672',
-  500: '#198754', // aksen utama
-  600: '#157347', // hover
-  700: '#146B40',
-  800: '#0F5533',
-  900: '#0B4027',
+  50: '#F3F9E8',
+  100: '#E3F1C9',
+  200: '#CBE59A',
+  300: '#B2D86C',
+  400: '#9BCA41', // hijau logo Lotus
+  500: '#89B935', // aksen utama (tombol Open Account)
+  600: '#74A02A', // hover / teks hijau di latar putih
+  700: '#5E8322',
+  800: '#48651A',
+  900: '#334812',
 }
 
 export default {
@@ -50,11 +51,11 @@ export default {
         teal: navy, // alias pengaman kelas teal-* lama
         ink: { DEFAULT: '#617286', desc: '#5F7084', muted: '#64748B' },
         surface: { page: '#F9FAFB', soft: '#F8FAFC', hero: '#F5F7FB' },
-        footer: '#1A4978',
+        footer: '#252B61',
         up: '#1F8A5B',
         down: '#D84B4B',
         warn: '#EBBA45',
-        // Netral lama (dipakai beberapa halaman) → netral dingin Danapathi
+        // Netral lama (dipakai beberapa halaman) → netral dingin Lotus
         cream: '#F8FAFC',
         paper: '#FFFFFF',
         sand: '#E5E7EB',
@@ -62,7 +63,7 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+        display: ['Inter', 'sans-serif'],
         inter: ['Inter', 'sans-serif'],
       },
       letterSpacing: {
@@ -84,7 +85,7 @@ export default {
         '3xl': '24px',
       },
       boxShadow: {
-        // sangat tipis, di-tint navy (gaya Danapathi)
+        // sangat tipis, di-tint navy (gaya Lotus)
         card: '0 2px 10px rgba(16,47,85,0.04)',
         'card-hover': '0 14px 34px rgba(16,47,85,0.08)',
         soft: '0 4px 18px rgba(15,53,103,0.06)',

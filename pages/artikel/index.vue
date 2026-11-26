@@ -277,5 +277,5 @@ watch(activeCategory, fetchArticles)
 
 onMounted(fetchArticles)
 
-useHead({ title: 'Artikel & Berita — Danapathi' })
+useHead({ title: 'Artikel & Berita — Lotus' })
 </script>

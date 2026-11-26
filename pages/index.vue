@@ -1,228 +1,145 @@
 <template>
   <div>
-    <!-- ================= HERO ================= -->
-    <section class="relative bg-surface-hero overflow-hidden">
-      <img src="/images/hero.jpg" alt="" class="absolute inset-y-0 right-0 h-full w-full lg:w-[68%] object-cover object-center" />
-      <div class="absolute inset-0 bg-hero-fade"></div>
-      <div class="absolute inset-0 bg-white/60 lg:hidden"></div>
+    <!-- ================= HERO: carousel banner seperti lotussekuritas.com ================= -->
+    <section class="relative bg-[#EEF1F8]">
+      <div class="relative overflow-hidden">
+        <div class="flex transition-transform duration-700 ease-out" :style="{ transform: `translateX(-${slide * 100}%)` }">
+          <img v-for="(b, i) in banners" :key="b" :src="b" :alt="`Banner ${i + 1}`" class="w-full shrink-0 aspect-[1200/502] object-cover" />
+        </div>
+        <div class="absolute bottom-24 sm:bottom-28 left-1/2 -translate-x-1/2 lg:left-[11%] lg:translate-x-0 flex gap-2">
+          <button v-for="(b, i) in banners" :key="b" :aria-label="`Banner ${i + 1}`" class="w-2.5 h-2.5 rounded-full transition-colors" :class="i === slide ? 'bg-accent-500' : 'bg-white/80 ring-1 ring-slate-300'" @click="slide = i" />
+        </div>
+      </div>
 
-      <div class="relative max-w-container mx-auto px-4 sm:px-6 lg:px-8 pt-14 lg:pt-24 pb-40 lg:pb-48">
-        <div class="max-w-2xl">
-          <span class="inline-flex items-center rounded-full bg-white/80 border border-primary-600/10 px-5 py-2.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-eyebrow text-primary-600 mb-7">
-            Danapathi Asset Management
-          </span>
-          <h1 class="font-display font-bold text-[40px] sm:text-[52px] lg:text-[68px] leading-[1.06] tracking-[-0.03em] mb-6">
-            <span class="block text-primary-800 font-extrabold">Investasi Reksa Dana</span>
-            <span class="block text-accent-500 font-semibold">Buka Rekening Online</span>
-          </h1>
-          <p class="text-[16px] lg:text-[17px] leading-[1.7] text-[#5F6F7F] mb-9 max-w-xl">
-            Mulai berinvestasi pada reksa dana Danapathi langsung dari ponsel Anda. Verifikasi identitas
-            dengan e-KTP &amp; swafoto, tanda tangan digital, tanpa perlu datang ke kantor.
-          </p>
-          <div class="flex flex-col sm:flex-row gap-3">
-            <NuxtLink to="/register" class="btn-primary">Buka Rekening Sekarang</NuxtLink>
-            <NuxtLink to="/produk" class="btn-secondary">Lihat Produk</NuxtLink>
+      <!-- Get Quotes -->
+      <div class="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 -mt-16 sm:-mt-20">
+        <div class="bg-white rounded-[28px] shadow-[0_12px_40px_rgba(37,43,97,0.10)] px-6 py-6 lg:px-12 lg:py-8 flex flex-col lg:flex-row lg:items-center gap-5">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 shrink-0">
+            <h2 class="text-[22px] lg:text-[26px] font-bold text-primary-800">Get Quotes</h2>
+            <p class="text-[15px] text-[#4D4D4D]">Untuk melihat company profile, laporan keuangan dan berita emiten</p>
           </div>
+          <form class="flex flex-1 rounded-full border border-primary-800/70 overflow-hidden" @submit.prevent="quote">
+            <input v-model="code" class="flex-1 min-w-0 px-6 py-3 outline-none italic placeholder:text-slate-400 uppercase placeholder:normal-case" placeholder="Masukkan Kode Saham" aria-label="Kode saham" maxlength="6" />
+            <button class="px-6 bg-primary-800 text-white font-semibold flex items-center gap-2 hover:bg-primary-700">
+              Search
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+            </button>
+          </form>
         </div>
       </div>
     </section>
 
-    <!-- Trust strip menumpuk di bawah hero -->
-    <section class="relative z-10 -mt-28 lg:-mt-32">
-      <div class="max-w-container mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid md:grid-cols-4 bg-white rounded-strip shadow-strip overflow-hidden">
-          <div class="bg-trust text-white p-7 lg:p-8 flex items-center gap-4">
-            <div class="w-14 h-14 rounded-2xl bg-white/10 grid place-items-center shrink-0">
-              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15a6 6 0 100-12 6 6 0 000 12zm0 0l-3.5 6 3.5-1.5 3.5 1.5L12 15z"/></svg>
-            </div>
-            <div>
-              <p class="text-xs text-white/70 mb-1">Dipercaya Investor</p>
-              <p class="font-display font-bold text-xl leading-tight tracking-[-0.02em]">Manajer Investasi Profesional</p>
-            </div>
-          </div>
-          <div v-for="t in trust" :key="t.title" class="p-7 lg:p-8 text-center border-t md:border-t-0 md:border-l border-slate-100">
-            <div class="w-11 h-11 mx-auto mb-3 rounded-xl bg-surface-soft grid place-items-center text-primary-600">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" :d="t.icon"/></svg>
-            </div>
-            <p class="font-display font-bold text-primary-900 mb-1">{{ t.title }}</p>
-            <p class="text-sm text-ink leading-relaxed">{{ t.desc }}</p>
-          </div>
-        </div>
-      </div>
-    </section>
+    <!-- ================= MARKET UPDATE ================= -->
+    <section class="max-w-[1200px] mx-auto px-4 sm:px-6 pt-20 lg:pt-24">
+      <p class="eyebrow-lotus">Market Update</p>
+      <h2 class="h-lotus">Berita <b>Terkini</b></h2>
 
-    <!-- ================= PRODUK UNGGULAN ================= -->
-    <section class="py-16 lg:py-20">
-      <div class="max-w-container mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5 mb-10">
-          <div>
-            <span class="eyebrow eyebrow-bar mb-3">Produk Unggulan</span>
-            <h2 class="h-section">Reksa Dana Danapathi</h2>
-          </div>
-          <NuxtLink to="/produk" class="btn-outline self-start sm:self-auto">
-            Lihat Semua Produk
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </NuxtLink>
-        </div>
-
-        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <NuxtLink
-            v-for="f in funds"
-            :key="f.id"
-            :to="`/produk/${f.id}`"
-            class="group bg-white rounded-card border border-primary-900/[0.06] shadow-card p-6 hover:-translate-y-1 hover:shadow-card-hover transition-all duration-200"
-          >
-            <span class="inline-flex rounded-full bg-surface-soft px-3 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[#5D7288] mb-4">
-              {{ f.fund_type_label }}
-            </span>
-            <h3 class="font-display font-bold text-[17px] leading-snug text-primary-900 mb-6 min-h-[48px] group-hover:text-primary-600">{{ f.name }}</h3>
-            <p class="text-xs text-ink-muted mb-1">NAB / Unit</p>
-            <p class="font-display font-bold text-[26px] tracking-[-0.045em] text-primary-700 mb-3">{{ formatNab(f.nav_per_unit) }}</p>
-            <p class="text-xs text-ink-muted">
-              Return 1 Tahun
-              <span class="font-bold ml-1" :class="f.performance_1yr >= 0 ? 'text-up' : 'text-down'">
-                {{ f.performance_1yr >= 0 ? '▲' : '▼' }} {{ Math.abs(f.performance_1yr).toFixed(2) }}%
-              </span>
-            </p>
-          </NuxtLink>
-        </div>
-        <p v-if="navDate" class="text-xs text-ink-muted mt-5">NAB per {{ navDate }}</p>
-      </div>
-    </section>
-
-    <!-- ================= BUKA REKENING ONLINE (eKYC) ================= -->
-    <section class="py-16 lg:py-20 bg-brand-soft">
-      <div class="max-w-container mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid lg:grid-cols-12 gap-10 items-center">
-          <div class="lg:col-span-5">
-            <span class="eyebrow eyebrow-bar mb-3">Pembukaan Rekening Online</span>
-            <h2 class="h-section mb-5">Cukup 10 Menit, Tanpa Tatap Muka</h2>
-            <p class="p-section mb-8">
-              Data e-KTP terbaca otomatis, wajah Anda dicocokkan dengan foto KTP, dan dokumen ditandatangani
-              secara digital. Tim kami memverifikasi, lalu rekening Anda aktif dan siap bertransaksi.
-            </p>
-            <NuxtLink to="/register" class="btn-primary">Mulai Buka Rekening</NuxtLink>
-          </div>
-          <div class="lg:col-span-7 grid sm:grid-cols-2 gap-4">
-            <div v-for="(s, i) in openSteps" :key="s.title" class="bg-white rounded-card border border-primary-900/[0.06] shadow-card p-6">
-              <div class="flex items-center gap-3 mb-4">
-                <span class="w-10 h-10 rounded-xl bg-primary-600 text-white font-display font-bold grid place-items-center">{{ i + 1 }}</span>
-                <span class="text-[11px] font-bold uppercase tracking-[0.12em] text-accent-500">{{ s.tag }}</span>
+      <div class="grid lg:grid-cols-2 gap-x-12 gap-y-10 mt-10">
+        <div class="space-y-10">
+          <div v-for="col in leftCols" :key="col.title">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-6">
+              <h3 class="font-bold tracking-wide text-primary-800 uppercase">{{ col.title }}</h3>
+              <NuxtLink to="/artikel" class="text-sm font-semibold text-primary-800 flex items-center gap-1.5 hover:text-accent-600">Lihat Semua <span aria-hidden="true">→</span></NuxtLink>
+            </div>
+            <NuxtLink v-for="n in col.items" :key="n.title" to="/artikel" class="grid sm:grid-cols-[230px_1fr] gap-6 group" :class="col.items.length > 1 ? 'mb-6' : ''">
+              <img v-if="n.img" :src="n.img" alt="" class="w-full aspect-[4/3] object-cover rounded-[24px]" loading="lazy" />
+              <div :class="n.img ? '' : 'sm:col-span-2'">
+                <p class="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">{{ n.date }}</p>
+                <p class="mt-2 text-[18px] leading-snug text-[#1A1A1A] group-hover:text-primary-800">{{ n.title }}</p>
+                <p v-if="n.excerpt" class="mt-3 text-[15px] leading-relaxed">{{ n.excerpt }}</p>
               </div>
-              <h3 class="font-display font-bold text-lg text-primary-900 mb-1.5">{{ s.title }}</h3>
-              <p class="text-sm leading-relaxed text-ink">{{ s.desc }}</p>
-            </div>
+            </NuxtLink>
           </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-6">
+            <h3 class="font-bold tracking-wide text-primary-800 uppercase">Berita Emiten</h3>
+            <NuxtLink to="/artikel" class="text-sm font-semibold text-primary-800 flex items-center gap-1.5 hover:text-accent-600">Lihat Semua <span aria-hidden="true">→</span></NuxtLink>
+          </div>
+          <img :src="'/images/lotus/dailyviews.png'" alt="Daily Views" class="w-full rounded-[24px] mb-6" loading="lazy" />
+          <NuxtLink v-for="n in emiten" :key="n.title" to="/artikel" class="block py-4 border-b border-slate-200 group">
+            <p class="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">{{ n.date }}</p>
+            <p class="mt-1.5 text-[17px] leading-snug text-[#1A1A1A] group-hover:text-primary-800">{{ n.title }}</p>
+          </NuxtLink>
         </div>
       </div>
     </section>
 
-    <!-- ================= TENTANG + FAQ ================= -->
-    <section class="py-16 lg:py-20">
-      <div class="max-w-container mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-6">
-        <div class="bg-white rounded-panel border border-primary-900/[0.06] shadow-soft p-7 lg:p-10">
-          <span class="eyebrow eyebrow-bar mb-3">Tentang Kami</span>
-          <h2 class="font-display font-bold text-[28px] lg:text-[31px] leading-[1.15] tracking-heading text-primary-600 mb-4">Tentang Danapathi Asset Management</h2>
-          <p class="p-section mb-7">
-            PT Danapathi Asset Management adalah perusahaan manajer investasi yang menyediakan layanan pengelolaan
-            reksa dana untuk investor individu maupun institusi, dengan proses investasi yang disiplin dan terukur.
-          </p>
-          <div class="grid sm:grid-cols-2 gap-3 mb-8">
-            <div v-for="b in benefits" :key="b.title" class="rounded-2xl bg-surface-soft p-5">
-              <p class="font-display font-bold text-primary-900 mb-1">{{ b.title }}</p>
-              <p class="text-sm text-ink leading-relaxed">{{ b.desc }}</p>
-            </div>
-          </div>
-          <NuxtLink to="/artikel" class="inline-flex items-center px-[22px] py-[13px] rounded-btn bg-primary-600 text-white text-sm font-display font-semibold hover:bg-accent-500 transition-colors">
-            Pelajari Lebih Lanjut
-          </NuxtLink>
+    <!-- ================= ACTIVITIES ================= -->
+    <section class="max-w-[1200px] mx-auto px-4 sm:px-6 pt-24">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+        <div>
+          <p class="eyebrow-lotus">Activities</p>
+          <h2 class="h-lotus">Update Pengetahuan &amp; Informasi <b>Pasar Terkini</b></h2>
         </div>
-
-        <div class="bg-white rounded-panel border border-primary-900/[0.06] shadow-soft p-7 lg:p-10">
-          <span class="eyebrow eyebrow-bar mb-3">FAQ</span>
-          <h2 class="font-display font-bold text-[28px] lg:text-[31px] leading-[1.15] tracking-heading text-primary-600 mb-6">Pertanyaan Umum</h2>
-          <div class="space-y-3">
-            <div v-for="(q, i) in faqs" :key="i" class="rounded-2xl border border-slate-100 overflow-hidden">
-              <button class="w-full flex items-center gap-4 p-4 text-left" @click="openFaq = openFaq === i ? -1 : i">
-                <span class="w-8 h-8 rounded-full bg-primary-900 text-white text-xs font-bold grid place-items-center shrink-0">{{ String(i + 1).padStart(2, '0') }}</span>
-                <span class="flex-1 font-display font-semibold text-primary-900">{{ q.q }}</span>
-                <svg class="w-5 h-5 text-primary-600 transition-transform" :class="openFaq === i ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
-              </button>
-              <p v-show="openFaq === i" class="px-4 pb-4 pl-16 text-sm leading-relaxed text-ink">{{ q.a }}</p>
-            </div>
+        <NuxtLink to="/promo" class="self-start sm:self-auto shrink-0 px-5 py-2.5 rounded-full border border-primary-800 text-primary-800 text-sm font-semibold hover:bg-primary-800 hover:text-white transition-colors">Lihat Semua →</NuxtLink>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6 mt-10">
+        <NuxtLink v-for="a in activities" :key="a.title" to="/promo" class="group">
+          <img :src="a.img" alt="" class="w-full aspect-[37/25] object-cover rounded-[24px]" loading="lazy" />
+          <p class="mt-5 text-xs uppercase tracking-wide">{{ a.kind }}</p>
+          <div class="mt-2 flex items-start justify-between gap-4">
+            <p class="text-[18px] leading-snug text-[#1A1A1A] group-hover:text-primary-800">{{ a.title }}</p>
+            <span class="w-12 h-12 shrink-0 rounded-full border border-primary-800 grid place-items-center text-primary-800 group-hover:bg-primary-800 group-hover:text-white transition-colors" aria-hidden="true">→</span>
           </div>
+        </NuxtLink>
+      </div>
+    </section>
+
+    <!-- ================= ACCOUNT ONLINE ================= -->
+    <section id="tentang" class="max-w-[1200px] mx-auto px-4 sm:px-6 pt-28 grid lg:grid-cols-2 gap-12 items-center scroll-mt-28">
+      <img :src="'/images/lotus/account.png'" alt="Platform LOTS di laptop dan tablet" class="w-full max-w-[646px]" loading="lazy" />
+      <div>
+        <p class="eyebrow-lotus">Account Online</p>
+        <h2 class="h-lotus">Buka rekening online<br><b>mudah, ga pake ribet</b></h2>
+        <p class="mt-5 text-[15px] leading-relaxed max-w-md">
+          Siapkan e-KTP, NPWP (jika ada), dan rekening tabungan atas nama sendiri. Daftar dengan email, ikuti 5 langkah pengisian data, lalu
+          tanda tangan digital. Semua dari ponsel atau laptop.
+        </p>
+        <ol class="mt-6 grid sm:grid-cols-2 gap-3 text-sm">
+          <li v-for="(s, i) in steps" :key="s" class="flex items-center gap-3 rounded-2xl bg-[#F5F7FB] px-4 py-3">
+            <span class="w-7 h-7 rounded-full bg-primary-800 text-white grid place-items-center text-xs font-bold shrink-0">{{ i + 1 }}</span>{{ s }}
+          </li>
+        </ol>
+        <div class="mt-8 flex flex-wrap items-center gap-4">
+          <NuxtLink to="/register" class="px-6 py-3 rounded-full bg-primary-800 text-white font-semibold hover:bg-primary-700">Registrasi Sekarang →</NuxtLink>
+          <a href="https://www.youtube.com/@Lotussekuritas" target="_blank" rel="noopener" class="flex items-center gap-3 text-sm font-semibold text-primary-800">
+            <img :src="'/images/lotus/ytthumb.jpg'" alt="" class="w-28 rounded-xl" />Tutorial
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- ================= SIMULASI INVESTASI ================= -->
-    <section class="py-16 lg:py-20 bg-brand-soft">
-      <div class="max-w-container mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid lg:grid-cols-12 bg-white rounded-box border border-primary-900/[0.06] shadow-soft overflow-hidden">
-          <div class="lg:col-span-4 bg-brand-gradient text-white p-8 lg:p-10">
-            <span class="text-[11px] font-bold uppercase tracking-eyebrow text-white/60">Simulasi Investasi</span>
-            <h2 class="font-display font-bold text-[30px] lg:text-[36px] leading-[1.1] tracking-[-0.045em] mt-3 mb-4">Hitung Potensi Hasil Investasi Anda</h2>
-            <p class="text-sm leading-relaxed text-white/75">Perkiraan menggunakan return 1 tahun terakhir produk. Bukan jaminan hasil di masa depan.</p>
-          </div>
-          <div class="lg:col-span-4 p-8 lg:p-10 space-y-5">
-            <div class="flex gap-2 p-1 bg-surface-soft rounded-2xl">
-              <button v-for="m in simModes" :key="m.key" class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-colors"
-                :class="sim.mode === m.key ? 'bg-primary-600 text-white' : 'text-primary-600'" @click="sim.mode = m.key">{{ m.label }}</button>
-            </div>
-            <label class="block">
-              <span class="text-sm font-semibold text-primary-900">Produk</span>
-              <select v-model="sim.fundId" class="mt-2 w-full rounded-input border-[#DBE2EA] text-sm text-primary-900 focus:border-primary-500 focus:ring-primary-500">
-                <option v-for="f in funds" :key="f.id" :value="f.id">{{ f.name }}</option>
-              </select>
-            </label>
-            <label class="block">
-              <span class="text-sm font-semibold text-primary-900">{{ sim.mode === 'rutin' ? 'Investasi per bulan' : 'Nominal investasi' }} (Rp)</span>
-              <input v-model.number="sim.amount" type="number" min="10000" step="100000" class="mt-2 w-full rounded-input border-[#DBE2EA] text-sm text-primary-900 focus:border-primary-500 focus:ring-primary-500" />
-            </label>
-            <label class="block">
-              <span class="text-sm font-semibold text-primary-900">Jangka waktu: {{ sim.years }} tahun</span>
-              <input v-model.number="sim.years" type="range" min="1" max="20" class="mt-3 w-full accent-primary-600" />
-            </label>
-          </div>
-          <div class="lg:col-span-4 p-8 lg:p-10 bg-surface-soft flex flex-col justify-center">
-            <p class="text-sm text-ink-muted">Total modal</p>
-            <p class="font-display font-bold text-2xl text-primary-900 mb-5">{{ formatRp(simResult.principal) }}</p>
-            <p class="text-sm text-ink-muted">Perkiraan nilai akhir</p>
-            <p class="font-display font-bold text-[34px] tracking-[-0.04em] text-primary-700 mb-2">{{ formatRp(simResult.final) }}</p>
-            <p class="text-sm font-semibold text-accent-500 mb-6">+ {{ formatRp(simResult.profit) }} potensi keuntungan</p>
-            <NuxtLink to="/register" class="btn-primary w-full">Mulai Investasi</NuxtLink>
-          </div>
+    <!-- ================= PLATFORM ================= -->
+    <section id="platform" class="max-w-[1200px] mx-auto px-4 sm:px-6 pt-28 grid lg:grid-cols-2 gap-12 items-center scroll-mt-28">
+      <div>
+        <p class="eyebrow-lotus">Platform Lotus</p>
+        <h2 class="h-lotus">Online trading dimanapun,<br><b>selalu terkoneksi</b></h2>
+        <p class="mt-6 text-[15px] text-[#1A1A1A]">Akses cepat langsung dari website</p>
+        <a href="https://trade.lots.co.id/" target="_blank" rel="noopener" class="inline-block mt-2"><img :src="'/images/lotus/Web-Based.png'" alt="LOTS Web Based" class="h-[50px]" /></a>
+        <p class="mt-5 text-[15px] text-[#1A1A1A]">Unduh di berbagai platform yang kalian sukai</p>
+        <div class="mt-2 grid grid-cols-2 gap-3 max-w-[340px]">
+          <a v-for="d in downloads" :key="d.img" :href="d.href" target="_blank" rel="noopener"><img :src="d.img" :alt="d.alt" class="h-[50px]" /></a>
         </div>
       </div>
+      <img :src="'/images/lotus/platform.png'" alt="Aplikasi LOTS di ponsel dan tablet" class="w-full max-w-[621px] justify-self-end" loading="lazy" />
     </section>
 
-    <!-- ================= ARTIKEL ================= -->
-    <section v-if="articles.length" class="py-16 lg:py-20">
-      <div class="max-w-container mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5 mb-10">
-          <div>
-            <span class="eyebrow eyebrow-bar mb-3">Publikasi &amp; Informasi</span>
-            <h2 class="h-section">Berita &amp; Artikel Terbaru</h2>
-          </div>
-          <NuxtLink to="/artikel" class="btn-outline self-start sm:self-auto">
-            Lihat Semua Artikel
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </NuxtLink>
-        </div>
-        <div class="grid md:grid-cols-3 gap-5">
-          <NuxtLink v-for="a in articles" :key="a.id" :to="`/artikel/${a.slug}`"
-            class="group bg-white rounded-card border border-primary-900/[0.06] shadow-card overflow-hidden hover:-translate-y-1 hover:shadow-card-hover transition-all">
-            <div class="relative h-44 bg-brand-gradient overflow-hidden">
-              <img v-if="a.image_url" :src="a.image_url" :alt="a.title" class="absolute inset-0 w-full h-full object-cover" />
-              <img v-else src="/logo-white.png" alt="" class="absolute inset-0 m-auto h-12 opacity-30" />
-              <span v-if="a.category" class="absolute top-4 left-4 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-primary-600">{{ a.category }}</span>
-            </div>
-            <div class="p-6">
-              <p class="text-xs text-ink-muted mb-2">{{ formatArticleDate(a.published_at) }}</p>
-              <h3 class="font-display font-bold text-lg leading-snug text-primary-900 line-clamp-2 group-hover:text-primary-600">{{ a.title }}</h3>
-              <p v-if="a.excerpt" class="text-sm text-ink leading-relaxed line-clamp-2 mt-2">{{ a.excerpt }}</p>
-            </div>
-          </NuxtLink>
+    <!-- ================= TESTIMONIAL ================= -->
+    <section class="max-w-[1200px] mx-auto px-4 sm:px-6 pt-28 grid lg:grid-cols-2 gap-12 items-center">
+      <div class="relative mx-auto w-[300px] h-[300px] sm:w-[380px] sm:h-[380px]">
+        <div class="absolute inset-0 rounded-full border-2 border-dashed border-accent-300"></div>
+        <img :src="testimonials[t].img" :alt="testimonials[t].name" class="absolute inset-8 w-[calc(100%-4rem)] h-[calc(100%-4rem)] rounded-full object-cover ring-[10px] ring-white shadow-xl" />
+      </div>
+      <div>
+        <p class="eyebrow-lotus">Testimonial</p>
+        <h2 class="h-lotus">Pesan <b>testimonial</b></h2>
+        <blockquote class="mt-6 text-[16px] leading-[1.9] min-h-[150px]">“{{ testimonials[t].quote }}”</blockquote>
+        <p class="mt-6 font-semibold text-[#1A1A1A]">{{ testimonials[t].name }}</p>
+        <p class="text-sm">{{ testimonials[t].role }}</p>
+        <div class="mt-8 flex gap-3">
+          <button aria-label="Sebelumnya" class="w-12 h-12 rounded-full border border-primary-800 text-primary-800 hover:bg-primary-800 hover:text-white" @click="t = (t + testimonials.length - 1) % testimonials.length">‹</button>
+          <button aria-label="Berikutnya" class="w-12 h-12 rounded-full border border-primary-800 text-primary-800 hover:bg-primary-800 hover:text-white" @click="t = (t + 1) % testimonials.length">›</button>
         </div>
       </div>
     </section>
@@ -231,99 +148,52 @@
 
 <script setup lang="ts">
 definePageMeta({ layout: 'public' })
-useHead({ title: 'Danapathi Asset Management — Investasi Reksa Dana Online' })
+useHead({ title: 'Lotus Andalan Sekuritas — Online Trading Saham (Demo)' })
 
-interface Fund {
-  id: number
-  name: string
-  fund_type_label: string
-  nav_per_unit: number
-  nav_date: string
-  performance_1yr: number
-}
-interface Article {
-  id: number | string
-  title: string
-  slug: string
-  category: string | null
-  excerpt: string | null
-  image_url: string | null
-  published_at: string | null
-}
+const banners = ['/images/lotus/banner1.png', '/images/lotus/banner2.png', '/images/lotus/banner3.png', '/images/lotus/banner4.png']
+const slide = ref(0)
+let timer: ReturnType<typeof setInterval> | undefined
+onMounted(() => { timer = setInterval(() => (slide.value = (slide.value + 1) % banners.length), 5000) })
+onBeforeUnmount(() => clearInterval(timer))
 
-const { get } = useApi()
-const funds = ref<Fund[]>([])
-const articles = ref<Article[]>([])
+const code = ref('')
+const quote = () => navigateTo({ path: '/produk', query: code.value ? { q: code.value.toUpperCase() } : {} })
 
-try {
-  const res = await get<any>('/products', { per_page: 5 })
-  const list = res?.data?.data ?? res?.data ?? []
-  funds.value = list.map((f: any) => ({ ...f, nav_per_unit: Number(f.nav_per_unit), performance_1yr: Number(f.performance_1yr) }))
-} catch { funds.value = [] }
-
-try {
-  const res = await get<{ data: Article[] }>('/articles', { per_page: 3 })
-  articles.value = res?.data ?? []
-} catch { articles.value = [] }
-
-const navDate = computed(() => {
-  const d = funds.value[0]?.nav_date
-  return d ? new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : ''
-})
-
-const formatNab = (n: number) => n.toLocaleString('id-ID', { minimumFractionDigits: 4, maximumFractionDigits: 4 })
-const formatRp = (n: number) => 'Rp' + Math.round(n).toLocaleString('id-ID')
-const formatArticleDate = (d: string | null) =>
-  d ? new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
-
-// ---------- Simulasi ----------
-const simModes = [{ key: 'sekali', label: 'Sekali' }, { key: 'rutin', label: 'Rutin' }] as const
-const sim = reactive<{ mode: 'sekali' | 'rutin'; fundId: number | null; amount: number; years: number }>({
-  mode: 'sekali', fundId: null, amount: 10_000_000, years: 5,
-})
-watch(funds, (list) => { if (!sim.fundId && list.length) sim.fundId = list[0].id }, { immediate: true })
-
-const simResult = computed(() => {
-  const f = funds.value.find((x) => x.id === sim.fundId)
-  const r = (f?.performance_1yr ?? 6) / 100
-  const amount = Math.max(0, sim.amount || 0)
-  if (sim.mode === 'sekali') {
-    const final = amount * Math.pow(1 + r, sim.years)
-    return { principal: amount, final, profit: final - amount }
-  }
-  const months = sim.years * 12
-  const rm = Math.pow(1 + r, 1 / 12) - 1
-  const final = rm > 0 ? amount * ((Math.pow(1 + rm, months) - 1) / rm) * (1 + rm) : amount * months
-  return { principal: amount * months, final, profit: final - amount * months }
-})
-
-// ---------- Konten statis ----------
-const openFaq = ref(0)
-
-const trust = [
-  { title: 'Berizin dan Diawasi OJK', desc: 'Danapathi Asset Management berizin dan diawasi oleh OJK.', icon: 'M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3zm-3 9l2 2 4-4' },
-  { title: 'Bank Kustodian', desc: 'Dana investasi disimpan melalui bank kustodian independen.', icon: 'M3 21h18M5 21V10m4 11V10m6 11V10m4 11V10M2 10l10-6 10 6' },
-  { title: 'Rekening 100% Online', desc: 'Verifikasi e-KTP, swafoto, dan tanda tangan digital.', icon: 'M8 3h8a2 2 0 012 2v14a2 2 0 01-2 2H8a2 2 0 01-2-2V5a2 2 0 012-2zm3 15h2' },
+// Konten contoh mengikuti susunan lotussekuritas.com (demo)
+const leftCols = [
+  { title: 'Hot Topic', items: [{ img: '/images/lotus/news1.png', date: '25 November 2026', title: 'MSCI Bantah Pelunakan Sikap, Bursa Saham Kembali Kelam', excerpt: 'MSCI bantah akan mempertimbangkan alternatif untuk menghindari penurunan status pasar modal Indonesia menjadi Standalone Market.' }] },
+  { title: 'Market Rumor', items: [{ img: '/images/lotus/news2.jpg', date: '06 November 2026', title: 'Jelang Review MSCI, Tiga Saham Berisiko Terdepak dari Indeks', excerpt: 'Tiga saham konstituen MSCI Indonesia Standard Index, yakni UNTR, BRPT dan BRMS, disebut berpotensi dikeluarkan dari indeks.' }] },
+  { title: 'Pengumuman', items: [{ img: '', date: '25 November 2026', title: 'Pemberitahuan Gangguan Layanan WhatsApp Customer Service', excerpt: '' }] },
 ]
-
-const openSteps = [
-  { tag: 'Akun', title: 'Daftar dengan Email', desc: 'Buat akun dan aktivasi lewat tautan yang dikirim ke email Anda.' },
-  { tag: 'e-KTP', title: 'Foto e-KTP', desc: 'Data NIK, nama, dan alamat terbaca otomatis untuk mengisi formulir.' },
-  { tag: 'Verifikasi Wajah', title: 'Swafoto dengan e-KTP', desc: 'Wajah dicocokkan dengan foto KTP disertai pemeriksaan keaslian (liveness).' },
-  { tag: 'Tanda Tangan', title: 'Tanda Tangan Digital', desc: 'Setujui dokumen secara digital. Setelah diverifikasi, siap berinvestasi.' },
+const emiten = [
+  { date: '26 November 2026', title: 'Kurangi Porsi, MB Investment Kini Kuasai 26,1% Saham ITSEC Asia (CYBR)' },
+  { date: '26 November 2026', title: 'Akuisisi 100% Saham EDOTCO, Tower Bersama (TBIG) Pastikan Ini' },
+  { date: '26 November 2026', title: 'Terima Undur Diri Direkturnya, Digital Mediatama (DMMX) Segera RUPS' },
+  { date: '26 November 2026', title: 'Dividen Adaro Andalan (AADI) USD500 Juta, Cum Date 3 Desember 2026' },
 ]
-
-const benefits = [
-  { title: 'Pengelolaan Profesional', desc: 'Dikelola tim manajer investasi berpengalaman.' },
-  { title: 'Pilihan Lengkap', desc: 'Pasar uang, pendapatan tetap, syariah, campuran, dan saham.' },
-  { title: 'Transparan', desc: 'NAB diperbarui setiap hari bursa.' },
-  { title: 'Mulai Terjangkau', desc: 'Investasi mulai dari Rp100.000.' },
+const activities = [
+  { img: '/images/lotus/act1.png', kind: 'Webinar', title: 'Kekhawatiran Resesi Global Mulai Mereda, Haruskah Tetap Waspada?' },
+  { img: '/images/lotus/act2.png', kind: 'Podcast', title: 'Get To Know Stocks Now - Setiap Hari Pukul 08.00 WIB' },
+  { img: '/images/lotus/act3.png', kind: 'Sekolah Pasar Modal', title: 'Sekolah Pasar Modal Level 1 - Universitas Pamulang' },
 ]
-
-const faqs = [
-  { q: 'Apa itu reksa dana?', a: 'Reksa dana adalah wadah untuk menghimpun dana dari investor yang kemudian diinvestasikan oleh Manajer Investasi ke dalam portofolio efek seperti saham, obligasi, dan instrumen pasar uang.' },
-  { q: 'Apa saja syarat membuka rekening?', a: 'Warga negara Indonesia berusia minimal 17 tahun dengan e-KTP, alamat email aktif, dan rekening bank atas nama sendiri. Seluruh proses dilakukan secara online.' },
-  { q: 'Berapa lama proses verifikasi?', a: 'Verifikasi otomatis berjalan dalam hitungan menit. Setelah itu tim kami meninjau data dan menerbitkan SID dalam 1 hari kerja.' },
-  { q: 'Apakah dana saya aman?', a: 'Dana investasi disimpan di bank kustodian yang terpisah dari kekayaan Manajer Investasi, dan kegiatan kami diawasi oleh OJK.' },
+const steps = ['Verifikasi data & e-KTP', 'Data pribadi', 'Data pekerjaan', 'Informasi tambahan', 'Persyaratan & tanda tangan', 'Selesai, akun dikirim via email']
+const downloads = [
+  { img: '/images/lotus/Windows.png', alt: 'Download untuk Windows', href: 'https://update.lots.co.id/api/downloads/latest/windows/x86_64' },
+  { img: '/images/lotus/MacOs.png', alt: 'Download untuk macOS', href: 'https://update.lots.co.id/api/downloads/latest/darwin/universal' },
+  { img: '/images/lotus/App-Store.png', alt: 'App Store', href: 'https://apps.apple.com/id/app/lots-lotus-online-trading/id1612377684' },
+  { img: '/images/lotus/Google-Play.png', alt: 'Google Play', href: 'https://play.google.com/store/apps/details?id=id.co.lots.mobile' },
 ]
+const testimonials = [
+  { img: '/images/lotus/testi1.png', name: 'Ernest Ferdian', role: 'Founder CUANZ', quote: 'Sebagai sobat lotus, kami merasa terbantu dengan aplikasi LOTS yang friendly dan regular edukasi webinar & IG Live update tentang market yang mudah dipahami dan menarik. Terima kasih Lotus Sekuritas sudah mengedukasi dan memudahkan untuk berinvestasi.' },
+  { img: '/images/lotus/testi2.png', name: 'Sarah', role: 'Marcomm Sahamology', quote: 'Pakai LOTS Trading pas hunting saham emang paling oke. Apps nya anti nge-lag, dan user friendly banget. Cocok buat milenial yang baru mulai investasi.' },
+  { img: '/images/lotus/testi3.png', name: 'Nasabah Lotus', role: 'Investor pemula', quote: 'Saya sangat terkesan dengan webinar dan IG live dari tim LOTUS. Materinya informatif dan mudah dimengerti untuk pemula dalam dunia trading.' },
+]
+const t = ref(0)
 </script>
+
+<style scoped>
+.eyebrow-lotus { @apply flex items-center gap-3 text-[13px] font-bold uppercase tracking-[0.28em] text-primary-800; }
+.eyebrow-lotus::before { content: ''; width: 9px; height: 11px; background: #252B61; clip-path: polygon(0 0, 100% 50%, 0 100%, 35% 50%); }
+.h-lotus { @apply mt-3 text-[30px] sm:text-[38px] lg:text-[42px] leading-[1.25] font-light text-[#1A1A1A]; }
+.h-lotus :deep(b), .h-lotus b { @apply font-bold text-accent-500; }
+</style>

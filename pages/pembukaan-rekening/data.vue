@@ -114,7 +114,7 @@
               <label class="flex items-center gap-1"><input type="radio" :value="false" v-model="add.questions[i]" /> Tidak</label>
             </div>
           </div>
-          <F label="Darimana Anda mengetahui Danapathi?" class="mt-3">
+          <F label="Darimana Anda mengetahui Lotus?" class="mt-3">
             <select v-model="add.know_from" class="fld"><option value="">Pilih</option><option value="keluarga">Keluarga/Teman</option><option value="event">Event</option><option value="medsos">Media Sosial</option><option value="website">Website</option><option value="internet">Internet</option><option value="spm">Sekolah Pasar Modal</option><option value="lainnya">Lainnya</option></select>
           </F>
         </div>
@@ -142,7 +142,7 @@
         <h2 class="text-lg font-display font-extrabold text-slate-800">Persyaratan &amp; Ketentuan</h2>
         <div class="rounded-xl border border-slate-200 p-4 max-h-40 overflow-y-auto text-xs text-slate-500 leading-relaxed">
           <p class="font-semibold text-slate-700 mb-1">Persyaratan dan Ketentuan Umum</p>
-          Persyaratan dan ketentuan ini mengatur hubungan antara PT Danapathi Asset Management selaku Manajer Investasi dan Nasabah selaku Pemegang Unit Penyertaan. Pembelian dan penjualan kembali unit penyertaan diproses sesuai prospektus dan Kontrak Investasi Kolektif (KIK) masing-masing reksa dana. Transaksi dilaksanakan apabila Nasabah telah memiliki SID dan IFUA atas namanya serta dana telah efektif diterima di rekening reksa dana pada bank kustodian.
+          Persyaratan dan ketentuan ini mengatur hubungan antara PT Lotus Andalan Sekuritas selaku Manajer Investasi dan Nasabah selaku Pemegang Unit Penyertaan. Pembelian dan penjualan kembali unit penyertaan diproses sesuai prospektus dan Kontrak Investasi Kolektif (KIK) masing-masing reksa dana. Transaksi dilaksanakan apabila Nasabah telah memiliki SID dan IFUA atas namanya serta dana telah efektif diterima di rekening reksa dana pada bank kustodian.
         </div>
         <label class="flex items-start gap-3 text-sm text-slate-600">
           <input type="checkbox" v-model="agreeTnc" class="mt-0.5 rounded text-primary-600" />
@@ -264,10 +264,10 @@ const add = ref({
 })
 
 const questions = [
-  'Apakah Anda/Keluarga memiliki rekening reksa dana di Danapathi?',
-  'Apakah Anda memiliki hubungan dengan pemegang saham/Komisaris/Direksi/Karyawan Danapathi?',
-  'Apakah Anda pemegang saham pengendali dari perusahaan yang memiliki rekening reksa dana di Danapathi?',
-  'Apakah Anda memiliki kendali terhadap salah satu rekening reksa dana di Danapathi?',
+  'Apakah Anda/Keluarga memiliki rekening reksa dana di Lotus?',
+  'Apakah Anda memiliki hubungan dengan pemegang saham/Komisaris/Direksi/Karyawan Lotus?',
+  'Apakah Anda pemegang saham pengendali dari perusahaan yang memiliki rekening reksa dana di Lotus?',
+  'Apakah Anda memiliki kendali terhadap salah satu rekening reksa dana di Lotus?',
   'Apakah Anda memiliki 5% atau lebih saham suatu perusahaan publik?',
   'Apakah Anda/Keluarga menduduki/dicalonkan untuk posisi publik/politis (PEP)?',
   'Apakah data yang Anda berikan benar dan dapat dipertanggungjawabkan?',
@@ -358,7 +358,7 @@ const Upload = (props: { label: string; type: string; done: boolean }, { emit }:
 }
 Upload.emits = ['uploaded', 'err']
 
-useHead({ title: 'Lengkapi Data — Danapathi' })
+useHead({ title: 'Lengkapi Data — Lotus' })
 </script>
 
 <style scoped>
