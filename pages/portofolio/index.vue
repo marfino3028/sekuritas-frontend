@@ -164,7 +164,7 @@
           <div class="flex items-center justify-center mb-6">
             <div class="relative w-40 h-40">
               <svg viewBox="0 0 40 40" class="w-full h-full transform -rotate-90">
-                <circle cx="20" cy="20" r="15.9155" fill="none" stroke="#EBF5FF" stroke-width="5" />
+                <circle cx="20" cy="20" r="15.9155" fill="none" stroke="#E8F1FF" stroke-width="5" />
                 <circle
                   v-for="(segment, i) in pieSegments"
                   :key="i"
@@ -254,7 +254,7 @@ const summary = computed(() => {
 })
 
 // Indigo Premium palette: indigo -> violet
-const pieColors = ['#1673FF', '#FF6A00', '#4A73A7', '#EC9157', '#7796BD', '#FCCD69']
+const pieColors = ['#1673FF', '#FF6A00', '#0B3D91', '#FFB000', '#6FA6FF', '#FCCD69']
 
 const composition = (h: any) => {
   if (!summary.value.totalValue) return 0

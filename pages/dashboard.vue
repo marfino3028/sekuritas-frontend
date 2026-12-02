@@ -59,9 +59,9 @@
     <div class="relative overflow-hidden rounded-card mb-6 text-white bg-brand-gradient shadow-soft">
       <!-- Decorative orbs -->
       <div class="absolute -top-20 -right-16 w-64 h-64 rounded-full opacity-25 blur-2xl"
-           style="background: radial-gradient(circle, #F1AC81, transparent 70%)"></div>
+           style="background: radial-gradient(circle, #FFBE8A, transparent 70%)"></div>
       <div class="absolute -bottom-16 -left-12 w-48 h-48 rounded-full opacity-20 blur-2xl"
-           style="background: radial-gradient(circle, #7796BD, transparent 70%)"></div>
+           style="background: radial-gradient(circle, #6FA6FF, transparent 70%)"></div>
 
       <div class="relative p-6 lg:p-7">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
@@ -254,11 +254,35 @@ const checklist = computed(() => [
 ])
 
 const quickActions = [
-  { label: 'Beli', icon: '📈', to: '/produk', bg: 'linear-gradient(135deg, #D1DCE9, #F5C8AB)' },
-  { label: 'Portofolio', icon: '💼', to: '/portofolio', bg: 'linear-gradient(135deg, #EBF5FF, #D1DCE9)' },
-  { label: 'Transaksi', icon: '📋', to: '/transaksi', bg: 'linear-gradient(135deg, #FAE3D5, #F5C8AB)' },
-  { label: 'Profil', icon: '⚙️', to: '/profil', bg: 'linear-gradient(135deg, #F9FAFB, #EBF5FF)' },
+  { label: 'Beli', icon: '📈', to: '/produk', bg: 'linear-gradient(135deg, #CFE1FF, #FFDCC2)' },
+  { label: 'Portofolio', icon: '💼', to: '/portofolio', bg: 'linear-gradient(135deg, #E8F1FF, #CFE1FF)' },
+  { label: 'Transaksi', icon: '📋', to: '/transaksi', bg: 'linear-gradient(135deg, #FFF1E6, #FFDCC2)' },
+  { label: 'Profil', icon: '⚙️', to: '/profil', bg: 'linear-gradient(135deg, #F9FAFB, #E8F1FF)' },
 ]
 
-const recentTransactions: any[] = []
+// Ringkasan portofolio dan 5 transaksi terakhir dari API (sebelumnya angka statis 0)
+const recentTransactions = ref<any[]>([])
+const { get } = useApi()
+onMounted(async () => {
+  try {
+    const res = await get<{ data: any }>('/portfolio/summary')
+    const d = res?.data ?? {}
+    portfolioData.totalValue = Number(d.total_current_value) || 0
+    portfolioData.totalInvested = Number(d.total_invested) || 0
+    portfolioData.returnAmount = Number(d.total_unrealized_gain) || 0
+    portfolioData.returnPercent = Number(d.overall_roi_percent) || 0
+  } catch { /* belum KYC / belum punya portofolio */ }
+  try {
+    const res = await get<{ data: any }>('/transactions', { per_page: 5 })
+    const list = Array.isArray(res?.data) ? res.data : (res?.data?.data ?? [])
+    recentTransactions.value = list.slice(0, 5).map((t: any) => ({
+      id: t.id,
+      type: t.type,
+      status: t.status,
+      amount: Number(t.amount) || 0,
+      fund_name: t.fund?.name ?? '-',
+      date: t.created_at ? new Date(t.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '',
+    }))
+  } catch { recentTransactions.value = [] }
+})
 </script>
