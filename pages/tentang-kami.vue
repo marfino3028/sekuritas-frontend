@@ -10,11 +10,11 @@
       </div>
     </section>
 
-    <!-- Sejarah singkat + timeline -->
+    <!-- Cara kerja + timeline -->
     <section class="py-16 lg:py-20">
       <div class="max-w-container mx-auto px-4 md:px-5 lg:px-6">
         <div class="text-center max-w-3xl mx-auto mb-12">
-          <h2 class="h-section !text-primary-500 mb-4">Sejarah Singkat</h2>
+          <h2 class="h-section !text-primary-500 mb-4">Cara Kerja Platform</h2>
           <p class="p-section">
             HamzTech Reksa Dana adalah contoh platform reksa dana online untuk Manajer Investasi, dibangun oleh HamzTech.
             Nama perusahaan, produk, dan angka di situs ini fiktif; alurnya siap disesuaikan dengan merek dan produk Anda.
