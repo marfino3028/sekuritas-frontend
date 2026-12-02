@@ -251,7 +251,7 @@ const sortOptions = [
 ]
 
 // --- helpers ---
-const avatarColors = ['#1D5191', '#E8762E', '#33629C', '#1A4882', '#D06A29', '#1D5191']
+const avatarColors = ['#1673FF', '#FF6A00', '#3F89FF', '#0F5FD9', '#E05D00', '#1673FF']
 const avatarColor = (id: number) => avatarColors[id % avatarColors.length]
 
 const formatAUM = (aum: number) => {

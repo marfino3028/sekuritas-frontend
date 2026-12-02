@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Komponen gaya LiF — dipakai lintas halaman. Token warna di tailwind.config.ts */
+/* Komponen bersama — dipakai lintas halaman. Token warna di tailwind.config.ts */
 @layer base {
   body {
     @apply font-sans antialiased;
@@ -19,7 +19,7 @@
       font-display font-semibold text-sm tracking-brand transition-colors duration-300
       hover:bg-accent-600;
   }
-  /* Tombol utama biru LiF */
+  /* Tombol utama biru */
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-btn bg-primary-500 text-white
       font-display font-semibold text-base tracking-brand transition-colors duration-300

@@ -154,5 +154,5 @@ const managerRows = [
 ]
 const rows = computed<any[]>(() => (tab.value === 'funds' ? fundRows : managerRows))
 
-useHead({ title: 'Bandingkan — LiF' })
+useHead({ title: 'Bandingkan — HamzTech Reksa Dana' })
 </script>

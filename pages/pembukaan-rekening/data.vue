@@ -114,7 +114,7 @@
               <label class="flex items-center gap-1"><input type="radio" :value="false" v-model="add.questions[i]" /> Tidak</label>
             </div>
           </div>
-          <F label="Darimana Anda mengetahui LiF?" class="mt-3">
+          <F label="Darimana Anda mengetahui HamzTech Reksa Dana?" class="mt-3">
             <select v-model="add.know_from" class="fld"><option value="">Pilih</option><option value="keluarga">Keluarga/Teman</option><option value="event">Event</option><option value="medsos">Media Sosial</option><option value="website">Website</option><option value="internet">Internet</option><option value="spm">Sekolah Pasar Modal</option><option value="lainnya">Lainnya</option></select>
           </F>
         </div>
@@ -142,7 +142,7 @@
         <h2 class="text-lg font-display font-bold text-slate-800">Persyaratan &amp; Ketentuan</h2>
         <div class="rounded-xl border border-slate-200 p-4 max-h-40 overflow-y-auto text-xs text-slate-500 leading-relaxed">
           <p class="font-semibold text-slate-700 mb-1">Persyaratan dan Ketentuan Umum</p>
-          Persyaratan dan ketentuan ini mengatur hubungan antara PT LiF Manajemen Investasi selaku Manajer Investasi dan Nasabah selaku Pemegang Unit Penyertaan. Pembelian dan penjualan kembali unit penyertaan diproses sesuai prospektus dan Kontrak Investasi Kolektif (KIK) masing-masing reksa dana. Transaksi dilaksanakan apabila Nasabah telah memiliki SID dan IFUA atas namanya serta dana telah efektif diterima di rekening reksa dana pada bank kustodian.
+          Persyaratan dan ketentuan ini mengatur hubungan antara HamzTech Manajer Investasi (Demo) selaku Manajer Investasi dan Nasabah selaku Pemegang Unit Penyertaan. Pembelian dan penjualan kembali unit penyertaan diproses sesuai prospektus dan Kontrak Investasi Kolektif (KIK) masing-masing reksa dana. Transaksi dilaksanakan apabila Nasabah telah memiliki SID dan IFUA atas namanya serta dana telah efektif diterima di rekening reksa dana pada bank kustodian.
         </div>
         <label class="flex items-start gap-3 text-sm text-slate-600">
           <input type="checkbox" v-model="agreeTnc" class="mt-0.5 rounded text-primary-600" />
@@ -210,7 +210,7 @@ async function setupPads() {
     canvas.width = canvas.offsetWidth * ratio
     canvas.height = canvas.offsetHeight * ratio
     canvas.getContext('2d')!.scale(ratio, ratio)
-    const pad = new SignaturePad(canvas, { penColor: '#0B203A', minWidth: 1, maxWidth: 2.5 })
+    const pad = new SignaturePad(canvas, { penColor: '#071A3D', minWidth: 1, maxWidth: 2.5 })
     pad.addEventListener('endStroke', onEnd)
     return pad
   }
@@ -264,10 +264,10 @@ const add = ref({
 })
 
 const questions = [
-  'Apakah Anda/Keluarga memiliki rekening reksa dana di LiF?',
-  'Apakah Anda memiliki hubungan dengan pemegang saham/Komisaris/Direksi/Karyawan LiF?',
-  'Apakah Anda pemegang saham pengendali dari perusahaan yang memiliki rekening reksa dana di LiF?',
-  'Apakah Anda memiliki kendali terhadap salah satu rekening reksa dana di LiF?',
+  'Apakah Anda/Keluarga memiliki rekening reksa dana di HamzTech?',
+  'Apakah Anda memiliki hubungan dengan pemegang saham/Komisaris/Direksi/Karyawan HamzTech?',
+  'Apakah Anda pemegang saham pengendali dari perusahaan yang memiliki rekening reksa dana di HamzTech?',
+  'Apakah Anda memiliki kendali terhadap salah satu rekening reksa dana di HamzTech?',
   'Apakah Anda memiliki 5% atau lebih saham suatu perusahaan publik?',
   'Apakah Anda/Keluarga menduduki/dicalonkan untuk posisi publik/politis (PEP)?',
   'Apakah data yang Anda berikan benar dan dapat dipertanggungjawabkan?',
@@ -358,7 +358,7 @@ const Upload = (props: { label: string; type: string; done: boolean }, { emit }:
 }
 Upload.emits = ['uploaded', 'err']
 
-useHead({ title: 'Lengkapi Data — LiF' })
+useHead({ title: 'Lengkapi Data — HamzTech Reksa Dana' })
 </script>
 
 <style scoped>

@@ -277,5 +277,5 @@ watch(activeCategory, fetchArticles)
 
 onMounted(fetchArticles)
 
-useHead({ title: 'Artikel & Berita — LiF' })
+useHead({ title: 'Artikel & Berita — HamzTech Reksa Dana' })
 </script>

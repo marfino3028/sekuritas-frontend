@@ -254,7 +254,7 @@ const summary = computed(() => {
 })
 
 // Indigo Premium palette: indigo -> violet
-const pieColors = ['#1D5191', '#E8762E', '#4A73A7', '#EC9157', '#7796BD', '#FCCD69']
+const pieColors = ['#1673FF', '#FF6A00', '#4A73A7', '#EC9157', '#7796BD', '#FCCD69']
 
 const composition = (h: any) => {
   if (!summary.value.totalValue) return 0

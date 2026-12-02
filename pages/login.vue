@@ -6,7 +6,7 @@
         <div class="relative">
           <span class="inline-flex items-center rounded-full bg-accent-100 text-accent-600 text-[11px] font-bold uppercase tracking-wider px-3 py-1 mb-3">Masuk</span>
           <h1 class="font-display text-3xl font-bold tracking-brand text-slate-900 mb-1.5">Selamat Datang</h1>
-          <p class="text-slate-500 text-sm mb-6">Masuk ke akun LiF Anda.</p>
+          <p class="text-slate-500 text-sm mb-6">Masuk ke akun HamzTech Reksa Dana Anda.</p>
 
           <p v-if="error" class="mb-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl">
             {{ error }}
@@ -87,5 +87,5 @@ const submit = async () => {
   }
 }
 
-useHead({ title: 'Masuk — LiF' })
+useHead({ title: 'Masuk — HamzTech Reksa Dana' })
 </script>

@@ -43,7 +43,7 @@
 
     <!-- Content -->
     <div v-else-if="fund" class="space-y-5">
-      <!-- Fund hero card: foto produk LiF + overlay (pola banner produk situs LiF) -->
+      <!-- Kartu hero produk: gambar produk + overlay -->
       <div class="relative overflow-hidden rounded-card bg-primary-900 shadow-card p-6 text-white">
         <img :src="fundImage(fund.fund_code)" alt="" class="absolute inset-0 w-full h-full object-cover pointer-events-none" />
         <div class="absolute inset-0 bg-black/55 pointer-events-none"></div>
@@ -139,12 +139,12 @@
             <svg class="w-full h-full" viewBox="0 0 400 120" preserveAspectRatio="none">
               <defs>
                 <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#E8762E" stop-opacity="0.18" />
-                  <stop offset="100%" stop-color="#E8762E" stop-opacity="0" />
+                  <stop offset="0%" stop-color="#FF6A00" stop-opacity="0.18" />
+                  <stop offset="100%" stop-color="#FF6A00" stop-opacity="0" />
                 </linearGradient>
                 <linearGradient id="chartLine" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#1D5191" />
-                  <stop offset="100%" stop-color="#E8762E" />
+                  <stop offset="0%" stop-color="#1673FF" />
+                  <stop offset="100%" stop-color="#FF6A00" />
                 </linearGradient>
               </defs>
               <path :d="chartAreaPath" fill="url(#chartGrad)" />

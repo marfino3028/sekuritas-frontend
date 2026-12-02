@@ -277,7 +277,7 @@ watch(slug, (val) => {
 watchEffect(() => {
   if (article.value) {
     useHead({
-      title: `${article.value.title} — LiF`,
+      title: `${article.value.title} — HamzTech Reksa Dana`,
       meta: [{ name: 'description', content: article.value.excerpt || article.value.title }],
     })
   }

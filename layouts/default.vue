@@ -6,7 +6,7 @@
 
       <!-- Logo -->
       <div class="relative flex items-center px-6 py-6 border-b border-white/10">
-        <NuxtLink to="/dashboard"><img src="/logo-white.png" alt="LiF Manajemen Investasi" class="h-10 w-auto" /></NuxtLink>
+        <NuxtLink to="/dashboard"><img src="/logo-white.png" :alt="BRAND.name" class="h-10 w-auto" /></NuxtLink>
       </div>
 
       <!-- Nav links -->
@@ -93,7 +93,7 @@
       <div class="absolute inset-0 bg-primary-900/60 backdrop-blur-sm"></div>
       <aside class="absolute left-0 top-0 h-full w-72 flex flex-col bg-brand-gradient overflow-hidden">
         <div class="relative flex items-center justify-between px-5 py-5 border-b border-white/10">
-          <img src="/logo-white.png" alt="LiF Manajemen Investasi" class="h-9 w-auto" />
+          <img src="/logo-white.png" :alt="BRAND.name" class="h-9 w-auto" />
           <button @click.stop="mobileMenuOpen = false"
                   class="p-1.5 rounded-xl text-white/70 hover:text-white hover:bg-white/10 transition-colors">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -169,7 +169,7 @@ const pageTitle = computed(() => {
     '/pembukaan-rekening/ekyc': 'Pembukaan Rekening',
     '/pembukaan-rekening/data': 'Lengkapi Data',
   }
-  return titles[route.path] || 'LiF'
+  return titles[route.path] || 'HamzTech Reksa Dana'
 })
 
 const isActive = (path: string) => {

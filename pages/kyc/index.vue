@@ -8,7 +8,7 @@
         <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide mb-4">Pembukaan Rekening</span>
         <h1 class="text-3xl lg:text-4xl font-display font-bold tracking-brand">{{ showChoice ? 'Pilih Metode Verifikasi' : 'Status Verifikasi' }}</h1>
         <p class="text-white/80 text-sm mt-2 max-w-md">
-          {{ showChoice ? 'Verifikasi identitas sekali untuk mulai berinvestasi reksa dana di LiF.' : 'Pantau proses pembukaan rekening reksa dana Anda.' }}
+          {{ showChoice ? 'Verifikasi identitas sekali untuk mulai berinvestasi reksa dana di HamzTech.' : 'Pantau proses pembukaan rekening reksa dana Anda.' }}
         </p>
       </div>
     </div>
@@ -128,7 +128,7 @@ const methods = [
   {
     key: 'manual', to: '/pembukaan-rekening/ekyc?metode=manual', primary: false, badge: 'Maks. 1×24 jam kerja',
     title: 'Verifikasi Manual',
-    desc: 'Isi data dan unggah foto e-KTP, swafoto, serta tanda tangan. Diperiksa langsung oleh tim Operasional LiF.',
+    desc: 'Isi data dan unggah foto e-KTP, swafoto, serta tanda tangan. Diperiksa langsung oleh tim Operasional HamzTech.',
     points: ['Isi formulir data diri sendiri', 'Dokumen dicek petugas Operasional', 'Hasil dikirim lewat email'],
     cta: 'Pilih Verifikasi Manual',
     icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
@@ -166,5 +166,5 @@ onMounted(async () => {
   }
 })
 
-useHead({ title: 'Verifikasi Akun — LiF' })
+useHead({ title: 'Verifikasi Akun — HamzTech Reksa Dana' })
 </script>

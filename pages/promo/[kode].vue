@@ -103,5 +103,5 @@ const join = async () => {
   }
 }
 
-useHead(() => ({ title: (event.value?.name || 'Promo') + ' — LiF' }))
+useHead(() => ({ title: (event.value?.name || 'Promo') + ' — HamzTech Reksa Dana' }))
 </script>

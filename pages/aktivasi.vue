@@ -50,5 +50,5 @@ onMounted(async () => {
   }
 })
 
-useHead({ title: 'Aktivasi Akun — LiF' })
+useHead({ title: 'Aktivasi Akun — HamzTech Reksa Dana' })
 </script>
