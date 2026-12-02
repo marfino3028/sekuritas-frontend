@@ -47,7 +47,7 @@ export interface FundRingkas {
 }
 
 // Daftar reksa dana dimuat sekali lalu dibagi header, footer & beranda.
-export const useFundRingkass = () => {
+export const useFunds = () => {
   const funds = useState<FundRingkas[]>('brand-funds', () => [])
   const loaded = useState('brand-funds-loaded', () => false)
 
