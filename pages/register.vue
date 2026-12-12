@@ -35,26 +35,26 @@
 
             <p v-if="error" class="mb-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl">{{ error }}</p>
 
-            <form ref="formEl" @submit.prevent="submit" class="space-y-4">
+            <form ref="formEl" novalidate @submit.prevent="submit" class="space-y-4">
               <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-2">Email</label>
-                <input v-model="form.email" name="email" type="email" autocomplete="email" required placeholder="nama@email.com"
+                <input name="email" type="email" autocomplete="email" required placeholder="nama@email.com"
                   class="w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400" />
               </div>
               <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-2">Password</label>
-                <input v-model="form.password" name="password" type="password" autocomplete="new-password" required placeholder="Min. 8 karakter"
+                <input name="password" type="password" autocomplete="new-password" required placeholder="Min. 8 karakter"
                   class="w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400" />
                 <p class="text-xs text-slate-400 mt-1">Minimal 8 karakter.</p>
               </div>
               <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-2">Konfirmasi Password</label>
-                <input v-model="form.confirm" name="confirm" type="password" autocomplete="new-password" required placeholder="Ulangi password"
+                <input name="confirm" type="password" autocomplete="new-password" required placeholder="Ulangi password"
                   class="w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400" />
               </div>
 
               <label class="flex items-start gap-3 text-sm text-slate-600">
-                <input v-model="agree" type="checkbox" class="mt-0.5 rounded border-slate-300 text-primary-600 focus:ring-primary-500" />
+                <input name="agree" value="1" type="checkbox" class="mt-0.5 rounded border-slate-300 text-primary-600 focus:ring-primary-500" />
                 <span>Saya menyetujui <a href="https://lotussekuritas.com/services/securities/trading?code=5" target="_blank" rel="noopener" class="text-primary-600 font-semibold underline">Syarat &amp; Ketentuan</a> dan <a href="https://lotussekuritas.com/about/privacy-policy" target="_blank" rel="noopener" class="text-primary-600 font-semibold underline">Kebijakan Privasi</a> PT Lotus Andalan Sekuritas.</span>
               </label>
 
@@ -99,7 +99,6 @@ const authStore = useAuthStore()
 const route = useRoute()
 
 const form = ref({ email: '', password: '', confirm: '' })
-const agree = ref(false)
 const error = ref('')
 const done = ref(false)
 const refCode = ref((route.query.ref as string) || '')
@@ -142,11 +141,11 @@ const submit = async () => {
     form.value.password = String(fd.get('password') ?? form.value.password)
     form.value.confirm = String(fd.get('confirm') ?? form.value.confirm)
   }
-  if (!form.value.email) { error.value = 'Email wajib diisi.'; return }
+  if (!/^\S+@\S+\.\S+$/.test(form.value.email)) { error.value = 'Tulis alamat email yang lengkap.'; return }
   if (form.value.password.length < 8) { error.value = 'Password minimal 8 karakter.'; return }
   if (form.value.password !== form.value.confirm) { error.value = 'Konfirmasi password tidak cocok.'; return }
-  if (!agree.value) { error.value = 'Centang persetujuan Syarat & Ketentuan terlebih dahulu.'; return }
-  if (!deviceOk.value) { error.value = 'Jalankan Device Check dan pastikan semua item berwarna hijau.'; return }
+  if (!(formEl.value && new FormData(formEl.value).get('agree'))) { error.value = 'Centang persetujuan Syarat & Ketentuan terlebih dahulu.'; return }
+  if (!deviceOk.value) { error.value = 'Periksa dulu kecocokan perangkat, lalu pastikan keempatnya hijau.'; return }
   try {
     const res: any = await authStore.registerEmail(form.value.email, form.value.password)
     autoActivated.value = !!res?.data?.auto_activated

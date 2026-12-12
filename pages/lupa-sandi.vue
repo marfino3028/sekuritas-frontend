@@ -8,22 +8,22 @@
         <NuxtLink to="/login" class="tombol mt-6 bg-primary-800 text-white hover:bg-primary-600">Ke halaman masuk</NuxtLink>
       </template>
 
-      <form v-else ref="formEl" class="space-y-4" @submit.prevent="kirim">
+      <form v-else ref="formEl" novalidate class="space-y-4" @submit.prevent="kirim">
         <h1 class="text-3xl font-bold tracking-tight text-slate-900">{{ token ? 'Buat password baru' : 'Lupa password' }}</h1>
         <p class="text-slate-700 leading-relaxed">{{ token ? 'Password lama berhenti berlaku setelah yang baru tersimpan.' : 'Tulis email yang dipakai saat mendaftar. Kami kirim tautan untuk membuat password baru.' }}</p>
         <p v-if="galat" role="alert" class="p-3 bg-red-50 border border-red-100 text-red-700 rounded-xl">{{ galat }} <NuxtLink v-if="kedaluwarsa" to="/lupa-sandi" class="font-semibold underline" @click="galat = ''; kedaluwarsa = false">Minta tautan baru</NuxtLink></p>
         <div v-if="!token">
           <label for="email" class="block text-sm font-semibold text-slate-700 mb-2">Email</label>
-          <input id="email" v-model="email" name="email" type="email" autocomplete="email" placeholder="nama@email.com" class="isian" />
+          <input id="email" :value="email" name="email" type="email" autocomplete="email" placeholder="nama@email.com" class="isian" />
         </div>
         <template v-else>
           <div>
             <label for="sandi" class="block text-sm font-semibold text-slate-700 mb-2">Password baru</label>
-            <input id="sandi" v-model="sandi" name="password" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" class="isian" />
+            <input id="sandi" name="password" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" class="isian" />
           </div>
           <div>
             <label for="ulang" class="block text-sm font-semibold text-slate-700 mb-2">Ulangi password baru</label>
-            <input id="ulang" v-model="ulang" name="confirm" type="password" autocomplete="new-password" class="isian" />
+            <input id="ulang" name="confirm" type="password" autocomplete="new-password" class="isian" />
           </div>
         </template>
         <button type="submit" :disabled="memuat" class="tombol w-full bg-primary-800 text-white hover:bg-primary-600 disabled:opacity-60">{{ memuat ? 'Mengirim…' : token ? 'Simpan password' : 'Kirim tautan' }}</button>
@@ -42,8 +42,6 @@ const { post } = useApi()
 const token = computed(() => String(route.query.token || ''))
 const formEl = ref<HTMLFormElement | null>(null)
 const email = ref(String(route.query.email || ''))
-const sandi = ref('')
-const ulang = ref('')
 const pesan = ref('')
 const galat = ref('')
 const kedaluwarsa = ref(false)
@@ -54,10 +52,10 @@ async function kirim() {
   const fd = new FormData(formEl.value!)
   galat.value = ''; kedaluwarsa.value = false
   const e = String(fd.get('email') ?? email.value).trim()
-  const s = String(fd.get('password') ?? sandi.value)
+  const s = String(fd.get('password') ?? '')
   if (!token.value && !e) { galat.value = 'Email wajib diisi.'; return }
   if (token.value && s.length < 8) { galat.value = 'Password minimal 8 karakter.'; return }
-  if (token.value && s !== String(fd.get('confirm') ?? ulang.value)) { galat.value = 'Kedua password belum sama.'; return }
+  if (token.value && s !== String(fd.get('confirm') ?? '')) { galat.value = 'Kedua password belum sama.'; return }
   memuat.value = true
   try {
     const r: any = token.value ? await post('/auth/reset-password', { token: token.value, password: s }) : await post('/auth/forgot-password', { email: e })
