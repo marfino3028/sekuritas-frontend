@@ -774,7 +774,8 @@ async function submit() {
     clearTimeout(saveTimer)
     await draft.clear()
   } catch (e: any) {
-    error.value = e?.data?.message || (e?.data?.errors ? Object.values(e.data.errors)[0]?.[0] : '') || 'Gagal submit.'
+    error.value = (e?.data?.errors ? (Object.values(e.data.errors)[0] as string[])?.[0] : '') || e?.data?.message || 'Pengajuan belum terkirim. Periksa sambungan internet, lalu coba lagi.'
+    window.scrollTo({ top: 0 })
   } finally { loading.value = false }
 }
 const verifyResult = ref<any>(null)
@@ -823,7 +824,7 @@ const F = (props: { label: string }, { slots }: any) => h('div', {}, [h('label',
 const Upload = (props: any, { emit }: any) => {
   const onChange = async (e: Event) => {
     const file = (e.target as HTMLInputElement).files?.[0]; if (!file) return
-    const fd = new FormData(); fd.append('type', props.type); fd.append('file', file)
+    const fd = new FormData(); fd.append('type', props.type); fd.append('file', await downscale(file)) // foto HP bisa melebihi batas 5 MB
     try { await postFormData('/kyc/upload', fd); emit('uploaded') } catch (err: any) { emit('err', err?.data?.message || 'Gagal upload.') }
   }
   return h('label', { class: `block border-2 border-dashed rounded-xl p-4 text-center cursor-pointer ${props.done ? 'border-primary-400 bg-primary-50' : 'border-slate-300 hover:border-primary-400'}` }, [
