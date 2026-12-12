@@ -83,7 +83,7 @@
             </div>
           </div>
           <p v-else-if="ocrResult && (ocrResult.is_blur || ocrResult.is_low_light)" role="alert" class="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
-            Foto e-KTP {{ ocrResult.is_blur ? 'buram' : 'terlalu gelap' }}, jadi pengajuan tidak bisa disetujui otomatis. Ganti foto supaya hasilnya langsung keluar.
+            Foto e-KTP {{ ocrResult.is_low_light ? 'terlalu gelap' : 'buram' }}, jadi pengajuan tidak bisa disetujui otomatis. Ganti foto supaya hasilnya langsung keluar.
           </p>
 
           <!-- Hasil baca AI -->
@@ -99,7 +99,7 @@
               <Check :ok="!ocrResult.is_blur" :text="ocrResult.is_blur ? 'Foto buram' : 'Foto tajam (tidak buram)'" />
               <Check :ok="!ocrResult.is_low_light" :text="ocrResult.is_low_light ? 'Pencahayaan kurang' : 'Pencahayaan cukup'" />
               <Check :ok="!ocrResult.is_screenshot" :text="ocrResult.is_screenshot ? 'Terindikasi tangkapan layar' : 'Bukan tangkapan layar'" />
-              <Check v-if="dukcapil" :ok="!!dukcapil.verified" :text="dukcapil.verified ? 'NIK valid (Dukcapil)' : 'NIK belum tervalidasi Dukcapil'" />
+              <Check v-if="dukcapil" :ok="!!dukcapil.verified" :text="dukcapil.source === 'dukcapil' ? (dukcapil.verified ? 'NIK cocok di Dukcapil' : 'NIK tidak cocok di Dukcapil') : (dukcapil.verified ? 'Susunan NIK benar' : 'Susunan NIK tidak cocok')" />
             </div>
           </div>
           <p v-if="ktpError" class="mt-3 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl">{{ ktpError }}
