@@ -72,7 +72,8 @@ async function kirim() {
   } catch (err: any) {
     const status = err?.response?.status
     kedaluwarsa.value = !!token.value && status === 400
-    galat.value = status === 429 ? 'Terlalu banyak percobaan. Tunggu satu menit, lalu coba lagi.'
+    galat.value = status === 404 ? 'Atur ulang kata sandi belum aktif di server demo ini.'
+      : status === 429 ? 'Terlalu banyak percobaan. Tunggu satu menit, lalu coba lagi.'
       : kedaluwarsa.value ? 'Tautan tidak berlaku atau sudah dipakai.'
         : err?.data?.message || 'Tidak bisa menghubungi server. Periksa koneksi Anda.'
   } finally { memuat.value = false }

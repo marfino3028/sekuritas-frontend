@@ -60,14 +60,25 @@ export const useEkyc = () => {
     }
   }
 
+  /**
+   * Kirim foto, lalu pantau. API lama (belum mengenal async) menjawab hasilnya langsung di permintaan yang sama;
+   * setelah 4 detik tanpa jawaban, layar diberi tahu bahwa AI sedang bekerja.
+   */
+  const kirim = async (kirimkan: () => Promise<any>, kunci: LangkahAi, sessionId: string, onAi?: (ai: KeadaanAi) => void, batal?: () => boolean) => {
+    const jeda = setTimeout(() => { if (!batal?.()) onAi?.({ status: 'memproses', posisi: null, berjalan: 4, perkiraan: kunci === 'ocr' ? 60 : 15, code: null, message: null }) }, 4000)
+    let jawab: any
+    try { jawab = await kirimkan() } finally { clearTimeout(jeda) }
+    if (jawab?.data?.[kunci]) return jawab.data[kunci]
+    return (await pantau(sessionId, kunci, onAi, batal))[kunci === 'ocr' ? 'document' : 'selfie']
+  }
+
   /** OCR KTP. */
   const ocr = async (sessionId: string, file: File, onAi?: (ai: KeadaanAi) => void, batal?: () => boolean) => {
     const fd = new FormData()
     fd.append('session_id', sessionId)
     fd.append('file', file)
     fd.append('async', '1')
-    await postFormData('/ekyc/ocr', fd)
-    return (await pantau(sessionId, 'ocr', onAi, batal)).document
+    return kirim(() => postFormData('/ekyc/ocr', fd), 'ocr', sessionId, onAi, batal)
   }
 
   const liveness = async (sessionId: string, file: File, onAi?: (ai: KeadaanAi) => void, batal?: () => boolean) => {
@@ -75,14 +86,11 @@ export const useEkyc = () => {
     fd.append('session_id', sessionId)
     fd.append('file', file)
     fd.append('async', '1')
-    await postFormData('/ekyc/liveness', fd)
-    return (await pantau(sessionId, 'liveness', onAi, batal)).selfie
+    return kirim(() => postFormData('/ekyc/liveness', fd), 'liveness', sessionId, onAi, batal)
   }
 
-  const faceMatch = async (sessionId: string, onAi?: (ai: KeadaanAi) => void, batal?: () => boolean) => {
-    await post('/ekyc/face-match', { session_id: sessionId, async: true })
-    return (await pantau(sessionId, 'face_match', onAi, batal)).selfie
-  }
+  const faceMatch = (sessionId: string, onAi?: (ai: KeadaanAi) => void, batal?: () => boolean) =>
+    kirim(() => post('/ekyc/face-match', { session_id: sessionId, async: true }), 'face_match', sessionId, onAi, batal)
 
   /** Tanda tangan digital (data URI base64 PNG dari canvas). */
   const sign = (sessionId: string, signature: string) =>
