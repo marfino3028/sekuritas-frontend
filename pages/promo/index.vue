@@ -1,47 +1,20 @@
 <template>
-  <div class="max-w-6xl mx-auto px-4 py-8 lg:py-12">
-    <div class="mb-8">
-      <h1 class="text-3xl lg:text-4xl font-display font-bold tracking-brand text-slate-800">Promo & Event</h1>
-      <p class="text-slate-500 mt-2">Ikuti event LiF dan dapatkan reward khusus melalui link undangan.</p>
-    </div>
-
-    <!-- Loading -->
-    <div v-if="loading" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-      <div v-for="i in 3" :key="i" class="h-64 rounded-card bg-slate-100 animate-pulse"></div>
-    </div>
-
-    <!-- Empty -->
-    <div v-else-if="!events.length" class="text-center py-20">
-      <div class="w-20 h-20 mx-auto rounded-full bg-primary-50 flex items-center justify-center mb-5">
-        <svg class="w-9 h-9 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 010 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 010-4V7a2 2 0 00-2-2H5z"/></svg>
+  <div>
+    <KepalaHalaman judul="Promo dan acara" keterangan="Acara literasi keuangan dan hadiah bagi investor baru. Syaratnya tertulis di halaman masing-masing." />
+    <div class="wadah isi-halaman">
+      <div v-if="loading" class="tunggu" aria-busy="true"></div>
+      <div v-else-if="!events.length" class="pesan">
+        <h2 class="judul-kecil">Belum ada promo</h2>
+        <NuxtLink to="/produk" class="tombol">Lihat produk</NuxtLink>
       </div>
-      <p class="text-lg font-bold text-slate-700">Belum ada promo berlangsung</p>
-      <p class="text-slate-500 text-sm mt-1">Nantikan info promo selanjutnya di website & media sosial LiF.</p>
-      <NuxtLink to="/produk" class="inline-flex items-center gap-2 mt-6 px-6 py-3 bg-brand-gradient text-white text-sm font-semibold rounded-xl shadow-card">
-        Mulai Investasi
-      </NuxtLink>
-    </div>
-
-    <!-- List -->
-    <div v-else class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-      <NuxtLink v-for="e in events" :key="e.code" :to="`/promo/${e.code}`"
-        class="group bg-white rounded-card border border-slate-100 shadow-card overflow-hidden hover:-translate-y-1 transition">
-        <div class="h-32 bg-brand-gradient relative flex items-end p-4">
-          <img v-if="e.banner_url" :src="e.banner_url" class="absolute inset-0 w-full h-full object-cover" :alt="e.name" />
-          <span class="relative inline-flex items-center rounded-full bg-white/20 text-white px-2.5 py-1 text-xs font-semibold backdrop-blur">{{ e.event_type_label }}</span>
-        </div>
-        <div class="p-5">
-          <div class="flex items-center gap-2 mb-2">
-            <span v-if="e.is_ongoing" class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Berlangsung
-            </span>
-            <span v-if="e.is_reward_available" class="text-xs font-semibold text-primary-600">🎁 Reward tersedia</span>
-          </div>
-          <h3 class="font-display font-bold text-slate-800 leading-snug line-clamp-2">{{ e.name }}</h3>
-          <p class="text-sm text-slate-500 mt-1.5 line-clamp-2">{{ e.reward_description || e.description }}</p>
-          <p class="text-xs text-slate-400 mt-3">{{ e.start_at }} — {{ e.end_at }}</p>
-        </div>
-      </NuxtLink>
+      <ul v-else>
+        <li v-for="(e, i) in events" :key="e.code" v-tumbuh="i * 60">
+          <NuxtLink :to="`/promo/${e.code}`">
+            <div><h2>{{ e.name }}</h2><p class="isi">{{ e.reward_description || e.description }}</p></div>
+            <p class="waktu angka"><b>{{ e.is_ongoing ? 'Sedang berlangsung' : waktu(e.end_at) < Date.now() ? 'Sudah berakhir' : 'Akan datang' }}</b>{{ tgl(e.start_at) }} sampai {{ tgl(e.end_at) }}<template v-if="e.location"><br />{{ e.location }}</template></p>
+          </NuxtLink>
+        </li>
+      </ul>
     </div>
   </div>
 </template>
@@ -66,5 +39,23 @@ const fetchEvents = async () => {
 }
 onMounted(fetchEvents)
 
-useHead({ title: 'Promo & Event — LiF' })
+// API mengirim "07 Oct 2026 16:03"
+const waktu = (s: string) => Date.parse(s) || 0
+const tgl = (s: string) => (waktu(s) ? tanggal(new Date(waktu(s)).toISOString()) : s)
+
+useHead({ title: 'Promo dan acara | Demo LiF' })
 </script>
+
+<style scoped>
+.isi-halaman { padding-block: clamp(32px, 4vw, 64px) var(--jeda); }
+.tunggu { height: 480px; background: var(--langit); border-radius: 6px; }
+.pesan { min-height: 320px; display: grid; gap: 16px; align-content: center; justify-items: start; }
+ul { display: grid; gap: 8px; }
+li a { display: grid; grid-template-columns: 1.7fr 1fr; gap: 20px clamp(24px, 5vw, 88px); align-items: center; background: var(--langit); border-radius: 6px; padding: clamp(22px, 2.6vw, 40px); transition: background-color 0.2s; }
+li a:hover { background: var(--langit-2); }
+h2 { font-weight: 500; font-size: clamp(24px, 2.4vw, 38px); line-height: 1.1; letter-spacing: -0.02em; }
+li .isi { margin-top: 10px; max-width: 58ch; }
+.waktu { font-size: 16px; line-height: 1.5; }
+.waktu b { display: block; font-weight: 500; font-size: 19px; }
+@media (max-width: 800px) { li a { grid-template-columns: 1fr; } }
+</style>

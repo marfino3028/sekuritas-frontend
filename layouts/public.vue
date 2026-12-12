@@ -1,170 +1,101 @@
 <template>
-  <div class="min-h-screen bg-surface-page flex flex-col font-sans text-ink">
-    <!-- Header gaya LiF: top bar kontak + nav putih -->
-    <header class="sticky top-0 z-40 bg-white shadow-strip">
-      <div class="hidden lg:block border-b border-primary-500">
-        <div class="max-w-container mx-auto px-6 h-12 flex items-center justify-between text-sm text-ink-strong">
-          <div class="flex items-center gap-4">
-            <a v-for="s in socials" :key="s.key" :href="s.href" target="_blank" rel="noopener" :aria-label="s.label"
-              class="text-primary-500 hover:text-accent-500 transition-colors">
-              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path :d="s.icon" /></svg>
-            </a>
-          </div>
-          <div class="flex items-center gap-8">
-            <span class="flex items-center gap-2">
-              <svg class="w-4 h-4 text-primary-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 110 20 10 10 0 010-20zm1 5h-2v6l5 3 1-1.7-4-2.3V7z" /></svg>
-              {{ LIF.hours }}
-            </span>
-            <a :href="`mailto:${LIF.email}`" class="flex items-center gap-2 hover:text-primary-500">
-              <svg class="w-4 h-4 text-primary-500" fill="currentColor" viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V6a1 1 0 011-1zm9 7.2L4.4 7H4v.9l8 5.5 8-5.5V7h-.4L12 12.2z" /></svg>
-              {{ LIF.email }}
-            </a>
-            <a :href="LIF.phoneTel" class="flex items-center gap-2 hover:text-primary-500">
-              <svg class="w-4 h-4 text-primary-500" fill="currentColor" viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1l-2.2 2.23z" /></svg>
-              {{ LIF.phone }}
-            </a>
-          </div>
-        </div>
-      </div>
+  <div class="min-h-screen flex flex-col bg-white font-sans">
+    <a href="#isi" class="lewati">Langsung ke isi</a>
+    <PitaDemo />
 
-      <div class="max-w-container mx-auto px-4 md:px-5 lg:px-6 h-[76px] lg:h-[88px] flex items-center justify-between gap-6">
-        <NuxtLink to="/" class="flex items-center shrink-0">
-          <img src="/logo.png" alt="PT LiF Manajemen Investasi" class="h-12 lg:h-14 w-auto object-contain" />
+    <header class="atas">
+      <div class="wadah baris">
+        <NuxtLink to="/" class="logo" aria-label="Beranda LiF" @click="buka = false">
+          <img src="/logo.png" alt="LiF Manajemen Investasi" width="235" height="146" />
         </NuxtLink>
 
-        <nav class="hidden lg:flex items-center gap-1 xl:gap-2">
-          <template v-for="item in navItems" :key="item.to">
-            <!-- Produk: dropdown per kategori (mega-menu gelap ala LiF) -->
-            <div v-if="item.dropdown" class="relative group">
-              <NuxtLink :to="item.to" class="flex items-center gap-1 px-3 py-2 text-base font-medium transition-colors"
-                :class="isActive(item.to) ? 'text-primary-500 font-bold' : 'text-ink-nav hover:text-accent-500'">
-                {{ item.label }}
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" /></svg>
-              </NuxtLink>
-              <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-opacity absolute left-1/2 -translate-x-1/2 top-full pt-3">
-                <div class="bg-black/90 rounded-card p-6 grid grid-cols-3 gap-8 w-[680px] shadow-card-hover">
-                  <div v-for="g in fundGroups" :key="g.label">
-                    <p class="text-white font-semibold mb-3">{{ g.label }}</p>
-                    <NuxtLink v-for="f in g.funds" :key="f.id" :to="`/produk/${f.id}`"
-                      class="block text-sm font-light uppercase text-gray-300 hover:text-accent-500 py-1">{{ f.name }}</NuxtLink>
-                  </div>
-                  <p v-if="!fundGroups.length" class="col-span-3 text-sm text-gray-300">Memuat produk…</p>
-                </div>
-              </div>
-            </div>
-            <NuxtLink v-else :to="item.to" class="px-3 py-2 text-base font-medium transition-colors"
-              :class="isActive(item.to) ? 'text-primary-500 font-bold' : 'text-ink-nav hover:text-accent-500'">
-              {{ item.label }}
-            </NuxtLink>
-          </template>
+        <nav class="menu" aria-label="Menu utama">
+          <NuxtLink v-for="m in menu" :key="m.to" :to="m.to" :aria-current="aktif(m.to) ? 'page' : undefined">{{ m.label }}</NuxtLink>
         </nav>
 
-        <div class="flex items-center gap-2 sm:gap-3">
-          <template v-if="authStore.token">
-            <NuxtLink to="/dashboard" class="btn-cta">Portal Investor</NuxtLink>
-          </template>
+        <div class="aksi">
+          <NuxtLink v-if="authStore.token" to="/dashboard" class="tombol">Rekening saya</NuxtLink>
           <template v-else>
-            <NuxtLink to="/login" class="hidden sm:inline-flex px-3 py-2 text-base font-medium text-ink-nav hover:text-accent-500 transition-colors">
-              Masuk
-            </NuxtLink>
-            <NuxtLink to="/register" class="btn-cta">Buka Rekening</NuxtLink>
+            <NuxtLink to="/login" class="masuk">Masuk</NuxtLink>
+            <NuxtLink to="/register" class="tombol">Buka rekening</NuxtLink>
           </template>
+          <button type="button" class="buka" :aria-expanded="buka" aria-controls="menu-hp" @click="buka = !buka">
+            {{ buka ? 'Tutup' : 'Menu' }}
+          </button>
         </div>
       </div>
 
-      <!-- Menu mobile -->
-      <nav class="lg:hidden flex items-center gap-1.5 px-4 pb-3 overflow-x-auto">
-        <NuxtLink
-          v-for="item in navItems"
-          :key="item.to"
-          :to="item.to"
-          class="flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors"
-          :class="isActive(item.to) ? 'text-white bg-primary-500' : 'text-ink-nav bg-surface-soft border border-gray-200'"
-        >
-          {{ item.label }}
-        </NuxtLink>
+      <nav v-show="buka" id="menu-hp" class="menu-hp" aria-label="Menu utama">
+        <NuxtLink v-for="m in menu" :key="m.to" :to="m.to" :aria-current="aktif(m.to) ? 'page' : undefined" @click="buka = false">{{ m.label }}</NuxtLink>
+        <NuxtLink v-if="!authStore.token" to="/login" @click="buka = false">Masuk</NuxtLink>
       </nav>
     </header>
 
-    <main class="flex-1">
+    <main id="isi" class="flex-1">
       <slot />
     </main>
 
-    <!-- Footer navy LiF -->
-    <footer class="bg-footer text-white">
-      <div class="max-w-container mx-auto px-4 md:px-5 lg:px-6">
-        <div class="py-8 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8 border-b border-gray-500/60 text-center">
-          <p class="tracking-brand">Hitung Dana Anda Saat Ini Dengan Simulasi Investasi</p>
-          <NuxtLink to="/#simulasi" class="inline-flex items-center gap-2 h-11 px-12 rounded-btn bg-white text-black text-sm font-semibold tracking-brand hover:bg-surface-soft">
-            GO
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M8 7h9v9" /></svg>
-          </NuxtLink>
+    <WaspadaPenipuan />
+
+    <footer class="kaki">
+      <div class="wadah">
+        <div class="kaki-atas">
+          <img src="/logo-white.png" alt="LiF Manajemen Investasi" width="235" height="146" class="kaki-logo" loading="lazy" />
+          <address>
+            <b>{{ LIF.legalName }}</b>
+            <span>Menara Batavia Lantai 6 Unit 3A, Jl. K.H. Mas Mansyur No. 126, Jakarta Pusat 10220</span>
+            <span>Senin sampai Jumat, 08.30–17.00</span>
+            <a :href="LIF.phoneTel">{{ LIF.phone }}</a>
+            <a :href="`mailto:${LIF.email}`">{{ LIF.email }}</a>
+            <a :href="`mailto:${LIF.emailMarketing}`">{{ LIF.emailMarketing }}</a>
+          </address>
+          <nav aria-label="Produk">
+            <b>Produk</b>
+            <NuxtLink v-for="f in funds" :key="f.id" :to="`/produk/${f.id}`">{{ f.name }}</NuxtLink>
+            <NuxtLink to="/bandingkan">Bandingkan produk</NuxtLink>
+            <NuxtLink to="/#simulasi">Simulasi</NuxtLink>
+          </nav>
+          <nav aria-label="Perusahaan">
+            <b>Perusahaan</b>
+            <NuxtLink to="/tentang-kami">Tentang LiF</NuxtLink>
+            <NuxtLink to="/artikel">Artikel</NuxtLink>
+            <NuxtLink to="/promo">Promo dan acara</NuxtLink>
+            <NuxtLink to="/hubungi-kami">Kontak dan pengaduan</NuxtLink>
+            <a :href="LIF.social.instagram" target="_blank" rel="noopener">Instagram</a>
+            <a :href="LIF.social.linkedin" target="_blank" rel="noopener">LinkedIn</a>
+            <a :href="LIF.social.youtube" target="_blank" rel="noopener">YouTube</a>
+          </nav>
         </div>
 
-        <div class="py-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
-          <div class="lg:col-span-2">
-            <img src="/logo-white.png" alt="PT LiF Manajemen Investasi" class="h-20 w-auto" />
-          </div>
-          <div class="lg:col-span-2">
-            <h4 class="text-lg font-bold mb-4">Quick Link</h4>
-            <ul class="space-y-2.5 text-sm font-light">
-              <li v-for="l in quickLinks" :key="l.to"><NuxtLink :to="l.to" class="hover:text-accent-500 transition-colors">{{ l.label }}</NuxtLink></li>
-            </ul>
-          </div>
-          <div class="lg:col-span-2">
-            <h4 class="text-lg font-bold mb-4">Product &amp; Services</h4>
-            <ul class="space-y-2.5 text-sm font-light">
-              <li v-for="f in funds" :key="f.id"><NuxtLink :to="`/produk/${f.id}`" class="hover:text-accent-500 transition-colors">{{ shortName(f.name) }}</NuxtLink></li>
-            </ul>
-          </div>
-          <div class="lg:col-span-2">
-            <h4 class="text-lg font-bold mb-4">Layanan Online</h4>
-            <ul class="space-y-2.5 text-sm font-light">
-              <li><NuxtLink to="/register" class="hover:text-accent-500 transition-colors">Buka Rekening</NuxtLink></li>
-              <li><NuxtLink to="/login" class="hover:text-accent-500 transition-colors">Portal Investor</NuxtLink></li>
-              <li><NuxtLink to="/bandingkan" class="hover:text-accent-500 transition-colors">Bandingkan Produk</NuxtLink></li>
-              <li><NuxtLink to="/promo" class="hover:text-accent-500 transition-colors">Promo &amp; Event</NuxtLink></li>
-              <li><NuxtLink to="/hubungi-kami" class="hover:text-accent-500 transition-colors">Pengaduan Nasabah</NuxtLink></li>
-            </ul>
-          </div>
-          <div class="lg:col-span-4">
-            <h4 class="text-lg font-bold mb-4">{{ LIF.legalName }}</h4>
-            <p class="text-sm font-light leading-relaxed mb-4">{{ LIF.address }}</p>
-            <ul class="space-y-2 text-sm font-light">
-              <li><a :href="LIF.phoneTel" class="hover:text-accent-500">{{ LIF.phone }}</a></li>
-              <li><a :href="`mailto:${LIF.email}`" class="hover:text-accent-500">{{ LIF.email }}</a></li>
-              <li><a :href="`mailto:${LIF.emailMarketing}`" class="hover:text-accent-500">{{ LIF.emailMarketing }}</a></li>
-            </ul>
-          </div>
-        </div>
-        <p class="pb-8 text-xs font-light text-gray-300 leading-relaxed">
-          {{ LIF.ojkStatement }} Investasi melalui reksa dana mengandung risiko. Calon investor wajib membaca dan memahami
-          prospektus sebelum memutuskan untuk berinvestasi. Kinerja masa lalu tidak mencerminkan kinerja di masa mendatang.
+        <p class="kaki-risiko">
+          {{ LIF.ojkStatement }} Investasi melalui reksa dana mengandung risiko. Calon investor wajib membaca dan
+          memahami prospektus sebelum memutuskan untuk berinvestasi. Kinerja masa lalu tidak mencerminkan kinerja di
+          masa mendatang.
         </p>
+
+        <div class="kaki-logo2">
+          <img v-for="l in logoKaki" :key="l.src" :src="`/images/lif/logo-footer/${l.src}.png`" :alt="l.alt" loading="lazy" />
+        </div>
       </div>
-      <div class="bg-black">
-        <div class="max-w-container mx-auto px-4 md:px-5 lg:px-6 py-5 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p class="text-sm font-bold">&copy; {{ new Date().getFullYear() }} {{ LIF.legalName }}. All Rights Reserved.</p>
-          <div class="flex items-center gap-5 flex-wrap justify-center">
-            <img v-for="l in footerLogos" :key="l" :src="`/images/lif/logo-footer/${l}.png`" :alt="l" class="h-7 w-auto opacity-90" />
-          </div>
+
+      <div class="kaki-demo">
+        <div class="wadah">
+          <p>
+            <b>Ini situs demo, dibuat oleh <a href="https://hamztech.my.id" target="_blank" rel="noopener">HamzTech</a>.</b>
+            Bukan situs resmi PT LiF Manajemen Investasi. Akun, KYC, dan transaksi di sini hanya contoh. Untuk
+            berinvestasi sungguhan, kunjungi <a href="https://lif-investasi.co.id" target="_blank" rel="noopener">lif-investasi.co.id</a>.
+          </p>
+          <p class="kredit">
+            Gambar sesawi: <a href="https://commons.wikimedia.org/wiki/File:Sinapis_nigra_Mann.jpg" target="_blank" rel="noopener">Sinapis nigra, Johann Gottlieb Mann, 1828</a> (domain publik);
+            <a href="https://commons.wikimedia.org/wiki/File:Sinapis_nigra_(modern%3DBrassica_nigra)_-_Pl0250_-_FloraBatava-KB-v04.jpg" target="_blank" rel="noopener">Flora Batava, pelat 250</a> (domain publik);
+            <a href="https://commons.wikimedia.org/w/index.php?curid=157715467" target="_blank" rel="noopener">ladang sesawi, মোঃ সাকিবুল হাসান</a>, dipotong, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>;
+            <a href="https://commons.wikimedia.org/w/index.php?curid=44542991" target="_blank" rel="noopener">biji sesawi, Dsaikia2015</a>, dipotong, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Semuanya lewat Wikimedia Commons.
+          </p>
         </div>
       </div>
     </footer>
 
-    <!-- Modal "Waspada Penipuan" (situs LiF menampilkannya sampai pengunjung klik Saya Mengerti) -->
-    <div v-if="showFraud" class="fixed inset-0 z-50 bg-black/60 grid place-items-center p-4" @click.self="ackFraud">
-      <div class="bg-white rounded-panel max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8">
-        <p class="text-lg font-bold text-black mb-1">🚨 PERHATIAN</p>
-        <p class="font-bold text-[#EA4D4D] mb-4">WASPADA PENIPUAN INVESTASI YANG MENGATASNAMAKAN PT LIF MANAJEMEN INVESTASI</p>
-        <ol class="list-decimal pl-5 space-y-2 text-sm text-ink-strong leading-relaxed mb-5">
-          <li v-for="p in fraudPoints" :key="p">{{ p }}</li>
-        </ol>
-        <p class="text-sm font-semibold text-black mb-1">Kontak Resmi {{ LIF.legalName }}:</p>
-        <p class="text-sm text-ink-strong mb-6">{{ LIF.phone }} · {{ LIF.email }} · {{ LIF.emailMarketing }}</p>
-        <button class="px-4 py-2 rounded bg-primary-500 text-white text-sm font-semibold hover:bg-primary-400" @click="ackFraud">Saya Mengerti</button>
-      </div>
-    </div>
+    <AjakanPasang />
   </div>
 </template>
 
@@ -174,61 +105,92 @@ const route = useRoute()
 const { funds, load } = useLifFunds()
 onMounted(load)
 
-const navItems = [
-  { to: '/tentang-kami', label: 'Tentang Kami' },
-  { to: '/produk', label: 'Produk', dropdown: true },
-  { to: '/bandingkan', label: 'Bandingkan' },
-  { to: '/#simulasi', label: 'Simulasi Investasi' },
-  { to: '/artikel', label: 'Blog' },
-  { to: '/hubungi-kami', label: 'Hubungi Kami' },
-]
-
-const quickLinks = [
-  { to: '/tentang-kami', label: 'Tentang Kami' },
-  { to: '/produk', label: 'Reksa Dana' },
-  { to: '/#simulasi', label: 'Simulasi Investasi' },
-  { to: '/artikel', label: 'Blog' },
-  { to: '/hubungi-kami', label: 'Hubungi Kami' },
-]
-
-const socials = [
-  { key: 'ig', label: 'Instagram', href: LIF.social.instagram, icon: SOCIAL_ICONS.instagram },
-  { key: 'in', label: 'LinkedIn', href: LIF.social.linkedin, icon: SOCIAL_ICONS.linkedin },
-  { key: 'yt', label: 'YouTube', href: LIF.social.youtube, icon: SOCIAL_ICONS.youtube },
-]
-
-const footerLogos = ['reksadana', 'lapssjk', 'inklusi', 'gencarkan', 'ksei']
-
-// Kelompok mega-menu Produk (urutan sama dengan situs LiF)
-const fundGroups = computed(() => {
-  const groups = [
-    { label: 'Reksa Dana Pendapatan Tetap', type: 'fixed_income' },
-    { label: 'Reksa Dana Campuran', type: 'balanced' },
-    { label: 'Reksa Dana Pasar Uang', type: 'money_market' },
-  ]
-  return groups
-    .map((g) => ({ label: g.label, funds: funds.value.filter((f) => f.fund_type === g.type) }))
-    .filter((g) => g.funds.length)
-})
-
-const shortName = (name: string) => name.replace(/^LiF\s+/i, '')
-
-const isActive = (path: string) => !path.includes('#') && route.path.startsWith(path)
-
-// ---------- Modal waspada penipuan ----------
-const fraudPoints = [
-  'Jangan berikan informasi identitas pribadi, keuangan, atau perbankan Anda kepada pihak yang tidak Anda kenal pasti.',
-  'Jangan sembarang klik tautan, membuka lampiran, atau mengunduh file dari pengirim yang tidak Anda kenali.',
-  'Terapkan prinsip kehati-hatian sebelum berinvestasi dan bertransaksi pada alternatif investasi apa pun.',
-  'Agar terhindar dari modus penipuan yang mengatasnamakan PT LiF Manajemen Investasi, kami himbau untuk mengecek dan menghubungi kontak/akun resmi PT LiF Manajemen Investasi.',
-  'Apabila menemukan akun/nomor kontak tidak resmi yang mengatasnamakan PT LiF Manajemen Investasi, harap lapor ke pihak berwenang SATGAS WASPADA INVESTASI OJK dan kepolisian.',
-]
-const showFraud = ref(false)
+const buka = ref(false)
+watch(() => route.fullPath, () => { buka.value = false })
 onMounted(() => {
-  try { showFraud.value = !localStorage.getItem('lif_fraud_ack') } catch { showFraud.value = false }
+  const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') buka.value = false }
+  window.addEventListener('keydown', esc)
+  onBeforeUnmount(() => window.removeEventListener('keydown', esc))
 })
-const ackFraud = () => {
-  showFraud.value = false
-  try { localStorage.setItem('lif_fraud_ack', '1') } catch { /* mode privat */ }
-}
+
+const menu = [
+  { to: '/produk', label: 'Produk' },
+  { to: '/bandingkan', label: 'Bandingkan' },
+  { to: '/#simulasi', label: 'Simulasi' },
+  { to: '/tentang-kami', label: 'Tentang LiF' },
+  { to: '/artikel', label: 'Artikel' },
+  { to: '/hubungi-kami', label: 'Kontak' },
+]
+const aktif = (path: string) => !path.includes('#') && route.path.startsWith(path)
+
+const logoKaki = [
+  { src: 'reksadana', alt: 'Reksa Dana, pahami, nikmati' },
+  { src: 'lapssjk', alt: 'LAPS SJK' },
+  { src: 'inklusi', alt: 'Inklusi Keuangan' },
+  { src: 'gencarkan', alt: 'Gencarkan' },
+  { src: 'ksei', alt: 'KSEI' },
+]
 </script>
+
+<style scoped>
+.lewati { position: absolute; left: -9999px; }
+.lewati:focus { left: 12px; top: 12px; z-index: 60; background: #fff; padding: 12px 18px; border-radius: 999px; }
+
+.atas { position: sticky; top: 0; z-index: 40; background: #fff; }
+.baris { display: flex; align-items: center; gap: 24px; height: 84px; }
+.logo { flex: none; }
+.logo img { height: 58px; width: auto; }
+.menu { display: flex; gap: clamp(16px, 2vw, 34px); margin-left: auto; }
+.menu a { font-size: 17px; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; position: relative; }
+.menu a::after { content: ''; position: absolute; left: 50%; bottom: 2px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: var(--biji); transform: scale(0); transition: transform 0.25s var(--ease); }
+.menu a:hover::after, .menu a[aria-current='page']::after { transform: scale(1); }
+.aksi { display: flex; align-items: center; gap: 18px; margin-left: clamp(12px, 2vw, 32px); }
+.masuk { font-size: 17px; min-height: 44px; display: inline-flex; align-items: center; }
+.masuk:hover { color: var(--biru); text-decoration: underline; text-underline-offset: 5px; }
+.buka { display: none; min-height: 48px; padding: 0 4px; font-size: 17px; font-weight: 500; }
+.menu-hp { display: none; }
+
+@media (max-width: 1100px) {
+  .menu, .masuk { display: none; }
+  .aksi { margin-left: auto; }
+  .buka { display: inline-flex; align-items: center; }
+  .menu-hp { display: grid; background: #fff; padding: 8px var(--tepi) 28px; position: absolute; inset: 100% 0 auto; max-height: calc(100svh - 72px); overflow-y: auto; box-shadow: 0 24px 40px rgba(11, 32, 58, 0.16); }
+  .menu-hp[style*='display: none'] { display: none !important; }
+  .menu-hp a { font-size: 28px; font-weight: 500; letter-spacing: -0.02em; min-height: 54px; display: flex; align-items: center; }
+  .menu-hp a[aria-current='page'] { color: var(--biru); }
+}
+@media (max-width: 640px) {
+  .baris { height: 72px; gap: 12px; }
+  .logo img { height: 48px; }
+  .aksi { gap: 14px; }
+  .aksi .tombol { min-height: 44px; padding: 0 18px; font-size: 16px; }
+}
+
+.kaki { background: var(--navy); color: #fff; }
+.kaki-atas { display: grid; grid-template-columns: 1.1fr 1.6fr 1.3fr 1fr; gap: 40px clamp(24px, 4vw, 64px); padding-block: clamp(56px, 7vw, 104px) 48px; }
+.kaki-logo { width: clamp(130px, 13vw, 200px); height: auto; }
+address { font-style: normal; display: grid; align-content: start; gap: 4px; font-size: 16px; line-height: 1.5; max-width: 34ch; }
+.kaki nav { display: grid; align-content: start; font-size: 16px; }
+.kaki b { font-weight: 600; }
+.kaki-atas b { display: block; margin-bottom: 6px; font-size: 17px; }
+.kaki-atas a { min-height: 34px; display: inline-flex; align-items: center; }
+.kaki a:hover { color: #f1ac81; }
+.kaki-risiko { font-size: 16px; line-height: 1.55; max-width: 76ch; color: #d1dce9; }
+.kaki-logo2 { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 36px; padding-block: 36px 48px; }
+.kaki-logo2 img { height: 34px; width: auto; }
+.kaki-demo { background: var(--biji); color: var(--navy); }
+.kaki-demo .wadah { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px clamp(24px, 5vw, 80px); padding-block: 28px; }
+.kaki-demo p { font-size: 16px; line-height: 1.5; }
+.kaki-demo a { text-decoration: underline; text-underline-offset: 3px; }
+.kaki-demo a:hover { color: #fff; }
+.kaki-demo .kredit { font-size: 14px; overflow-wrap: anywhere; }
+@media (max-width: 1000px) {
+  .kaki-atas { grid-template-columns: 1fr 1fr; }
+  .kaki-demo .wadah { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .kaki-atas { grid-template-columns: 1.2fr 1fr; gap: 32px 20px; }
+  .kaki-logo, address { grid-column: 1 / -1; }
+  .kaki-atas a { min-height: 44px; }
+}
+</style>

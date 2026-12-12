@@ -46,22 +46,13 @@
         <h2 class="font-display text-2xl lg:text-3xl font-bold tracking-brand text-slate-900">
           Selamat Datang, {{ firstName }}!
         </h2>
-        <p class="text-slate-400 text-xs mt-1">{{ todayDate }}</p>
-      </div>
-      <!-- Market pulse chip -->
-      <div class="hidden sm:flex items-center gap-1.5 bg-green-50 border border-green-100 rounded-full px-3 py-1.5">
-        <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
-        <span class="text-xs font-medium text-green-700">Pasar Aktif</span>
+        <p class="text-slate-500 text-xs mt-1">{{ todayDate }}</p>
       </div>
     </div>
 
     <!-- Portfolio Hero Card -->
     <div class="relative overflow-hidden rounded-card mb-6 text-white bg-brand-gradient shadow-soft">
-      <!-- Decorative orbs -->
-      <div class="absolute -top-20 -right-16 w-64 h-64 rounded-full opacity-25 blur-2xl"
-           style="background: radial-gradient(circle, #F1AC81, transparent 70%)"></div>
-      <div class="absolute -bottom-16 -left-12 w-48 h-48 rounded-full opacity-20 blur-2xl"
-           style="background: radial-gradient(circle, #7796BD, transparent 70%)"></div>
+      
 
       <div class="relative p-6 lg:p-7">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
@@ -99,19 +90,11 @@
       </div>
     </div>
 
-    <!-- Quick Actions -->
-    <div class="grid grid-cols-4 gap-3 mb-6">
-      <NuxtLink
-        v-for="action in quickActions"
-        :key="action.label"
-        :to="action.to"
-        class="bg-white rounded-card p-4 border border-slate-100 shadow-card flex flex-col items-center gap-2.5 hover:shadow-card-hover hover:-translate-y-0.5 transition-all text-center"
-      >
-        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xl"
-             :style="`background: ${action.bg}`">
-          {{ action.icon }}
-        </div>
-        <span class="text-xs font-semibold text-slate-600 leading-tight">{{ action.label }}</span>
+    <!-- Pintasan -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
+      <NuxtLink v-for="action in quickActions" :key="action.label" :to="action.to"
+        class="flex items-center gap-3 rounded-card bg-surface-soft hover:bg-surface-muted px-4 min-h-[64px] text-base font-medium transition-colors">
+        <Ikon :nama="action.ikon" class="w-6 h-6 text-primary-500 flex-shrink-0" />{{ action.label }}
       </NuxtLink>
     </div>
 
@@ -120,7 +103,7 @@
       <div class="px-6 py-5 flex items-center justify-between border-b border-slate-100">
         <div>
           <h3 class="font-display font-bold text-slate-900 text-sm">Aktivitas Akun</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Langkah untuk mulai berinvestasi</p>
+          <p class="text-xs text-slate-500 mt-0.5">Langkah untuk mulai berinvestasi</p>
         </div>
         <div class="text-xs font-semibold px-3 py-1 rounded-full bg-primary-50 text-primary-700">
           {{ checklist.filter(i => i.done).length }}/{{ checklist.length }}
@@ -130,7 +113,7 @@
         <div v-for="(item, idx) in checklist" :key="item.label" class="flex items-center gap-4 px-6 py-4">
           <div
             class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-sm font-bold"
-            :class="item.done ? 'text-white bg-brand-gradient' : 'bg-slate-100 text-slate-400'"
+            :class="item.done ? 'text-white bg-brand-gradient' : 'bg-slate-100 text-slate-500'"
           >
             <svg v-if="item.done" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
@@ -139,7 +122,7 @@
           </div>
           <div class="flex-1">
             <p class="text-sm font-semibold text-slate-800">{{ item.label }}</p>
-            <p class="text-xs text-slate-400 mt-0.5">{{ item.desc }}</p>
+            <p class="text-xs text-slate-500 mt-0.5">{{ item.desc }}</p>
           </div>
           <NuxtLink
             v-if="!item.done && item.link"
@@ -158,7 +141,7 @@
       <div class="flex items-center justify-between px-6 py-5 border-b border-slate-100">
         <div>
           <h3 class="font-display font-bold text-slate-900 text-sm">Transaksi Terkini</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Aktivitas investasi Anda</p>
+          <p class="text-xs text-slate-500 mt-0.5">Aktivitas investasi Anda</p>
         </div>
         <NuxtLink to="/transaksi" class="text-xs font-semibold text-primary-600 hover:text-primary-700 hover:underline">Lihat semua</NuxtLink>
       </div>
@@ -168,7 +151,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
           </svg>
         </div>
-        <p class="text-slate-400 text-sm font-medium">Belum ada transaksi</p>
+        <p class="text-slate-500 text-sm font-medium">Belum ada transaksi</p>
         <NuxtLink to="/produk" class="inline-block mt-4 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-primary-600 transition-all hover:bg-primary-700">
           Mulai Investasi
         </NuxtLink>
@@ -187,7 +170,7 @@
           </div>
           <div class="flex-1 min-w-0">
             <p class="text-sm font-semibold text-slate-800 truncate">{{ trx.fund_name }}</p>
-            <p class="text-xs text-slate-400">{{ trx.date }}</p>
+            <p class="text-xs text-slate-500">{{ trx.date }}</p>
           </div>
           <div class="text-right">
             <p class="text-sm font-semibold" :class="trx.type === 'subscription' ? 'text-slate-800' : 'text-green-600'">
@@ -254,11 +237,37 @@ const checklist = computed(() => [
 ])
 
 const quickActions = [
-  { label: 'Beli', icon: '📈', to: '/produk', bg: 'linear-gradient(135deg, #D1DCE9, #F5C8AB)' },
-  { label: 'Portofolio', icon: '💼', to: '/portofolio', bg: 'linear-gradient(135deg, #EBF5FF, #D1DCE9)' },
-  { label: 'Transaksi', icon: '📋', to: '/transaksi', bg: 'linear-gradient(135deg, #FAE3D5, #F5C8AB)' },
-  { label: 'Profil', icon: '⚙️', to: '/profil', bg: 'linear-gradient(135deg, #F9FAFB, #EBF5FF)' },
+  { label: 'Beli', ikon: 'beli', to: '/produk' },
+  { label: 'Portofolio', ikon: 'portofolio', to: '/portofolio' },
+  { label: 'Transaksi', ikon: 'transaksi', to: '/transaksi' },
+  { label: 'Profil', ikon: 'profil', to: '/profil' },
 ]
 
-const recentTransactions: any[] = []
+// Ringkasan portofolio dan 5 transaksi terakhir dari API (sebelumnya angka statis 0)
+const recentTransactions = ref<any[]>([])
+const { get } = useApi()
+onMounted(async () => {
+  try {
+    const res = await get<{ data: any }>('/portfolio/summary')
+    const d = res?.data ?? {}
+    portfolioData.totalValue = Number(d.total_current_value) || 0
+    portfolioData.totalInvested = Number(d.total_invested) || 0
+    portfolioData.returnAmount = Number(d.total_unrealized_gain) || 0
+    portfolioData.returnPercent = Number(d.overall_roi_percent) || 0
+  } catch { /* belum KYC / belum punya portofolio */ }
+  try {
+    const res = await get<{ data: any }>('/transactions', { per_page: 5 })
+    const list = Array.isArray(res?.data) ? res.data : (res?.data?.data ?? [])
+    recentTransactions.value = list.slice(0, 5).map((t: any) => ({
+      id: t.id,
+      type: t.type,
+      status: t.status,
+      amount: Number(t.amount) || 0,
+      fund_name: t.fund?.name ?? '-',
+      date: t.created_at ? new Date(t.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '',
+    }))
+  } catch { recentTransactions.value = [] }
+})
+
+useHead({ title: 'Rekening saya | Demo LiF' })
 </script>

@@ -1,76 +1,33 @@
 <template>
   <div>
     <NuxtLayout name="auth">
-      <div class="relative bg-white rounded-card shadow-card ring-1 ring-primary-50 border border-slate-100 p-7 overflow-hidden">
-        <div class="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full bg-brand-soft opacity-70 blur-2xl"></div>
+      <div v-if="done">
+        <h1>{{ autoActivated ? 'Akun sudah aktif' : 'Periksa email Anda' }}</h1>
+        <p class="isi">
+          <template v-if="autoActivated">Masuk dengan <b>{{ form.email }}</b> dan kata sandi tadi untuk melanjutkan pembukaan rekening.</template>
+          <template v-else>Kami mengirim tautan aktivasi ke <b>{{ form.email }}</b>. Buka tautannya, lalu masuk untuk melanjutkan pembukaan rekening.</template>
+        </p>
+        <NuxtLink :to="`/login?email=${encodeURIComponent(form.email)}`" class="tombol" style="margin-top: 28px">Masuk</NuxtLink>
+      </div>
 
-        <div class="relative">
-          <!-- Sukses: cek email -->
-          <div v-if="done" class="text-center py-4">
-            <div class="w-16 h-16 bg-primary-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <svg class="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-            </div>
-            <template v-if="autoActivated">
-              <h1 class="font-display text-2xl font-bold text-slate-900 mb-1.5">Akun Berhasil Dibuat</h1>
-              <p class="text-sm text-slate-500 mb-1">Akun Anda sudah aktif:</p>
-              <p class="text-sm font-semibold text-primary-700 mb-5">{{ form.email }}</p>
-              <p class="text-xs text-slate-400 mb-6">Silakan masuk dengan email &amp; password tadi untuk melanjutkan pembukaan rekening.</p>
-            </template>
-            <template v-else>
-              <h1 class="font-display text-2xl font-bold text-slate-900 mb-1.5">Cek Email Anda</h1>
-              <p class="text-sm text-slate-500 mb-1">Kami mengirim link aktivasi ke</p>
-              <p class="text-sm font-semibold text-primary-700 mb-5">{{ form.email }}</p>
-              <p class="text-xs text-slate-400 mb-6">Klik link di email untuk mengaktifkan akun, lalu login untuk melanjutkan pembukaan rekening.</p>
-            </template>
-            <NuxtLink :to="`/login?email=${encodeURIComponent(form.email)}`" class="inline-block bg-brand-gradient text-white text-sm font-semibold px-6 py-3 rounded-xl shadow-card">Ke Halaman Masuk</NuxtLink>
-          </div>
+      <div v-else>
+        <h1>Buka rekening</h1>
+        <p class="isi">Mulai dengan email. Setelah itu siapkan e-KTP dan ponsel berkamera.</p>
 
-          <!-- Form daftar -->
-          <template v-else>
-            <span class="inline-flex items-center rounded-full bg-accent-100 text-accent-600 text-[11px] font-bold uppercase tracking-wider px-3 py-1 mb-3">Daftar</span>
-            <h1 class="font-display text-3xl font-bold tracking-brand text-slate-900 mb-1.5">Buat Akun</h1>
-            <p class="text-slate-500 text-sm mb-6">Daftar dengan email untuk mendapatkan User ID Anda.</p>
+        <p v-if="error" class="salah" role="alert">{{ error }}</p>
 
-            <p v-if="error" class="mb-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl">{{ error }}</p>
+        <form ref="formEl" @submit.prevent="submit">
+          <label><span>Email</span><input v-model="form.email" name="email" type="email" autocomplete="email" required class="kolom-isian" /></label>
+          <label><span>Kata sandi, minimal 8 karakter</span><input v-model="form.password" name="password" type="password" autocomplete="new-password" required minlength="8" class="kolom-isian" /></label>
+          <label><span>Ulangi kata sandi</span><input v-model="form.confirm" name="confirm" type="password" autocomplete="new-password" required class="kolom-isian" /></label>
+          <label class="setuju"><input v-model="agree" type="checkbox" /><span>Saya menyetujui syarat, ketentuan, dan kebijakan privasi PT LiF Manajemen Investasi.</span></label>
 
-            <form ref="formEl" @submit.prevent="submit" class="space-y-4">
-              <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-2">Email</label>
-                <input v-model="form.email" name="email" type="email" autocomplete="email" required placeholder="nama@email.com"
-                  class="w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400" />
-              </div>
-              <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-2">Password</label>
-                <input v-model="form.password" name="password" type="password" autocomplete="new-password" required placeholder="Min. 8 karakter"
-                  class="w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400" />
-                <p class="text-xs text-slate-400 mt-1">Minimal 8 karakter.</p>
-              </div>
-              <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-2">Konfirmasi Password</label>
-                <input v-model="form.confirm" name="confirm" type="password" autocomplete="new-password" required placeholder="Ulangi password"
-                  class="w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400" />
-              </div>
+          <!-- Tombol selalu aktif (kecuali memuat): isian otomatis peramban tidak memicu v-model,
+               jadi pemeriksaan dilakukan saat dikirim dengan pesan yang jelas. -->
+          <button type="submit" class="tombol" :disabled="authStore.loading">{{ authStore.loading ? 'Memproses…' : 'Daftar' }}</button>
+        </form>
 
-              <label class="flex items-start gap-3 text-sm text-slate-600">
-                <input v-model="agree" type="checkbox" class="mt-0.5 rounded border-slate-300 text-primary-600 focus:ring-primary-500" />
-                <span>Saya menyetujui <a href="#" class="text-primary-600 font-semibold">Syarat &amp; Ketentuan</a> dan <a href="#" class="text-primary-600 font-semibold">Kebijakan Privasi</a> PT LiF Manajemen Investasi.</span>
-              </label>
-
-              <!-- Tombol selalu aktif (kecuali loading): autofill password Chrome tidak memicu v-model,
-                   jadi validasi dilakukan saat submit dengan pesan yang jelas. -->
-              <button type="submit" :disabled="authStore.loading"
-                class="w-full py-3.5 rounded-xl font-semibold text-sm transition-all"
-                :class="!authStore.loading ? 'bg-brand-gradient text-white shadow-card hover:-translate-y-0.5' : 'bg-slate-100 text-slate-400 cursor-not-allowed'">
-                {{ authStore.loading ? 'Memproses…' : 'Daftar' }}
-              </button>
-            </form>
-
-            <p class="text-center text-sm text-slate-500 mt-6">
-              Sudah punya akun?
-              <NuxtLink to="/login" class="text-primary-600 font-semibold hover:underline">Masuk</NuxtLink>
-            </p>
-          </template>
-        </div>
+        <p class="lanjut">Sudah punya akun? <NuxtLink to="/login" class="taut">Masuk</NuxtLink></p>
       </div>
     </NuxtLayout>
   </div>
@@ -101,9 +58,9 @@ const submit = async () => {
     form.value.confirm = String(fd.get('confirm') ?? form.value.confirm)
   }
   if (!form.value.email) { error.value = 'Email wajib diisi.'; return }
-  if (form.value.password.length < 8) { error.value = 'Password minimal 8 karakter.'; return }
-  if (form.value.password !== form.value.confirm) { error.value = 'Konfirmasi password tidak cocok.'; return }
-  if (!agree.value) { error.value = 'Centang persetujuan Syarat & Ketentuan terlebih dahulu.'; return }
+  if (form.value.password.length < 8) { error.value = 'Kata sandi minimal 8 karakter.'; return }
+  if (form.value.password !== form.value.confirm) { error.value = 'Kedua kata sandi belum sama.'; return }
+  if (!agree.value) { error.value = 'Centang persetujuan syarat dan ketentuan dulu.'; return }
   try {
     const res: any = await authStore.registerEmail(form.value.email, form.value.password)
     autoActivated.value = !!res?.data?.auto_activated
@@ -114,5 +71,22 @@ const submit = async () => {
   }
 }
 
-useHead({ title: 'Daftar — LiF' })
+useHead({ title: 'Buka rekening | Demo LiF' })
 </script>
+
+<style scoped>
+h1 { font-weight: 500; font-size: clamp(38px, 3.6vw, 56px); line-height: 1; letter-spacing: -0.03em; }
+.isi { margin-top: 12px; }
+form { display: grid; gap: 18px; margin-top: 28px; }
+form label > span:first-child { display: block; font-size: 16px; margin-bottom: 6px; }
+.sandi { position: relative; display: block; }
+.sandi .kolom-isian { padding-right: 104px; }
+.sandi button { position: absolute; right: 6px; top: 4px; min-height: 44px; padding: 0 12px; font-size: 15px; color: var(--biru); }
+.sandi button:hover { color: var(--navy); text-decoration: underline; }
+.tombol { width: 100%; min-height: 56px; font-size: 18px; }
+.salah { margin-top: 20px; background: #fdecea; color: #8c1d13; border-radius: 6px; padding: 12px 16px; font-size: 16px; line-height: 1.4; }
+.setuju { display: grid; grid-template-columns: 24px 1fr; gap: 12px; font-size: 16px; line-height: 1.4; }
+.setuju input { width: 24px; height: 24px; border-radius: 6px; border: 1.5px solid #8296ad; color: var(--biru); }
+.setuju span { margin: 0 !important; }
+.lanjut { margin-top: 22px; font-size: 17px; }
+</style>

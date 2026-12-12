@@ -7,22 +7,20 @@
       <div class="mb-8">
         <div class="relative overflow-hidden bg-brand-gradient rounded-card p-6 lg:p-8 text-white shadow-soft">
           <!-- soft gradient orbs -->
-          <div class="pointer-events-none absolute -top-16 -right-12 w-52 h-52 rounded-full bg-white/10 blur-2xl"></div>
-          <div class="pointer-events-none absolute -bottom-20 -left-10 w-44 h-44 rounded-full bg-accent-400/20 blur-2xl"></div>
 
           <div class="relative">
-            <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white/90 mb-4">
+            <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white/90 mb-4">
               Total Nilai Investasi
             </span>
             <p class="text-4xl lg:text-5xl font-display font-bold tracking-brand">{{ formatIDR(summary.totalValue) }}</p>
 
             <div class="flex flex-wrap items-center gap-2.5 mt-5">
               <div class="inline-flex items-center gap-2 rounded-full bg-white/12 px-4 py-2">
-                <span class="text-[11px] text-white/70">Modal</span>
+                <span class="text-xs text-white/70">Modal</span>
                 <span class="text-sm font-semibold text-white">{{ formatIDR(summary.totalInvested) }}</span>
               </div>
               <div class="inline-flex items-center gap-2 rounded-full bg-white/12 px-4 py-2">
-                <span class="text-[11px] text-white/70">Imbal Hasil</span>
+                <span class="text-xs text-white/70">Imbal Hasil</span>
                 <span class="text-sm font-semibold" :class="summary.returnAmount >= 0 ? 'text-green-300' : 'text-red-300'">
                   {{ summary.returnAmount >= 0 ? '+' : '' }}{{ formatIDR(summary.returnAmount) }}
                   <span class="text-xs">({{ summary.returnPercent >= 0 ? '+' : '' }}{{ summary.returnPercent.toFixed(2) }}%)</span>
@@ -89,17 +87,17 @@
 
               <div class="grid grid-cols-3 gap-3 mt-5 pt-5 border-t border-slate-100 text-center">
                 <div>
-                  <p class="text-xs text-slate-400">Modal</p>
+                  <p class="text-xs text-slate-500">Modal</p>
                   <p class="text-xs font-semibold text-slate-700 mt-1">{{ formatIDR(h.invested) }}</p>
                 </div>
                 <div>
-                  <p class="text-xs text-slate-400">Imbal Hasil</p>
+                  <p class="text-xs text-slate-500">Imbal Hasil</p>
                   <p class="text-xs font-semibold mt-1" :class="h.return_amount >= 0 ? 'text-green-600' : 'text-red-500'">
                     {{ h.return_amount >= 0 ? '+' : '' }}{{ formatIDR(h.return_amount) }}
                   </p>
                 </div>
                 <div>
-                  <p class="text-xs text-slate-400">NAV/unit</p>
+                  <p class="text-xs text-slate-500">NAV/unit</p>
                   <p class="text-xs font-semibold text-slate-700 mt-1">{{ formatIDR(h.nav) }}</p>
                 </div>
               </div>
@@ -149,7 +147,7 @@
             </svg>
           </div>
           <p class="text-slate-700 font-semibold">Portofolio kosong</p>
-          <p class="text-slate-400 text-sm mt-1">Mulai investasi untuk mengisi portofolio Anda</p>
+          <p class="text-slate-500 text-sm mt-1">Mulai investasi untuk mengisi portofolio Anda</p>
           <NuxtLink to="/produk" class="mt-5 inline-block bg-primary-600 text-white font-semibold px-6 py-2.5 rounded-xl shadow-card hover:bg-primary-700 transition-colors text-sm">
             Mulai Investasi
           </NuxtLink>
@@ -200,7 +198,7 @@
             </div>
           </div>
         </div>
-        <div v-else class="text-center py-8 text-slate-400 text-sm">Tidak ada data komposisi</div>
+        <div v-else class="text-center py-8 text-slate-500 text-sm">Tidak ada data komposisi</div>
       </div>
 
       <!-- Kinerja Tab -->

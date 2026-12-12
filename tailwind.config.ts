@@ -52,11 +52,11 @@ export default {
         secondary: lifOrange,
         teal: lifBlue, // alias pengaman kelas teal-* lama
         brand: { logo: '#004AAD', navy: '#0B203A' },
-        ink: { DEFAULT: '#6B7280', desc: '#6B7280', muted: '#9CA3AF', nav: '#374151', strong: '#1F2937', article: '#333333' },
-        surface: { page: '#FFFFFF', soft: '#F9FAFB', muted: '#F3F4F6', hero: '#F9FAFB', result: '#EBF5FF' },
+        ink: { DEFAULT: '#42526A', desc: '#42526A', muted: '#5B6B82', nav: '#0B203A', strong: '#0B203A', article: '#0B203A' },
+        surface: { page: '#FFFFFF', soft: '#EEF3F9', muted: '#E3EBF4', hero: '#EEF3F9', result: '#EEF3F9' },
         footer: '#0B203A',
-        up: '#39A117',
-        down: '#D21818',
+        up: '#1F7A0C',
+        down: '#B42318',
         warn: '#FCCD69',
         // Netral lama (dipakai beberapa halaman) → netral abu Tailwind ala LiF
         cream: '#F9FAFB',
@@ -71,35 +71,38 @@ export default {
         inter: ['Jost', 'sans-serif'],
       },
       letterSpacing: {
-        heading: '0.025em', // LiF: judul tracking-wide, bukan negatif
-        eyebrow: '0.025em',
-        brand: '0.025em',
+        heading: '-0.015em',
+        eyebrow: '0',
+        brand: '-0.01em',
       },
       maxWidth: {
         container: '1280px',
       },
       borderRadius: {
-        btnsm: '8px',
-        btn: '12px',
-        input: '8px',
-        card: '8px',
-        strip: '16px',
-        panel: '16px',
-        box: '16px',
+        // Satu bentuk: lingkaran (titik "i" logo) untuk tombol; bidang lain nyaris siku.
+        btnsm: '999px',
+        btn: '999px',
+        input: '6px',
+        card: '6px',
+        strip: '6px',
+        panel: '6px',
+        box: '6px',
+        xl: '6px',
+        '2xl': '6px',
       },
       boxShadow: {
-        // bayangan abu standar Tailwind (gaya LiF, tidak di-tint)
-        card: '0 1px 3px 0 rgba(0,0,0,.1), 0 1px 2px -1px rgba(0,0,0,.1)',
-        'card-hover': '0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -4px rgba(0,0,0,.1)',
-        soft: '0 1px 2px 0 rgba(0,0,0,.05)',
-        strip: '0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1)',
-        cta: '0 8px 18px rgba(232,118,46,0.25)',
-        input: '0 20px 25px -5px #7796BD, 0 8px 10px -6px #7796BD',
+        // Bidang diam tidak berbayang; bayangan hanya untuk yang benar-benar mengambang.
+        card: '0 0 #0000',
+        'card-hover': '0 10px 28px rgba(11,32,58,.12)',
+        soft: '0 0 #0000',
+        strip: '0 0 #0000',
+        cta: '0 0 #0000',
+        input: '0 0 #0000',
       },
       backgroundImage: {
-        'brand-gradient': 'linear-gradient(135deg, #1D5191 0%, #1A4882 55%, #0B203A 100%)', // turunan
-        'brand-soft': 'linear-gradient(180deg, #FFFFFF 0%, #F9FAFB 100%)',
-        trust: 'linear-gradient(135deg, #1A4882 0%, #1D5191 100%)',
+        'brand-gradient': 'linear-gradient(#1D5191, #1D5191)', // turunan
+        'brand-soft': 'linear-gradient(#EEF3F9, #EEF3F9)',
+        trust: 'linear-gradient(#1D5191, #1D5191)',
         'bank-teal': 'linear-gradient(to right, #10B981, #0694A2, #22D3EE)', // kartu rekening bank (asli)
         'bank-dark': 'linear-gradient(to right, #1F2937, #374151, #111827)',
         'hero-fade': 'linear-gradient(0deg, rgba(0,0,0,.6), rgba(0,0,0,.6))', // overlay banner subhalaman

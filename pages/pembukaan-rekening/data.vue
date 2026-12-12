@@ -2,9 +2,8 @@
   <div class="p-4 lg:p-8 max-w-3xl mx-auto">
     <!-- Hero -->
     <div class="relative overflow-hidden bg-brand-gradient rounded-card shadow-card p-6 lg:p-8 mb-6 text-white">
-      <div class="absolute -top-10 -right-10 w-44 h-44 rounded-full bg-white/10 blur-2xl"></div>
       <div class="relative">
-        <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide mb-4">Pembukaan Rekening</span>
+        <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold mb-4">Pembukaan Rekening</span>
         <h1 class="text-2xl lg:text-3xl font-display font-bold tracking-brand">Lengkapi Data Nasabah</h1>
       </div>
     </div>
@@ -13,9 +12,9 @@
     <div class="mb-6">
       <div class="flex justify-between text-xs">
         <span v-for="(s, i) in steps" :key="i" class="flex-1 text-center"
-              :class="step >= i + 1 ? 'text-primary-700 font-bold' : 'text-slate-400'">
+              :class="step >= i + 1 ? 'text-primary-700 font-bold' : 'text-slate-500'">
           <span class="block w-7 h-7 mx-auto mb-1 rounded-full grid place-items-center text-xs"
-                :class="step >= i + 1 ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-400'">{{ i + 1 }}</span>
+                :class="step >= i + 1 ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-500'">{{ i + 1 }}</span>
           {{ s }}
         </span>
       </div>
@@ -172,7 +171,7 @@
               <button type="button" class="text-xs text-slate-500 mt-1" @click="clearPad('paraf')">Hapus</button>
             </div>
           </div>
-          <p class="text-xs text-slate-400 mt-2">*Bubuhkan di tengah kotak. Wajib diisi sebelum submit.</p>
+          <p class="text-xs text-slate-500 mt-2">*Bubuhkan di tengah kotak. Wajib diisi sebelum submit.</p>
         </div>
       </div>
 
@@ -352,13 +351,13 @@ const Upload = (props: { label: string; type: string; done: boolean }, { emit }:
   }
   return h('label', { class: `block border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition ${props.done ? 'border-primary-400 bg-primary-50' : 'border-slate-300 hover:border-primary-400'}` }, [
     h('p', { class: 'text-sm font-semibold text-slate-700' }, props.label),
-    h('p', { class: `text-xs mt-1 ${props.done ? 'text-primary-600' : 'text-slate-400'}` }, props.done ? '✓ Terunggah' : 'Klik untuk ambil/pilih foto'),
+    h('p', { class: `text-xs mt-1 ${props.done ? 'text-primary-600' : 'text-slate-500'}` }, props.done ? '✓ Terunggah' : 'Klik untuk ambil/pilih foto'),
     h('input', { type: 'file', accept: 'image/*', class: 'hidden', onChange }),
   ])
 }
 Upload.emits = ['uploaded', 'err']
 
-useHead({ title: 'Lengkapi Data — LiF' })
+useHead({ title: 'Lengkapi Data | Demo LiF' })
 </script>
 
 <style scoped>

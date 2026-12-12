@@ -2,10 +2,8 @@
   <div class="p-4 lg:p-8 max-w-3xl mx-auto">
     <!-- Hero -->
     <div class="relative overflow-hidden bg-brand-gradient rounded-card shadow-card p-6 lg:p-8 mb-6 text-white">
-      <div class="absolute -top-10 -right-10 w-44 h-44 rounded-full bg-white/10 blur-2xl"></div>
-      <div class="absolute -bottom-12 -left-6 w-36 h-36 rounded-full bg-accent-300/20 blur-2xl"></div>
       <div class="relative">
-        <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide mb-4">Pembukaan Rekening</span>
+        <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold mb-4">Pembukaan Rekening</span>
         <h1 class="text-3xl lg:text-4xl font-display font-bold tracking-brand">{{ showChoice ? 'Pilih Metode Verifikasi' : 'Status Verifikasi' }}</h1>
         <p class="text-white/80 text-sm mt-2 max-w-md">
           {{ showChoice ? 'Verifikasi identitas sekali untuk mulai berinvestasi reksa dana di LiF.' : 'Pantau proses pembukaan rekening reksa dana Anda.' }}
@@ -13,7 +11,7 @@
       </div>
     </div>
 
-    <div v-if="loading" class="py-16 text-center text-sm text-slate-400">Memuat…</div>
+    <div v-if="loading" class="py-16 text-center text-sm text-slate-500">Memuat…</div>
 
     <!-- ===== Pilih metode ===== -->
     <template v-else-if="showChoice">
@@ -31,7 +29,7 @@
             <div class="w-12 h-12 rounded-xl grid place-items-center" :class="m.primary ? 'bg-brand-gradient text-white' : 'bg-primary-50 text-primary-600'">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="m.icon" /></svg>
             </div>
-            <span class="rounded-full px-2.5 py-1 text-[11px] font-semibold" :class="m.primary ? 'bg-accent-50 text-accent-700' : 'bg-slate-100 text-slate-600'">{{ m.badge }}</span>
+            <span class="rounded-full px-2.5 py-1 text-xs font-semibold" :class="m.primary ? 'bg-accent-50 text-accent-700' : 'bg-slate-100 text-slate-600'">{{ m.badge }}</span>
           </div>
           <h2 class="text-lg font-display font-bold tracking-brand text-slate-900">{{ m.title }}</h2>
           <p class="text-sm text-slate-500 mt-1">{{ m.desc }}</p>
@@ -63,15 +61,15 @@
           <li v-for="(s, i) in timeline" :key="s.title" class="flex gap-4">
             <div class="flex flex-col items-center">
               <span class="w-8 h-8 rounded-full grid place-items-center text-xs font-bold"
-                :class="s.state === 'done' ? 'bg-emerald-500 text-white' : s.state === 'current' ? 'bg-primary-600 text-white ring-4 ring-primary-100' : 'bg-slate-100 text-slate-400'">
+                :class="s.state === 'done' ? 'bg-emerald-500 text-white' : s.state === 'current' ? 'bg-primary-600 text-white ring-4 ring-primary-100' : 'bg-slate-100 text-slate-500'">
                 <svg v-if="s.state === 'done'" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" /></svg>
                 <span v-else>{{ i + 1 }}</span>
               </span>
               <span v-if="i < timeline.length - 1" class="w-px flex-1 mt-2" :class="s.state === 'done' ? 'bg-emerald-200' : 'bg-slate-200'"></span>
             </div>
             <div class="pb-1">
-              <p class="text-sm font-semibold" :class="s.state === 'todo' ? 'text-slate-400' : 'text-slate-900'">{{ s.title }}</p>
-              <p class="text-sm mt-0.5" :class="s.state === 'todo' ? 'text-slate-400' : 'text-slate-500'">{{ s.desc }}</p>
+              <p class="text-sm font-semibold" :class="s.state === 'todo' ? 'text-slate-500' : 'text-slate-900'">{{ s.title }}</p>
+              <p class="text-sm mt-0.5" :class="s.state === 'todo' ? 'text-slate-500' : 'text-slate-500'">{{ s.desc }}</p>
             </div>
           </li>
         </ol>
@@ -79,7 +77,7 @@
         <div v-if="kyc.ekyc" class="mt-8 rounded-xl border border-slate-200 overflow-hidden">
           <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
             <span class="text-sm font-semibold text-slate-800">Skor verifikasi otomatis (eKYC)</span>
-            <span class="text-2xl font-bold text-primary-700">{{ kyc.ekyc.final_score }}<span class="text-sm text-slate-400">/100</span></span>
+            <span class="text-2xl font-bold text-primary-700">{{ kyc.ekyc.final_score }}<span class="text-sm text-slate-500">/100</span></span>
           </div>
           <div class="p-4 space-y-2 text-sm">
             <div class="flex justify-between items-center gap-3"><span class="text-slate-500">Keterbacaan e-KTP</span><ScoreBadge :score="kyc.ekyc.ocr_score" :min="thr.ocr" /></div>
@@ -166,5 +164,5 @@ onMounted(async () => {
   }
 })
 
-useHead({ title: 'Verifikasi Akun — LiF' })
+useHead({ title: 'Verifikasi Akun | Demo LiF' })
 </script>

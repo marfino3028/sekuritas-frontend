@@ -1,29 +1,18 @@
 <template>
   <div>
     <NuxtLayout name="auth">
-      <div class="bg-white rounded-card shadow-card ring-1 ring-primary-50 border border-slate-100 p-8 text-center">
-        <div v-if="state === 'loading'">
-          <div class="w-14 h-14 mx-auto mb-4 rounded-full border-4 border-primary-100 border-t-primary-600 animate-spin"></div>
-          <p class="text-slate-500 text-sm">Mengaktivasi akun Anda…</p>
-        </div>
-
-        <div v-else-if="state === 'success'">
-          <div class="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <svg class="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-          </div>
-          <h1 class="font-display text-2xl font-bold text-slate-900 mb-1.5">Akun Aktif!</h1>
-          <p class="text-sm text-slate-500 mb-6">Akun Anda berhasil diaktivasi. Silakan login untuk melanjutkan pembukaan rekening.</p>
-          <NuxtLink to="/login" class="inline-block bg-brand-gradient text-white text-sm font-semibold px-6 py-3 rounded-xl shadow-card">Masuk Sekarang</NuxtLink>
-        </div>
-
-        <div v-else>
-          <div class="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-          </div>
-          <h1 class="font-display text-2xl font-bold text-slate-900 mb-1.5">Aktivasi Gagal</h1>
-          <p class="text-sm text-slate-500 mb-6">{{ message }}</p>
-          <NuxtLink to="/register" class="inline-block text-primary-600 font-semibold">Daftar ulang</NuxtLink>
-        </div>
+      <div aria-live="polite">
+        <template v-if="state === 'loading'"><h1>Mengaktifkan akun…</h1></template>
+        <template v-else-if="state === 'success'">
+          <h1>Akun sudah aktif</h1>
+          <p class="isi">Masuk untuk melanjutkan pembukaan rekening.</p>
+          <NuxtLink to="/login" class="tombol" style="margin-top: 28px">Masuk</NuxtLink>
+        </template>
+        <template v-else>
+          <h1>Aktivasi belum berhasil</h1>
+          <p class="isi">{{ message }}</p>
+          <NuxtLink to="/register" class="tombol" style="margin-top: 28px">Daftar ulang</NuxtLink>
+        </template>
       </div>
     </NuxtLayout>
   </div>
@@ -50,5 +39,22 @@ onMounted(async () => {
   }
 })
 
-useHead({ title: 'Aktivasi Akun — LiF' })
+useHead({ title: 'Aktivasi akun | Demo LiF' })
 </script>
+
+<style scoped>
+h1 { font-weight: 500; font-size: clamp(38px, 3.6vw, 56px); line-height: 1; letter-spacing: -0.03em; }
+.isi { margin-top: 12px; }
+form { display: grid; gap: 18px; margin-top: 28px; }
+form label > span:first-child { display: block; font-size: 16px; margin-bottom: 6px; }
+.sandi { position: relative; display: block; }
+.sandi .kolom-isian { padding-right: 104px; }
+.sandi button { position: absolute; right: 6px; top: 4px; min-height: 44px; padding: 0 12px; font-size: 15px; color: var(--biru); }
+.sandi button:hover { color: var(--navy); text-decoration: underline; }
+.tombol { width: 100%; min-height: 56px; font-size: 18px; }
+.salah { margin-top: 20px; background: #fdecea; color: #8c1d13; border-radius: 6px; padding: 12px 16px; font-size: 16px; line-height: 1.4; }
+.setuju { display: grid; grid-template-columns: 24px 1fr; gap: 12px; font-size: 16px; line-height: 1.4; }
+.setuju input { width: 24px; height: 24px; border-radius: 6px; border: 1.5px solid #8296ad; color: var(--biru); }
+.setuju span { margin: 0 !important; }
+.lanjut { margin-top: 22px; font-size: 17px; }
+</style>

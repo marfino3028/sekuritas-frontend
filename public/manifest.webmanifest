@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "LiF Reksa Dana (demo HamzTech)",
+  "short_name": "LiF Demo",
+  "description": "Demo platform reksa dana untuk PT LiF Manajemen Investasi, dibuat HamzTech. Bukan aplikasi resmi.",
+  "lang": "id",
+  "start_url": "/?sumber=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0B203A",
+  "background_color": "#FFFFFF",
+  "categories": ["finance"],
+  "icons": [
+    { "src": "/ikon/lif-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/ikon/lif-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/ikon/lif-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "NAB produk", "url": "/produk?sumber=pwa" },
+    { "name": "Bandingkan produk", "url": "/bandingkan?sumber=pwa" }
+  ]
+}

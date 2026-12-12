@@ -1,47 +1,25 @@
 <template>
   <div>
     <NuxtLayout name="auth">
-      <div class="relative bg-white rounded-card shadow-card ring-1 ring-primary-50 border border-slate-100 p-7 overflow-hidden">
-        <div class="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full bg-brand-soft opacity-70 blur-2xl"></div>
-        <div class="relative">
-          <span class="inline-flex items-center rounded-full bg-accent-100 text-accent-600 text-[11px] font-bold uppercase tracking-wider px-3 py-1 mb-3">Masuk</span>
-          <h1 class="font-display text-3xl font-bold tracking-brand text-slate-900 mb-1.5">Selamat Datang</h1>
-          <p class="text-slate-500 text-sm mb-6">Masuk ke akun LiF Anda.</p>
+      <div>
+        <h1>Masuk</h1>
+        <p class="isi">Lihat portofolio dan transaksi reksa dana Anda.</p>
 
-          <p v-if="error" class="mb-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl">
-            {{ error }}
-            <NuxtLink v-if="needActivation" to="/register" class="font-semibold underline ml-1">Daftar ulang</NuxtLink>
-          </p>
+        <p v-if="error" class="salah" role="alert">{{ error }} <NuxtLink v-if="needActivation" to="/register" class="taut">Daftar ulang</NuxtLink></p>
 
-          <form ref="formEl" @submit.prevent="submit" class="space-y-4">
-            <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-2">Email</label>
-              <input v-model="form.email" name="email" type="email" autocomplete="username" required placeholder="nama@email.com"
-                class="w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400" />
-            </div>
-            <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-2">Password</label>
-              <div class="relative">
-                <input v-model="form.password" name="password" :type="show ? 'text' : 'password'" autocomplete="current-password" required placeholder="Password"
-                  class="w-full border border-slate-200 rounded-xl px-3.5 py-3 pr-11 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400" />
-                <button type="button" @click="show = !show" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                </button>
-              </div>
-            </div>
+        <form ref="formEl" @submit.prevent="submit">
+          <label><span>Email</span><input v-model="form.email" name="email" type="email" autocomplete="username" required class="kolom-isian" /></label>
+          <label>
+            <span>Kata sandi</span>
+            <span class="sandi">
+              <input v-model="form.password" name="password" :type="show ? 'text' : 'password'" autocomplete="current-password" required class="kolom-isian" />
+              <button type="button" :aria-pressed="show" @click="show = !show">{{ show ? 'Sembunyikan' : 'Lihat' }}</button>
+            </span>
+          </label>
+          <button type="submit" class="tombol" :disabled="authStore.loading">{{ authStore.loading ? 'Memeriksa…' : 'Masuk' }}</button>
+        </form>
 
-            <button type="submit" :disabled="authStore.loading"
-              class="w-full py-3.5 rounded-xl font-semibold text-sm transition-all"
-              :class="!authStore.loading ? 'bg-brand-gradient text-white shadow-card hover:-translate-y-0.5' : 'bg-slate-100 text-slate-400 cursor-not-allowed'">
-              {{ authStore.loading ? 'Memproses…' : 'Masuk' }}
-            </button>
-          </form>
-
-          <p class="text-center text-sm text-slate-500 mt-6">
-            Belum punya akun?
-            <NuxtLink to="/register" class="text-primary-600 font-semibold hover:underline">Daftar</NuxtLink>
-          </p>
-        </div>
+        <p class="lanjut">Belum punya rekening? <NuxtLink to="/register" class="taut">Buka rekening</NuxtLink></p>
       </div>
     </NuxtLayout>
   </div>
@@ -82,10 +60,27 @@ const submit = async () => {
     const approved = authStore.user?.kyc_status === 'approved'
     router.push(approved ? '/dashboard' : '/kyc')
   } catch (e: any) {
-    error.value = e?.data?.message || 'Email atau password salah.'
+    error.value = e?.data?.message || 'Email atau kata sandi salah.'
     needActivation.value = !!e?.data?.need_activation
   }
 }
 
-useHead({ title: 'Masuk — LiF' })
+useHead({ title: 'Masuk | Demo LiF' })
 </script>
+
+<style scoped>
+h1 { font-weight: 500; font-size: clamp(38px, 3.6vw, 56px); line-height: 1; letter-spacing: -0.03em; }
+.isi { margin-top: 12px; }
+form { display: grid; gap: 18px; margin-top: 28px; }
+form label > span:first-child { display: block; font-size: 16px; margin-bottom: 6px; }
+.sandi { position: relative; display: block; }
+.sandi .kolom-isian { padding-right: 104px; }
+.sandi button { position: absolute; right: 6px; top: 4px; min-height: 44px; padding: 0 12px; font-size: 15px; color: var(--biru); }
+.sandi button:hover { color: var(--navy); text-decoration: underline; }
+.tombol { width: 100%; min-height: 56px; font-size: 18px; }
+.salah { margin-top: 20px; background: #fdecea; color: #8c1d13; border-radius: 6px; padding: 12px 16px; font-size: 16px; line-height: 1.4; }
+.setuju { display: grid; grid-template-columns: 24px 1fr; gap: 12px; font-size: 16px; line-height: 1.4; }
+.setuju input { width: 24px; height: 24px; border-radius: 6px; border: 1.5px solid #8296ad; color: var(--biru); }
+.setuju span { margin: 0 !important; }
+.lanjut { margin-top: 22px; font-size: 17px; }
+</style>

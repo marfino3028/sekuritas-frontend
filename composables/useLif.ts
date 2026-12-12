@@ -49,16 +49,42 @@ export interface LifFund {
   nav_date: string
   nav_change_pct: number | null
   performance_1yr: number
+  performance_3yr: number | null
+  performance_ytd: number | null
+  total_aum: number
+  min_subscription: number
+  management_fee: number
+  subscription_fee: number
+  redemption_fee: number
+  risk_level: number
+  risk_label: string
+  custodian_bank: string
+  description: string
 }
+
+// ---------- Format angka yang dipakai halaman publik ----------
+const ANGKA = (n: number, min = 0, max = min) => n.toLocaleString('id-ID', { minimumFractionDigits: min, maximumFractionDigits: max })
+export const rupiah = (n: number) => `Rp${ANGKA(Math.round(n))}`
+export const nab = (n: number) => `Rp${ANGKA(Number(n), 4)}`
+/** "+5,66%" ; null bila data belum ada */
+export const persen = (n: number | string | null | undefined, tanda = true) => {
+  if (n === null || n === undefined || n === '') return 'Belum ada'
+  const v = Number(n)
+  return `${tanda && v > 0 ? '+' : ''}${ANGKA(v, 2)}%`.replace('-', '−')
+}
+export const biaya = (n: number | string) => (Number(n) ? `${ANGKA(Number(n), 0, 2)}%` : 'Gratis')
+export const miliar = (n: number) => `Rp${ANGKA(n / 1e9, 1)} miliar`
+export const tanggal = (d?: string | null) => (d ? new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '')
+/** Lingkaran skala: luas sebanding nilai */
+export const garisTengah = (nilai: number, terbesar: number) => Math.sqrt(Math.max(0, nilai) / Math.max(1, terbesar))
+
+let janji: Promise<void> | null = null
 
 // Daftar reksa dana dimuat sekali lalu dibagi header, footer & beranda.
 export const useLifFunds = () => {
   const funds = useState<LifFund[]>('lif-funds', () => [])
-  const loaded = useState('lif-funds-loaded', () => false)
 
-  const load = async () => {
-    if (loaded.value) return
-    loaded.value = true
+  const ambil = async () => {
     try {
       const { get } = useApi()
       const res = await get<any>('/products', { per_page: 20 })
@@ -68,13 +94,23 @@ export const useLifFunds = () => {
           ...f,
           nav_per_unit: Number(f.nav_per_unit),
           performance_1yr: Number(f.performance_1yr),
+          total_aum: Number(f.total_aum),
+          min_subscription: Number(f.min_subscription),
+          management_fee: Number(f.management_fee),
+          subscription_fee: Number(f.subscription_fee),
+          redemption_fee: Number(f.redemption_fee),
           nav_change_pct: f.nav_change_pct === null || f.nav_change_pct === undefined ? null : Number(f.nav_change_pct),
         }))
         // Urutan seed = urutan widget NAB situs LiF (Bond Plus, Theologia, Money Market, Balanced Optima)
         .sort((a: LifFund, b: LifFund) => a.id - b.id)
-    } catch {
-      loaded.value = false
-    }
+    } catch { /* dibiarkan kosong; pemanggil berikutnya mencoba lagi */ }
+  }
+
+  // Pemanggilan bersamaan (layout + halaman) menunggu permintaan yang sama
+  const load = () => {
+    if (funds.value.length) return Promise.resolve()
+    janji ??= ambil().finally(() => { janji = null })
+    return janji
   }
 
   return { funds, load }

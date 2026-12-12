@@ -1,8 +1,10 @@
 <template>
-  <div class="min-h-screen bg-surface-page flex font-sans">
+  <div class="min-h-screen bg-surface-page font-sans">
+  <PitaDemo class="relative z-30" />
+  <div class="flex">
     <!-- Sidebar (desktop) -->
-    <aside class="hidden lg:flex flex-col w-64 fixed h-full z-30 bg-brand-gradient overflow-hidden">
-      <!-- Soft gradient orbs -->
+    <aside class="hidden lg:flex flex-col w-64 sticky top-0 h-screen flex-shrink-0 z-20 bg-primary-900 overflow-hidden">
+
 
       <!-- Logo -->
       <div class="relative flex items-center px-6 py-6 border-b border-white/10">
@@ -17,7 +19,7 @@
           :to="item.to"
           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150"
           :class="isActive(item.to)
-            ? 'text-white bg-white/10 ring-1 ring-white/15 border-l-[3px] border-accent-400'
+            ? 'text-white bg-white/10 ring-1 ring-white/15'
             : 'text-white/70 hover:text-white hover:bg-white/10'"
         >
           <component :is="item.icon" class="w-5 h-5 flex-shrink-0" />
@@ -40,9 +42,9 @@
     </aside>
 
     <!-- Main content area -->
-    <div class="flex-1 min-w-0 lg:ml-64 flex flex-col min-h-screen">
+    <div class="flex-1 min-w-0 flex flex-col min-h-screen">
       <!-- Top bar -->
-      <header class="bg-white/80 backdrop-blur-md border-b border-slate-100 sticky top-0 z-20 shadow-card">
+      <header class="bg-white  border-b border-slate-100 sticky top-0 z-20 shadow-card">
         <div class="flex items-center justify-between px-4 lg:px-6 h-16">
           <!-- Mobile hamburger -->
           <button
@@ -61,12 +63,6 @@
 
           <!-- Right side actions -->
           <div class="flex items-center gap-2">
-            <button class="relative p-2 rounded-xl text-primary-600 hover:bg-primary-50 transition-colors">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-              </svg>
-              <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full"></span>
-            </button>
 
             <div class="hidden lg:flex items-center gap-2 pl-2 border-l border-slate-100">
               <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold bg-brand-gradient shadow-soft">
@@ -90,8 +86,8 @@
       class="fixed inset-0 z-40 lg:hidden"
       @click="mobileMenuOpen = false"
     >
-      <div class="absolute inset-0 bg-primary-900/60 backdrop-blur-sm"></div>
-      <aside class="absolute left-0 top-0 h-full w-72 flex flex-col bg-brand-gradient overflow-hidden">
+      <div class="absolute inset-0 bg-primary-900/60 "></div>
+      <aside class="absolute left-0 top-0 h-full w-72 flex flex-col bg-primary-900 overflow-hidden">
         <div class="relative flex items-center justify-between px-5 py-5 border-b border-white/10">
           <img src="/logo-white.png" alt="LiF Manajemen Investasi" class="h-9 w-auto" />
           <button @click.stop="mobileMenuOpen = false"
@@ -129,20 +125,21 @@
     </div>
 
     <!-- Bottom navigation (mobile) -->
-    <nav class="fixed bottom-0 left-0 right-0 z-20 lg:hidden bg-white/90 backdrop-blur-md border-t border-slate-100 shadow-card-hover">
+    <nav class="fixed bottom-0 left-0 right-0 z-20 lg:hidden bg-white  border-t border-slate-100 shadow-card-hover">
       <div class="flex px-2 pt-2 pb-2">
         <NuxtLink
           v-for="item in bottomNavItems"
           :key="item.to"
           :to="item.to"
           class="flex-1 flex flex-col items-center gap-1 py-1.5 px-1 text-xs rounded-xl transition-all"
-          :class="isActive(item.to) ? 'text-primary-700 bg-primary-50 font-semibold' : 'text-slate-400'"
+          :class="isActive(item.to) ? 'text-primary-700 bg-primary-50 font-semibold' : 'text-slate-600'"
         >
           <component :is="item.icon" class="w-6 h-6" />
           <span class="truncate">{{ item.label }}</span>
         </NuxtLink>
       </div>
     </nav>
+  </div>
   </div>
 </template>
 
@@ -214,7 +211,7 @@ const navItems = [
 const bottomNavItems = [
   { to: '/dashboard', label: 'Beranda', icon: IconHome },
   { to: '/portofolio', label: 'Portofolio', icon: IconChart },
-  { to: '/produk', label: 'Explore', icon: IconSearch },
+  { to: '/produk', label: 'Produk', icon: IconSearch },
   { to: '/transaksi', label: 'Transaksi', icon: IconList },
   { to: '/profil', label: 'Profil', icon: IconUser },
 ]

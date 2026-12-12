@@ -3,8 +3,6 @@
     <!-- Profile header -->
     <div class="relative overflow-hidden bg-brand-gradient rounded-card p-6 lg:p-7 text-white mb-6 shadow-soft">
       <!-- soft gradient orbs -->
-      <div class="pointer-events-none absolute -top-10 -right-8 w-40 h-40 rounded-full bg-accent-400/30 blur-3xl"></div>
-      <div class="pointer-events-none absolute -bottom-14 -left-10 w-44 h-44 rounded-full bg-primary-300/20 blur-3xl"></div>
 
       <div class="relative flex items-center gap-4">
         <div class="w-16 h-16 bg-white/15 ring-2 ring-white/25 rounded-2xl flex items-center justify-center text-3xl font-display font-bold">
@@ -37,7 +35,7 @@
 
     <!-- Account Info -->
     <div v-if="authStore.isKycApproved" class="bg-white rounded-card border border-slate-100 ring-1 ring-primary-50 shadow-card p-6 mb-6">
-      <h3 class="text-xs font-semibold text-primary-500 uppercase tracking-wider mb-4">Informasi Akun</h3>
+      <h3 class="text-xs font-semibold text-primary-500 mb-4">Informasi Akun</h3>
       <div class="space-y-3.5">
         <div class="flex justify-between">
           <span class="text-sm text-slate-500">Nomor SID</span>
@@ -60,22 +58,23 @@
 
     <!-- Settings menu -->
     <div class="bg-white rounded-card border border-slate-100 ring-1 ring-primary-50 shadow-card overflow-hidden mb-6">
-      <h3 class="text-xs font-semibold text-primary-500 uppercase tracking-wider px-6 pt-5 pb-2">Pengaturan Akun</h3>
+      <h3 class="text-xs font-semibold text-primary-500 px-6 pt-5 pb-2">Pengaturan Akun</h3>
       <div class="divide-y divide-slate-100">
         <button
           v-for="item in accountSettings"
           :key="item.label"
           @click="handleMenuClick(item)"
-          class="w-full flex items-center gap-3 px-6 py-4 hover:bg-primary-50/60 transition-colors text-left group"
+          :disabled="!TUJUAN[item.action]"
+          class="disabled:hover:bg-transparent w-full flex items-center gap-3 px-6 py-4 hover:bg-primary-50/60 transition-colors text-left group"
         >
           <div class="w-9 h-9 bg-primary-50 text-primary-600 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-primary-100 transition-colors">
-            <span class="text-base">{{ item.icon }}</span>
+            <Ikon :nama="item.icon" class="w-5 h-5" />
           </div>
           <div class="flex-1">
             <p class="text-sm font-medium text-slate-800">{{ item.label }}</p>
-            <p v-if="item.desc" class="text-xs text-slate-400">{{ item.desc }}</p>
+            <p class="text-sm text-slate-600">{{ TUJUAN[item.action] ? item.desc : 'Belum aktif di demo ini' }}</p>
           </div>
-          <svg class="w-4 h-4 text-slate-300 group-hover:text-primary-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg v-if="TUJUAN[item.action]" class="w-4 h-4 text-slate-300 group-hover:text-primary-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
           </svg>
         </button>
@@ -84,19 +83,20 @@
 
     <!-- Support & Legal -->
     <div class="bg-white rounded-card border border-slate-100 ring-1 ring-primary-50 shadow-card overflow-hidden mb-6">
-      <h3 class="text-xs font-semibold text-primary-500 uppercase tracking-wider px-6 pt-5 pb-2">Bantuan & Legal</h3>
+      <h3 class="text-xs font-semibold text-primary-500 px-6 pt-5 pb-2">Bantuan & Legal</h3>
       <div class="divide-y divide-slate-100">
         <button
           v-for="item in supportItems"
           :key="item.label"
           @click="handleMenuClick(item)"
-          class="w-full flex items-center gap-3 px-6 py-4 hover:bg-primary-50/60 transition-colors text-left group"
+          :disabled="!TUJUAN[item.action]"
+          class="disabled:hover:bg-transparent w-full flex items-center gap-3 px-6 py-4 hover:bg-primary-50/60 transition-colors text-left group"
         >
           <div class="w-9 h-9 bg-primary-50 text-primary-600 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-primary-100 transition-colors">
-            <span class="text-base">{{ item.icon }}</span>
+            <Ikon :nama="item.icon" class="w-5 h-5" />
           </div>
-          <span class="flex-1 text-sm font-medium text-slate-800">{{ item.label }}</span>
-          <svg class="w-4 h-4 text-slate-300 group-hover:text-primary-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <span class="flex-1 text-sm font-medium text-slate-800">{{ item.label }}<span v-if="!TUJUAN[item.action]" class="block font-normal text-slate-600">Belum aktif di demo ini</span></span>
+          <svg v-if="TUJUAN[item.action]" class="w-4 h-4 text-slate-300 group-hover:text-primary-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
           </svg>
         </button>
@@ -115,11 +115,11 @@
     </button>
 
     <!-- App version -->
-    <p class="text-center text-xs text-slate-400 mt-8">LiF Manajemen Investasi v1.0.0 • Berizin dan Diawasi OJK</p>
+    <p class="text-center text-xs text-slate-500 mt-8">LiF Manajemen Investasi v1.0.0 • Berizin dan Diawasi OJK</p>
 
     <!-- Logout confirmation modal -->
     <div v-if="confirmLogout" class="fixed inset-0 z-50 flex items-center justify-center p-4" @click.self="confirmLogout = false">
-      <div class="absolute inset-0 bg-primary-950/50 backdrop-blur-sm" @click="confirmLogout = false"></div>
+      <div class="absolute inset-0 bg-primary-950/50 " @click="confirmLogout = false"></div>
       <div class="relative bg-white rounded-card shadow-soft w-full max-w-sm p-6 z-10 text-center">
         <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
           <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -175,31 +175,25 @@ const RISK_LABELS: Record<string, string> = {
 const riskProfileLabel = computed(() => RISK_LABELS[authStore.user?.risk_profile_result || ''] || '-')
 
 const accountSettings = [
-  { label: 'Ubah Email', desc: 'Perbarui alamat email Anda', icon: '📧', action: 'email' },
-  { label: 'Ubah Nomor HP', desc: 'Verifikasi nomor HP baru', icon: '📱', action: 'phone' },
-  { label: 'Ubah PIN', desc: 'Ganti PIN keamanan akun', icon: '🔒', action: 'pin' },
-  { label: 'Data Profil', desc: 'Lihat informasi KYC Anda', icon: '👤', action: 'profile' },
-  { label: 'Rekening Bank', desc: 'Kelola rekening bank terdaftar', icon: '🏦', action: 'bank' },
+  { label: 'Ubah Email', desc: 'Perbarui alamat email Anda', icon: 'email', action: 'email' },
+  { label: 'Ubah Nomor HP', desc: 'Verifikasi nomor HP baru', icon: 'telepon', action: 'phone' },
+  { label: 'Ubah PIN', desc: 'Ganti PIN keamanan akun', icon: 'kunci', action: 'pin' },
+  { label: 'Data Profil', desc: 'Lihat informasi KYC Anda', icon: 'profil', action: 'profile' },
+  { label: 'Rekening Bank', desc: 'Kelola rekening bank terdaftar', icon: 'bank', action: 'bank' },
 ]
 
 const supportItems = [
-  { label: 'Hubungi Kami', icon: '💬', action: 'contact' },
-  { label: 'Syarat & Ketentuan', icon: '📋', action: 'terms' },
-  { label: 'Kebijakan Privasi', icon: '🔐', action: 'privacy' },
-  { label: 'Pertanyaan Umum (FAQ)', icon: '❓', action: 'faq' },
+  { label: 'Hubungi Kami', icon: 'pesan', action: 'contact' },
+  { label: 'Syarat & Ketentuan', icon: 'dokumen', action: 'terms' },
+  { label: 'Kebijakan Privasi', icon: 'perisai', action: 'privacy' },
+  { label: 'Pertanyaan Umum (FAQ)', icon: 'tanya', action: 'faq' },
 ]
 
+// Menu tanpa tujuan belum dibuat di demo: ditampilkan nonaktif, bukan tombol yang diam saja
+const TUJUAN: Record<string, string> = { contact: '/hubungi-kami', profile: '/kyc' }
+
 const handleMenuClick = (item: any) => {
-  if (item.action === 'terms') {
-    // open terms
-  } else if (item.action === 'privacy') {
-    // open privacy
-  } else if (item.action === 'contact') {
-    window.open('https://wa.me/6281234567890', '_blank')
-  } else {
-    // Navigate to sub-pages
-    // router.push(`/profil/${item.action}`)
-  }
+  if (TUJUAN[item.action]) navigateTo(TUJUAN[item.action])
 }
 
 const doLogout = () => {

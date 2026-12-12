@@ -38,16 +38,36 @@ server {
     gzip_min_length 1024;
     gzip_types text/plain text/css text/javascript application/javascript application/json image/svg+xml;
 
-    # Cache static assets
-    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
+    # Berkas berversi (nama mengandung hash)
+    location /_nuxt/ {
         expires 1y;
         add_header Cache-Control "public, immutable";
+    }
+
+    # PWA: selalu dicek ulang supaya versi baru langsung dipakai
+    location = /sw.js {
+        add_header Cache-Control "no-cache";
+        add_header X-Robots-Tag "noindex, nofollow" always;
+    }
+    location = /manifest.webmanifest {
+        default_type application/manifest+json;
+        add_header Cache-Control "no-cache";
+    }
+
+    # Gambar dan ikon (nama tetap)
+    location ~* \.(png|jpg|jpeg|webp|gif|ico|svg|woff2?)$ {
+        expires 7d;
+        add_header Cache-Control "public";
     }
 
     # SPA fallback — all routes serve index.html
     location / {
         try_files $uri $uri/ /index.html;
     }
+
+    # Situs demo: jangan masuk mesin pencari
+    add_header X-Robots-Tag "noindex, nofollow" always;
+    add_header Cache-Control "no-cache";
 
     # Security headers
     add_header X-Frame-Options "SAMEORIGIN" always;

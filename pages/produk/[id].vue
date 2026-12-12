@@ -1,246 +1,89 @@
 <template>
-  <div class="p-4 lg:p-8 max-w-3xl mx-auto">
-    <!-- Back button -->
-    <NuxtLink to="/produk" class="inline-flex items-center gap-1.5 text-sm font-medium text-primary-600 hover:text-primary-700 mb-6 transition-colors">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-      </svg>
-      Kembali ke Daftar Reksa Dana
-    </NuxtLink>
+  <div>
+    <div v-if="loading" class="wadah tunggu" aria-busy="true"><span></span><span></span><span></span></div>
 
-    <!-- Loading -->
-    <div v-if="loading" class="space-y-5">
-      <div class="rounded-card bg-white shadow-card border border-slate-100 p-6 animate-pulse">
-        <div class="flex gap-4 mb-5">
-          <div class="w-16 h-16 bg-slate-200 rounded-2xl"></div>
-          <div class="flex-1">
-            <div class="h-5 bg-slate-200 rounded w-2/3 mb-2"></div>
-            <div class="h-3 bg-slate-200 rounded w-1/2"></div>
-          </div>
-        </div>
-        <div class="grid grid-cols-3 gap-3 mb-4">
-          <div class="h-16 bg-slate-200 rounded-xl"></div>
-          <div class="h-16 bg-slate-200 rounded-xl"></div>
-          <div class="h-16 bg-slate-200 rounded-xl"></div>
-        </div>
-        <div class="h-40 bg-slate-200 rounded-xl"></div>
+    <div v-else-if="error || !fund" class="wadah pesan">
+      <h1 class="judul">{{ error ? 'Produk belum bisa dimuat' : 'Produk tidak ditemukan' }}</h1>
+      <p class="isi">{{ error || 'Produk ini mungkin sudah tidak dijual.' }}</p>
+      <div class="deret">
+        <button v-if="error" type="button" class="tombol" @click="loadFund">Coba lagi</button>
+        <NuxtLink to="/produk" class="tombol tombol-garis">Lihat semua produk</NuxtLink>
       </div>
     </div>
 
-    <!-- Error -->
-    <div v-else-if="error" class="text-center py-16">
-      <div class="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
-        <svg class="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.5 0L4.268 16.5c-.77.833.192 2.5 1.732 2.5z" />
-        </svg>
-      </div>
-      <p class="text-slate-700 font-semibold">Gagal memuat produk</p>
-      <p class="text-slate-400 text-sm mt-1">{{ error }}</p>
-      <button @click="loadFund" class="mt-4 inline-flex px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary-600 text-white hover:bg-primary-700 transition-all shadow-card">
-        Coba Lagi
-      </button>
-    </div>
-
-    <!-- Content -->
-    <div v-else-if="fund" class="space-y-5">
-      <!-- Fund hero card: foto produk LiF + overlay (pola banner produk situs LiF) -->
-      <div class="relative overflow-hidden rounded-card bg-primary-900 shadow-card p-6 text-white">
-        <img :src="fundImage(fund.fund_code)" alt="" class="absolute inset-0 w-full h-full object-cover pointer-events-none" />
-        <div class="absolute inset-0 bg-black/55 pointer-events-none"></div>
-
-        <div class="relative flex items-start gap-4">
-          <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-primary-700 bg-white font-display font-bold text-2xl flex-shrink-0 shadow-lg">
-            {{ fund.name?.charAt(0) }}
-          </div>
-          <div class="flex-1 min-w-0">
-            <h1 class="font-display font-bold tracking-brand text-2xl leading-tight">{{ fund.name }}</h1>
-            <p class="text-sm text-white/70 mt-0.5">{{ fund.fund_code }} • {{ fund.investment_manager }}</p>
-            <div class="flex flex-wrap items-center gap-2 mt-3">
-              <span v-if="fund.fund_type_label" class="px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white backdrop-blur">
-                {{ fund.fund_type_label }}
-              </span>
-              <span class="px-3 py-1 rounded-full text-xs font-semibold backdrop-blur bg-white/15 text-white">
-                {{ fund.risk_label }}
-              </span>
-              <span v-if="fund.is_syariah" class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">
-                Syariah
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <!-- NAV pill stats -->
-        <div class="relative mt-6 grid grid-cols-3 gap-3">
-          <div class="rounded-2xl bg-white/10 backdrop-blur p-4">
-            <p class="text-xs text-white/60 mb-1">NAV/unit</p>
-            <p class="text-lg font-bold">{{ formatIDR(fund.nav_per_unit) }}</p>
-            <p v-if="fund.nav_date" class="text-[10px] text-white/50 mt-0.5">{{ formatDate(fund.nav_date) }}</p>
-          </div>
-          <div class="rounded-2xl bg-white/10 backdrop-blur p-4">
-            <p class="text-xs text-white/60 mb-1">Performa 1 Thn</p>
-            <p class="text-lg font-bold" :class="(fund.performance_1yr ?? 0) >= 0 ? 'text-green-300' : 'text-red-300'">
-              {{ formatPercent(fund.performance_1yr ?? 0) }}
-            </p>
-          </div>
-          <div class="rounded-2xl bg-white/10 backdrop-blur p-4">
-            <p class="text-xs text-white/60 mb-1">Dana Kelolaan</p>
-            <p class="text-lg font-bold">{{ formatAUM(fund.total_aum) }}</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Risk profile callout -->
-      <div class="bg-white rounded-card border border-slate-100 shadow-card p-6">
-        <div class="flex items-center justify-between gap-3 flex-wrap">
+    <template v-else>
+      <header class="kepala">
+        <div class="wadah kepala-isi">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1">Profil Risiko</p>
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold" :class="riskBadgeClass">
-              {{ fund.risk_label }}
-            </span>
+            <NuxtLink to="/produk" class="taut kembali">Semua reksa dana</NuxtLink>
+            <h1>{{ fund.name }}</h1>
+            <p class="isi">{{ fund.fund_type_label }}, risiko {{ fund.risk_label.toLowerCase().replace(' - ', ' ke ') }}. Pembelian mulai {{ rupiah(fund.min_subscription) }}.</p>
+            <div class="deret">
+              <button type="button" class="tombol besar" @click="handleBuy">{{ authStore.token ? 'Beli reksa dana ini' : 'Masuk untuk membeli' }}</button>
+              <NuxtLink v-if="!authStore.token" to="/register" class="taut">Belum punya rekening</NuxtLink>
+            </div>
           </div>
-          <!-- Risk level dots -->
-          <div class="flex items-center gap-1.5">
-            <span
-              v-for="lvl in 5"
-              :key="lvl"
-              class="w-2.5 h-2.5 rounded-full transition-colors"
-              :class="lvl <= (fund.risk_level || 0) ? riskDotClass : 'bg-slate-200'"
-            ></span>
+          <div v-tumbuh class="bulat">
+            <p>
+              <b class="angka">{{ nab(fund.nav_per_unit) }}</b>
+              <span>NAB per unit, {{ tanggal(fund.nav_date) }}</span>
+              <span v-if="fund.nav_change_pct != null" class="angka">{{ persen(fund.nav_change_pct) }} dari hari sebelumnya</span>
+            </p>
           </div>
         </div>
-      </div>
+      </header>
 
-      <!-- NAV Chart -->
-      <div class="bg-white rounded-card border border-slate-100 shadow-card p-6">
-        <div class="flex items-center justify-between mb-5">
+      <div class="wadah">
+        <section class="kinerja" aria-labelledby="judul-kinerja">
+          <h2 id="judul-kinerja" v-tumbuh class="h-section">Imbal hasil</h2>
+          <dl class="angka">
+            <div v-for="(perf, i) in performanceData" :key="perf.label" v-tumbuh="i * 70"><dt>{{ perf.label }}</dt><dd :class="perf.value == null ? 'kosong' : Number(perf.value) >= 0 ? 'naik' : 'turun'">{{ persen(perf.value) }}</dd></div>
+            <div v-tumbuh="210"><dt>Dana kelolaan</dt><dd>{{ miliar(Number(fund.total_aum)) }}</dd></div>
+          </dl>
+        </section>
+
+        <section class="grafik" aria-labelledby="judul-grafik">
+          <div v-tumbuh class="grafik-kepala">
+            <div>
+              <h2 id="judul-grafik" class="h-section">Grafik NAB</h2>
+              <p class="isi">Riwayat harian pada demo ini data simulasi. Hanya NAB terakhir, imbal hasil, dan dana kelolaan yang diambil dari data LiF.</p>
+            </div>
+            <div class="deret" role="group" aria-label="Rentang grafik">
+              <button v-for="p in chartPeriods" :key="p.value" type="button" class="pil" :aria-pressed="selectedPeriod === p.value" @click="selectPeriod(p.value)">{{ p.label }}</button>
+            </div>
+          </div>
+          <div v-tumbuh="80" class="kanvas" :class="{ muat: navLoading }">
+            <template v-if="svgPoints.length > 1">
+              <svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" :aria-label="`Grafik simulasi NAB dari ${chartStartDate} sampai ${chartEndDate}`"
+                @pointermove="tunjuk" @pointerleave="titik = null">
+                <path :d="chartAreaPath" fill="#dde7f2" />
+                <path :d="chartLinePath" fill="none" stroke="#1D5191" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+              </svg>
+              <span class="ujung" :style="{ left: `${titikTampil.x / 10}%`, top: `${titikTampil.y / 3}%` }"></span>
+              <p class="baca angka" :style="{ left: `clamp(0px, calc(${titikTampil.x / 10}% - 90px), calc(100% - 180px))` }"><b>{{ nab(titikTampil.nilai) }}</b> {{ formatDate(titikTampil.tanggal) }}</p>
+            </template>
+            <p v-else class="isi kosong-grafik">Belum ada riwayat pada rentang ini. Pilih rentang yang lebih panjang.</p>
+          </div>
+          <div v-if="svgPoints.length > 1" class="sumbu angka"><span>{{ chartStartDate }}</span><span>{{ chartEndDate }}</span></div>
+        </section>
+
+        <section class="rincian">
           <div>
-            <h2 class="font-display font-bold tracking-brand text-lg text-slate-800">Grafik NAV</h2>
-            <p v-if="navTrendPct !== null" class="text-xs mt-0.5 font-semibold" :class="navTrendPct >= 0 ? 'text-green-600' : 'text-red-500'">
-              {{ formatPercent(navTrendPct) }} ({{ activePeriodLabel }})
-            </p>
+            <h2 v-tumbuh class="h-section">Tentang produk ini</h2>
+            <p v-tumbuh="70" class="isi">{{ fund.description }}</p>
           </div>
-          <div class="flex flex-wrap gap-1.5">
-            <button
-              v-for="p in chartPeriods"
-              :key="p.value"
-              @click="selectPeriod(p.value)"
-              class="px-3 py-1 text-xs font-semibold rounded-xl transition-all"
-              :class="selectedPeriod === p.value ? 'bg-primary-600 text-white shadow-card' : 'text-slate-500 hover:bg-primary-50'"
-            >
-              {{ p.label }}
-            </button>
-          </div>
-        </div>
-
-        <!-- SVG line chart -->
-        <div v-if="navLoading" class="h-48 rounded-xl bg-slate-100 animate-pulse"></div>
-        <template v-else-if="chartPoints.length > 1">
-          <div class="relative h-48">
-            <svg class="w-full h-full" viewBox="0 0 400 120" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#E8762E" stop-opacity="0.18" />
-                  <stop offset="100%" stop-color="#E8762E" stop-opacity="0" />
-                </linearGradient>
-                <linearGradient id="chartLine" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#1D5191" />
-                  <stop offset="100%" stop-color="#E8762E" />
-                </linearGradient>
-              </defs>
-              <path :d="chartAreaPath" fill="url(#chartGrad)" />
-              <path :d="chartLinePath" fill="none" stroke="url(#chartLine)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
-            </svg>
-            <!-- Y-axis labels -->
-            <div class="absolute left-0 top-0 h-full flex flex-col justify-between pointer-events-none">
-              <span class="text-[11px] text-slate-400 bg-white/70 px-1 rounded">{{ formatNumber(maxChartVal) }}</span>
-              <span class="text-[11px] text-slate-400 bg-white/70 px-1 rounded">{{ formatNumber(minChartVal) }}</span>
-            </div>
-          </div>
-          <!-- X-axis range -->
-          <div class="flex justify-between mt-2 text-[11px] text-slate-400">
-            <span>{{ chartStartDate }}</span>
-            <span>{{ chartEndDate }}</span>
-          </div>
-        </template>
-        <!-- Fallback: trend list when not enough points -->
-        <div v-else-if="recentNavList.length" class="space-y-1">
-          <div v-for="(n, i) in recentNavList" :key="i" class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
-            <span class="text-sm text-slate-500">{{ formatDate(n.nav_date) }}</span>
-            <div class="flex items-center gap-3">
-              <span class="text-sm font-semibold text-slate-800">{{ formatIDR(n.nav_per_unit) }}</span>
-              <span v-if="n.nav_change_pct != null" class="text-xs font-semibold w-16 text-right" :class="n.nav_change_pct >= 0 ? 'text-green-600' : 'text-red-500'">
-                {{ formatPercent(n.nav_change_pct) }}
-              </span>
-            </div>
-          </div>
-        </div>
-        <div v-else class="h-32 flex items-center justify-center text-sm text-slate-400">
-          Data NAV belum tersedia
-        </div>
+          <dl>
+            <div v-for="(info, i) in fundInfo" :key="info.label" v-tumbuh="i * 40"><dt>{{ info.label }}</dt><dd class="angka">{{ info.value }}</dd></div>
+          </dl>
+        </section>
       </div>
 
-      <!-- Performance -->
-      <div class="bg-white rounded-card border border-slate-100 shadow-card p-6">
-        <h2 class="font-display font-bold tracking-brand text-lg text-slate-800 mb-5">Kinerja</h2>
-        <div class="grid grid-cols-3 gap-3">
-          <div v-for="perf in performanceData" :key="perf.label" class="rounded-2xl bg-brand-soft ring-1 ring-primary-50 p-4 text-center">
-            <p class="text-xs text-slate-500 mb-1">{{ perf.label }}</p>
-            <p class="text-base font-bold" :class="(perf.value ?? 0) >= 0 ? 'text-green-600' : 'text-red-500'">
-              {{ perf.value == null ? '-' : formatPercent(perf.value) }}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Fund info -->
-      <div class="bg-white rounded-card border border-slate-100 shadow-card p-6">
-        <h2 class="font-display font-bold tracking-brand text-lg text-slate-800 mb-5">Informasi Produk</h2>
-        <div class="space-y-1">
-          <div v-for="info in fundInfo" :key="info.label" class="flex justify-between gap-4 py-2.5 border-b border-slate-100 last:border-0">
-            <span class="text-sm text-slate-500 flex-shrink-0">{{ info.label }}</span>
-            <span class="text-sm font-semibold text-slate-800 text-right">{{ info.value }}</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Description -->
-      <div v-if="fund.description" class="bg-white rounded-card border border-slate-100 shadow-card p-6">
-        <h2 class="font-display font-bold tracking-brand text-lg text-slate-800 mb-3">Deskripsi</h2>
-        <p class="text-sm text-slate-600 leading-relaxed">{{ fund.description }}</p>
-      </div>
-
-      <!-- Action: Buy (public-aware) -->
-      <div class="sticky bottom-4 bg-white/90 backdrop-blur rounded-card p-3 border border-slate-100 shadow-card-hover">
-        <button
-          @click="handleBuy"
-          class="w-full py-3.5 rounded-xl font-bold text-sm bg-primary-600 text-white hover:bg-primary-700 hover:-translate-y-0.5 transition-all shadow-card"
-        >
-          Beli Reksa Dana
-        </button>
-        <p v-if="!authStore.token" class="text-center text-xs text-slate-400 mt-2">
-          Masuk untuk membeli
-        </p>
-      </div>
-    </div>
-
-    <!-- Not found / empty -->
-    <div v-else class="text-center py-16">
-      <div class="w-16 h-16 bg-primary-50 rounded-full flex items-center justify-center mx-auto mb-4">
-        <svg class="w-8 h-8 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      </div>
-      <p class="text-slate-600 font-medium">Produk tidak ditemukan</p>
-      <NuxtLink to="/produk" class="text-primary-600 text-sm font-medium hover:underline mt-2 block">
-        Kembali ke daftar reksa dana
-      </NuxtLink>
-    </div>
+      <div class="bilah"><button type="button" class="tombol" @click="handleBuy">{{ authStore.token ? 'Beli reksa dana ini' : 'Masuk untuk membeli' }}</button></div>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
-import { formatIDR, formatNumber, formatPercent } from '~/composables/useApi'
-
 definePageMeta({ layout: 'public' })
 
 const { get } = useApi()
@@ -261,50 +104,24 @@ const formatDate = (d?: string) => {
   return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-const formatAUM = (aum?: number) => {
-  if (!aum) return '-'
-  if (aum >= 1e12) return `Rp ${(aum / 1e12).toLocaleString('id-ID', { maximumFractionDigits: 1 })} T`
-  if (aum >= 1e9) return `Rp ${(aum / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 1 })} M`
-  if (aum >= 1e6) return `Rp ${(aum / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 })} Jt`
-  return formatIDR(aum)
-}
-
-// ---- Risk styling by risk_level ----
-const riskBadgeClass = computed(() => {
-  const r = fund.value?.risk_level || 0
-  if (r <= 2) return 'bg-green-50 text-green-700'
-  if (r === 3) return 'bg-amber-50 text-amber-700'
-  return 'bg-red-50 text-red-700'
-})
-const riskDotClass = computed(() => {
-  const r = fund.value?.risk_level || 0
-  if (r <= 2) return 'bg-green-500'
-  if (r === 3) return 'bg-amber-500'
-  return 'bg-red-500'
-})
-
 // ---- Performance ----
 const performanceData = computed(() => [
-  { label: 'YTD', value: fund.value?.performance_ytd ?? null },
-  { label: '1 Tahun', value: fund.value?.performance_1yr ?? null },
-  { label: '3 Tahun', value: fund.value?.performance_3yr ?? null },
+  { label: 'Sejak awal tahun', value: fund.value?.performance_ytd ?? null },
+  { label: '1 tahun', value: fund.value?.performance_1yr ?? null },
+  { label: '3 tahun', value: fund.value?.performance_3yr ?? null },
 ])
 
 // ---- Fund info table ----
 const fundInfo = computed(() => {
   const f = fund.value || {}
   return [
-    { label: 'Kode', value: f.fund_code || '-' },
-    { label: 'Jenis', value: f.fund_type_label || '-' },
-    { label: 'Profil Risiko', value: f.risk_label || '-' },
-    { label: 'Manajer Investasi', value: f.investment_manager || '-' },
-    { label: 'Bank Kustodian', value: f.custodian_bank || '-' },
-    { label: 'NAV/unit', value: `${formatIDR(f.nav_per_unit || 0)} (${formatDate(f.nav_date)})` },
-    { label: 'Dana Kelolaan (AUM)', value: formatAUM(f.total_aum) },
-    { label: 'Minimum Pembelian', value: formatIDR(f.min_subscription || 0) },
-    { label: 'Biaya Pengelolaan', value: `${f.management_fee ?? 0}%` },
-    { label: 'Biaya Pembelian', value: `${f.subscription_fee ?? 0}%` },
-    { label: 'Biaya Penjualan', value: `${f.redemption_fee ?? 0}%` },
+    { label: 'Kode', value: f.fund_code || 'Belum ada' },
+    { label: 'Manajer investasi', value: f.investment_manager || 'Belum ada' },
+    { label: 'Bank kustodian', value: f.custodian_bank || 'Belum ada' },
+    { label: 'Pembelian minimal', value: rupiah(f.min_subscription || 0) },
+    { label: 'Biaya pembelian, paling banyak', value: biaya(f.subscription_fee) },
+    { label: 'Biaya jual kembali, paling banyak', value: biaya(f.redemption_fee) },
+    { label: 'Biaya pengelolaan per tahun, paling banyak', value: biaya(f.management_fee) },
   ]
 })
 
@@ -312,18 +129,14 @@ const fundInfo = computed(() => {
 // NAV chart
 // ============================================================
 const chartPeriods = [
-  { value: '1m', label: '1B' },
-  { value: '3m', label: '3B' },
-  { value: '6m', label: '6B' },
-  { value: '1y', label: '1T' },
-  { value: '3y', label: '3T' },
+  { value: '1m', label: '1 bulan' },
+  { value: '3m', label: '3 bulan' },
+  { value: '6m', label: '6 bulan' },
+  { value: '1y', label: '1 tahun' },
 ]
-const selectedPeriod = ref('3m')
+const selectedPeriod = ref('1y')
 const navLoading = ref(false)
 const navHistory = ref<any[]>([])
-const navTrendPct = ref<number | null>(null)
-
-const activePeriodLabel = computed(() => chartPeriods.find(p => p.value === selectedPeriod.value)?.label || '')
 
 // recent_nav comes ordered newest-first from API; normalize oldest->newest for the chart
 const recentNavList = computed<any[]>(() => fund.value?.recent_nav ?? [])
@@ -346,22 +159,22 @@ const navSeries = computed(() => {
 
 const chartPoints = computed(() => navSeries.value)
 const chartVals = computed(() => chartPoints.value.map(p => p.value))
-const minChartVal = computed(() => (chartVals.value.length ? Math.min(...chartVals.value) : 0))
-const maxChartVal = computed(() => (chartVals.value.length ? Math.max(...chartVals.value) : 0))
 const chartStartDate = computed(() => (chartPoints.value.length ? formatDate(chartPoints.value[0].date) : ''))
 const chartEndDate = computed(() => (chartPoints.value.length ? formatDate(chartPoints.value[chartPoints.value.length - 1].date) : ''))
 
 const svgPoints = computed(() => {
   const data = chartVals.value
-  const w = 400
-  const h = 120
+  const w = 1000
+  const h = 300
   if (data.length < 2) return []
   const min = Math.min(...data)
   const max = Math.max(...data)
   const range = max - min || 1
   return data.map((v, i) => ({
     x: (i / (data.length - 1)) * w,
-    y: h - ((v - min) / range) * h * 0.9 - h * 0.05,
+    y: h - ((v - min) / range) * h * 0.62 - h * 0.08,
+    nilai: v,
+    tanggal: chartPoints.value[i].date,
   }))
 })
 
@@ -371,11 +184,20 @@ const chartLinePath = computed(() =>
 const chartAreaPath = computed(() => {
   if (!svgPoints.value.length) return ''
   const line = chartLinePath.value
-  return `${line} L400,120 L0,120 Z`
+  return `${line} L1000,300 L0,300 Z`
 })
+
+// Titik yang ditunjuk; bawaannya titik terakhir
+const titik = ref<number | null>(null)
+const titikTampil = computed(() => svgPoints.value[titik.value ?? svgPoints.value.length - 1] ?? svgPoints.value[svgPoints.value.length - 1])
+const tunjuk = (e: PointerEvent) => {
+  const kotak = (e.currentTarget as SVGElement).getBoundingClientRect()
+  titik.value = Math.round(Math.min(1, Math.max(0, (e.clientX - kotak.left) / kotak.width)) * (svgPoints.value.length - 1))
+}
 
 const selectPeriod = async (period: string) => {
   selectedPeriod.value = period
+  titik.value = null
   await loadNavHistory()
 }
 
@@ -387,18 +209,8 @@ const loadNavHistory = async () => {
       { period: selectedPeriod.value }
     )
     navHistory.value = res.data?.histories ?? []
-    navTrendPct.value = res.data?.performance_pct ?? null
   } catch {
-    // Fallback to recent_nav already embedded; compute trend from it
-    navHistory.value = []
-    const list = navSeries.value
-    if (list.length > 1) {
-      const start = list[0].value
-      const end = list[list.length - 1].value
-      navTrendPct.value = start ? ((end - start) / start) * 100 : null
-    } else {
-      navTrendPct.value = null
-    }
+    navHistory.value = [] // memakai recent_nav yang sudah ikut di data produk
   } finally {
     navLoading.value = false
   }
@@ -435,4 +247,61 @@ const loadFund = async () => {
 }
 
 onMounted(loadFund)
+
+useHead(() => ({ title: `${fund.value?.name ?? 'Reksa dana'} | Demo LiF` }))
 </script>
+
+<style scoped>
+.besar { min-height: 56px; padding: 0 32px; font-size: 18px; }
+.deret { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tunggu { padding-block: 48px 160px; display: grid; gap: 16px; }
+.tunggu span { height: 180px; background: var(--langit); border-radius: 6px; }
+.pesan { padding-block: 88px 160px; display: grid; gap: 18px; justify-items: start; }
+.kepala { background: var(--langit); overflow: hidden; }
+.kepala-isi { display: grid; grid-template-columns: 1fr clamp(320px, 36vw, 560px); gap: 40px; align-items: center; }
+.kepala-isi > div:first-child { padding-block: clamp(36px, 5vw, 80px); }
+.kembali { min-height: 44px; display: inline-flex; align-items: center; font-size: 17px; }
+h1 { font-weight: 500; font-size: clamp(40px, 5.6vw, 88px); line-height: 1; letter-spacing: -0.03em; margin: 12px 0 18px; }
+.kepala .deret { margin-top: 32px; gap: 16px 28px; }
+.bulat { aspect-ratio: 1; border-radius: 50%; background: var(--biji); color: var(--navy); display: grid; place-items: center; text-align: center; margin: 24px calc(var(--tepi) * -0.4) -12% 0; padding-bottom: 8%; }
+.bulat span { display: block; font-size: 17px; }
+.bulat b { display: block; font-weight: 500; font-size: clamp(36px, 3.9vw, 62px); line-height: 1.15; letter-spacing: -0.03em; }
+.kinerja { padding-block: clamp(56px, 7vw, 104px) 0; }
+.kinerja dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 28px; }
+dt { font-size: 16px; color: var(--teks-2); }
+.kinerja dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.kinerja dd { font-weight: 500; font-size: clamp(30px, 3.4vw, 54px); line-height: 1.15; letter-spacing: -0.03em; }
+.kinerja dd.kosong { font-size: 20px; letter-spacing: 0; padding-top: 10px; }
+.grafik { padding-block: clamp(56px, 7vw, 104px) 0; }
+.grafik-kepala { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px 40px; }
+.grafik-kepala .isi { margin-top: 10px; max-width: 62ch; }
+.kanvas { position: relative; height: clamp(260px, 32vw, 420px); margin-top: 28px; transition: opacity 0.2s; }
+.kanvas.muat { opacity: 0.45; }
+.kanvas svg { width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: crosshair; }
+.ujung { position: absolute; width: 20px; height: 20px; margin: -10px; border-radius: 50%; background: var(--biji); pointer-events: none; }
+.baca { position: absolute; top: 0; width: 180px; text-align: center; background: var(--navy); color: #fff; border-radius: 6px; padding: 8px 10px; font-size: 15px; line-height: 1.3; pointer-events: none; }
+.baca b { display: block; font-weight: 500; font-size: 18px; }
+.kosong-grafik { height: 100%; display: grid; place-items: center; background: var(--langit); border-radius: 6px; padding: 24px; text-align: center; }
+.sumbu { display: flex; justify-content: space-between; margin-top: 10px; font-size: 15px; color: var(--teks-2); }
+.rincian { display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px clamp(32px, 6vw, 110px); padding-block: clamp(56px, 7vw, 104px) var(--jeda); }
+.rincian .isi { margin-top: 18px; max-width: 60ch; }
+.rincian dl { display: grid; gap: 6px; align-content: start; }
+.rincian dl div { display: grid; grid-template-columns: 1fr 1.1fr; gap: 16px; background: var(--langit); border-radius: 6px; padding: 14px 20px; align-items: center; }
+.rincian dd { font-weight: 500; font-size: 17px; }
+.bilah { display: none; }
+@media (max-width: 900px) {
+  .kepala-isi { grid-template-columns: 1fr; gap: 0; }
+  .kepala-isi > div:first-child { padding-bottom: 12px; }
+  .bulat { width: 88%; justify-self: end; margin-bottom: -18%; padding-bottom: 12%; }
+  .kinerja dl { grid-template-columns: 1fr 1fr; }
+  .rincian { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .bilah { display: block; padding: 0 var(--tepi) 56px; }
+  .rincian { padding-bottom: 32px; }
+  .kinerja dl { gap: 20px 12px; }
+  .kinerja dd { font-size: 7vw; white-space: nowrap; }
+  .bilah .tombol { width: 100%; }
+  .rincian dl div { grid-template-columns: 1fr; gap: 2px; }
+}
+</style>

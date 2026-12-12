@@ -1,77 +1,47 @@
 <template>
-  <div class="max-w-6xl mx-auto px-4 py-8 lg:py-12">
-    <div class="mb-6">
-      <h1 class="text-3xl lg:text-4xl font-display font-bold tracking-brand text-slate-800">Bandingkan</h1>
-      <p class="text-slate-500 mt-2">Pilih hingga 3 untuk membandingkan performa dan karakteristiknya.</p>
-    </div>
+  <div>
+    <KepalaHalaman judul="Bandingkan produk" keterangan="Pilih sampai tiga reksa dana. Tabel menyusun imbal hasil, biaya, dan risikonya berdampingan." />
 
-    <!-- Tabs -->
-    <div class="inline-flex rounded-xl bg-slate-100 p-1 mb-6">
-      <button v-for="t in tabs" :key="t.key" @click="tab = t.key"
-        class="px-4 py-2 text-sm font-semibold rounded-lg transition"
-        :class="tab === t.key ? 'bg-white text-primary-700 shadow-sm' : 'text-slate-500'">
-        {{ t.label }}
-      </button>
-    </div>
+    <div class="wadah isi-halaman">
+      <div v-if="loading" class="tunggu" aria-busy="true"></div>
 
-    <div v-if="loading" class="h-64 rounded-card bg-slate-100 animate-pulse"></div>
-
-    <div v-else class="grid lg:grid-cols-3 gap-6">
-      <!-- Picker -->
-      <div class="lg:col-span-1">
-        <input v-model="search" type="text" placeholder="Cari…"
-          class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-primary-200" />
-        <div class="space-y-1.5 max-h-[28rem] overflow-y-auto pr-1">
-          <label v-for="item in filtered" :key="itemKey(item)"
-            class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition"
-            :class="isSelected(item) ? 'border-primary-300 bg-primary-50' : 'border-slate-100 hover:border-primary-200'">
-            <input type="checkbox" :checked="isSelected(item)" @change="toggle(item)"
-              class="rounded text-primary-600 focus:ring-primary-300" />
-            <div class="min-w-0">
-              <p class="text-sm font-semibold text-slate-700 truncate">{{ tab === 'funds' ? item.name : item.investment_manager }}</p>
-              <p class="text-xs text-slate-400 truncate">{{ tab === 'funds' ? item.investment_manager : (item.fund_count + ' produk') }}</p>
-            </div>
-          </label>
-        </div>
-        <p class="text-xs text-slate-400 mt-2">{{ selected.length }}/3 dipilih</p>
+      <div v-else-if="gagal" class="pesan">
+        <h2 class="judul-kecil">Data produk belum bisa dimuat</h2>
+        <button type="button" class="tombol" @click="load">Coba lagi</button>
       </div>
 
-      <!-- Comparison -->
-      <div class="lg:col-span-2">
-        <div v-if="!selected.length" class="h-full flex items-center justify-center text-center text-slate-400 border-2 border-dashed border-slate-200 rounded-card p-10">
-          Pilih item di kiri untuk mulai membandingkan.
+      <template v-else>
+        <div class="pilih" role="group" aria-label="Reksa dana yang dibandingkan">
+          <button v-for="f in funds" :key="f.id" type="button" class="pil" :aria-pressed="dipilih(f)" :disabled="!dipilih(f) && selected.length >= 3" @click="toggle(f)">{{ f.name }}</button>
+        </div>
+        <p class="kecil jumlah" aria-live="polite">{{ selected.length }} dari 3 dipilih{{ selected.length >= 3 ? '. Lepas satu untuk menggantinya.' : '.' }}</p>
+
+        <div v-if="!selected.length" class="pesan">
+          <h2 class="judul-kecil">Belum ada yang dipilih</h2>
+          <p class="isi">Ketuk nama reksa dana di atas untuk mulai membandingkan.</p>
         </div>
 
-        <div v-else class="overflow-x-auto bg-white rounded-card border border-slate-100 shadow-card">
-          <table class="w-full text-sm">
+        <div v-else class="tabel" :style="{ '--n': selected.length }">
+          <table class="angka">
             <thead>
-              <tr class="border-b border-slate-100">
-                <th class="text-left p-4 text-slate-400 font-medium w-40">Parameter</th>
-                <th v-for="s in selected" :key="itemKey(s)" class="text-left p-4 font-display font-bold text-slate-800">
-                  <div class="flex items-start justify-between gap-2">
-                    <span class="line-clamp-2">{{ tab === 'funds' ? s.name : s.investment_manager }}</span>
-                    <button @click="toggle(s)" class="text-slate-300 hover:text-red-400 shrink-0">✕</button>
-                  </div>
-                </th>
+              <tr>
+                <td></td>
+                <th v-for="s in selected" :key="s.id" scope="col"><NuxtLink :to="`/produk/${s.id}`">{{ s.name }}</NuxtLink></th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="row in rows" :key="row.label" class="border-b border-slate-50 last:border-0">
-                <td class="p-4 text-slate-400">{{ row.label }}</td>
-                <td v-for="s in selected" :key="itemKey(s) + row.label" class="p-4">
-                  <span v-if="!row.bar" class="font-semibold text-slate-700" :class="row.color?.(s)">{{ row.value(s) }}</span>
-                  <div v-else>
-                    <span class="font-semibold" :class="row.color?.(s)">{{ row.value(s) }}</span>
-                    <div class="mt-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                      <div class="h-full bg-brand-gradient rounded-full" :style="{ width: row.barWidth!(s) + '%' }"></div>
-                    </div>
-                  </div>
+              <tr v-for="row in rows" :key="row.label">
+                <th scope="row">{{ row.label }}</th>
+                <td v-for="s in selected" :key="s.id + row.label">
+                  <span v-if="row.bar" class="batang" aria-hidden="true"><i :class="{ minus: row.bar(s) < 0 }" :style="{ width: `${Math.abs(row.bar(s)) * 100}%` }"></i></span>
+                  {{ row.value(s) }}
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
-      </div>
+        <p class="kecil catatan">Biaya adalah batas tertinggi menurut prospektus. Kinerja masa lalu tidak menjamin hasil di masa depan.</p>
+      </template>
     </div>
   </div>
 </template>
@@ -80,79 +50,86 @@
 definePageMeta({ layout: 'public' })
 const { get } = useApi()
 
-const tabs = [
-  { key: 'funds', label: 'Reksa Dana' },
-  { key: 'managers', label: 'Manajer Investasi' },
-]
-const tab = ref<'funds' | 'managers'>('funds')
 const loading = ref(true)
-const search = ref('')
+const gagal = ref(false)
 const funds = ref<any[]>([])
-const managers = ref<any[]>([])
-const selectedFunds = ref<any[]>([])
-const selectedManagers = ref<any[]>([])
-
-const fundTypeLabel = (t: string) => ({
-  money_market: 'Pasar Uang', fixed_income: 'Pendapatan Tetap', balanced: 'Campuran',
-  equity: 'Saham', sharia: 'Syariah',
-}[t] || t)
-const riskLabel = (n: number) => ['', 'Rendah', 'Konservatif', 'Moderat', 'Agresif', 'Tinggi'][n] || '-'
+const selected = ref<any[]>([])
 
 const load = async () => {
   loading.value = true
+  gagal.value = false
   try {
-    const [f, m] = await Promise.all([
-      get<{ data: any[] }>('/products', { per_page: 100 }),
-      get<{ data: any[] }>('/products/managers'),
-    ])
-    funds.value = f.data || []
-    managers.value = m.data || []
+    funds.value = (await get<{ data: any[] }>('/products', { per_page: 100 })).data || []
+    // Langsung terisi dua produk supaya halaman tidak terbuka kosong
+    if (!selected.value.length) selected.value = ['LMM', 'LTFI'].map((k) => funds.value.find((f) => f.fund_code === k)).filter(Boolean)
+    if (!selected.value.length) selected.value = funds.value.slice(0, 2)
+  } catch {
+    gagal.value = true
   } finally {
     loading.value = false
   }
 }
 onMounted(load)
 
-const source = computed(() => (tab.value === 'funds' ? funds.value : managers.value))
-const selected = computed(() => (tab.value === 'funds' ? selectedFunds.value : selectedManagers.value))
-
-const itemKey = (i: any) => (tab.value === 'funds' ? i.id : i.investment_manager)
-const isSelected = (i: any) => selected.value.some((s) => itemKey(s) === itemKey(i))
-const toggle = (i: any) => {
-  const arr = tab.value === 'funds' ? selectedFunds : selectedManagers
-  const idx = arr.value.findIndex((s) => itemKey(s) === itemKey(i))
-  if (idx >= 0) arr.value.splice(idx, 1)
-  else if (arr.value.length < 3) arr.value.push(i)
+const dipilih = (f: any) => selected.value.some((s) => s.id === f.id)
+const toggle = (f: any) => {
+  if (dipilih(f)) selected.value = selected.value.filter((s) => s.id !== f.id)
+  else if (selected.value.length < 3) selected.value = [...selected.value, f]
 }
 
-const filtered = computed(() => {
-  const q = search.value.toLowerCase().trim()
-  if (!q) return source.value
-  return source.value.filter((i) =>
-    (tab.value === 'funds' ? `${i.name} ${i.investment_manager}` : i.investment_manager).toLowerCase().includes(q))
-})
+const terbesar = (kunci: string) => Math.max(0.01, ...selected.value.map((s) => Math.abs(Number(s[kunci]) || 0)))
+const maks = (n: number | string) => (Number(n) ? `paling banyak ${persen(n, false)}` : 'tidak ada')
 
-const maxPerf = computed(() => Math.max(1, ...selected.value.map((s: any) =>
-  Math.abs(Number(tab.value === 'funds' ? s.performance_1yr : s.avg_performance_1yr) || 0))))
-const maxAum = computed(() => Math.max(1, ...selected.value.map((s: any) => Number(s.total_aum) || 0)))
-
-const perfColor = (v: number) => (v >= 0 ? 'text-emerald-600' : 'text-red-500')
-
-const fundRows = [
-  { label: 'Jenis', value: (s: any) => fundTypeLabel(s.fund_type) },
-  { label: 'NAV / Unit', value: (s: any) => formatNumber(Number(s.nav_per_unit)) },
-  { label: 'AUM', value: (s: any) => formatIDR(Number(s.total_aum)), bar: true, barWidth: (s: any) => (Number(s.total_aum) / maxAum.value) * 100 },
-  { label: 'Return 1 Thn', value: (s: any) => formatPercent(Number(s.performance_1yr) || 0), color: (s: any) => perfColor(Number(s.performance_1yr) || 0), bar: true, barWidth: (s: any) => (Math.abs(Number(s.performance_1yr) || 0) / maxPerf.value) * 100 },
-  { label: 'Return YTD', value: (s: any) => formatPercent(Number(s.performance_ytd) || 0), color: (s: any) => perfColor(Number(s.performance_ytd) || 0) },
-  { label: 'Profil Risiko', value: (s: any) => riskLabel(Number(s.risk_level)) },
+const rows: { label: string; value: (s: any) => string; bar?: (s: any) => number }[] = [
+  { label: 'Jenis', value: (s) => s.fund_type_label },
+  { label: 'Risiko', value: (s) => s.risk_label.replace(' - ', ' ke ') },
+  { label: 'NAB per unit', value: (s) => nab(s.nav_per_unit) },
+  { label: 'Imbal hasil 1 tahun', value: (s) => persen(s.performance_1yr), bar: (s) => (Number(s.performance_1yr) || 0) / terbesar('performance_1yr') },
+  { label: 'Sejak awal tahun', value: (s) => persen(s.performance_ytd), bar: (s) => (Number(s.performance_ytd) || 0) / terbesar('performance_ytd') },
+  { label: 'Imbal hasil 3 tahun', value: (s) => persen(s.performance_3yr) },
+  { label: 'Dana kelolaan', value: (s) => miliar(Number(s.total_aum)), bar: (s) => Number(s.total_aum) / terbesar('total_aum') },
+  { label: 'Pembelian minimal', value: (s) => rupiah(Number(s.min_subscription)) },
+  { label: 'Biaya pembelian', value: (s) => maks(s.subscription_fee) },
+  { label: 'Biaya jual kembali', value: (s) => maks(s.redemption_fee) },
+  { label: 'Biaya pengelolaan per tahun', value: (s) => maks(s.management_fee) },
+  { label: 'Bank kustodian', value: (s) => s.custodian_bank },
 ]
-const managerRows = [
-  { label: 'Jumlah Produk', value: (s: any) => `${s.fund_count} produk` },
-  { label: 'Total AUM', value: (s: any) => formatIDR(Number(s.total_aum)), bar: true, barWidth: (s: any) => (Number(s.total_aum) / maxAum.value) * 100 },
-  { label: 'Rata-rata Return 1 Thn', value: (s: any) => formatPercent(Number(s.avg_performance_1yr) || 0), color: (s: any) => perfColor(Number(s.avg_performance_1yr) || 0), bar: true, barWidth: (s: any) => (Math.abs(Number(s.avg_performance_1yr) || 0) / maxPerf.value) * 100 },
-  { label: 'Rentang Risiko', value: (s: any) => `${riskLabel(Number(s.min_risk_level))} – ${riskLabel(Number(s.max_risk_level))}` },
-]
-const rows = computed<any[]>(() => (tab.value === 'funds' ? fundRows : managerRows))
 
-useHead({ title: 'Bandingkan — LiF' })
+useHead({ title: 'Bandingkan produk | Demo LiF' })
 </script>
+
+<style scoped>
+.isi-halaman { padding-block: clamp(32px, 4vw, 64px) var(--jeda); }
+.tunggu { height: 620px; background: var(--langit); border-radius: 6px; }
+.pilih { display: flex; flex-wrap: wrap; gap: 8px; }
+.pilih .pil { min-height: 52px; padding: 0 24px; font-size: 18px; }
+.pilih .pil:disabled { opacity: 0.5; cursor: not-allowed; }
+.jumlah { margin: 12px 0 24px; color: var(--teks-2); }
+.pesan { min-height: 260px; display: grid; gap: 12px; align-content: center; justify-items: start; }
+.tabel { overflow-x: auto; }
+table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 6px; min-width: calc(220px + var(--n) * 170px); }
+th, td { text-align: left; font-weight: 400; padding: 16px 24px; font-size: 19px; line-height: 1.3; vertical-align: middle; }
+thead td, tbody th { width: 260px; }
+thead th { font-weight: 500; font-size: clamp(22px, 2.2vw, 34px); letter-spacing: -0.02em; line-height: 1.1; vertical-align: bottom; padding-bottom: 18px; }
+thead a:hover { color: var(--biru); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+tbody tr > * { background: var(--langit); }
+tbody th { font-size: 17px; border-radius: 6px 0 0 6px; }
+tbody tr > :last-child { border-radius: 0 6px 6px 0; }
+tbody td { font-weight: 500; }
+.batang { display: block; height: 10px; margin-bottom: 8px; border-radius: 999px; background: #d3dfec; }
+.batang i { display: block; height: 100%; min-width: 10px; border-radius: 999px; background: var(--biru); transition: width 0.5s var(--ease); }
+.batang i.minus { background: #b42318; }
+.catatan { margin-top: 14px; color: var(--teks-2); }
+@media (max-width: 760px) {
+  .pilih .pil { width: 100%; justify-content: flex-start; }
+  table { min-width: 0; display: block; }
+  thead, tbody { display: block; }
+  thead tr, tbody tr { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px 12px; }
+  thead td { display: none; }
+  thead th { padding: 0 0 8px; font-size: 18px; }
+  tbody tr { background: var(--langit); border-radius: 6px; padding: 12px; margin-top: 6px; }
+  tbody tr > * { background: none; padding: 0; }
+  tbody th { grid-column: 1 / -1; width: auto; font-size: 15px; color: var(--teks-2); }
+  tbody td { font-size: 16px; align-self: end; overflow-wrap: anywhere; }
+}
+</style>

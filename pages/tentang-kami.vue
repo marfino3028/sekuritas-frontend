@@ -1,100 +1,52 @@
 <template>
   <div>
-    <!-- Banner foto + overlay 60% (pola subhalaman LiF) -->
-    <section class="relative h-[360px] lg:h-[480px] overflow-hidden">
-      <img src="/images/lif/banner/about-us.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" />
-      <div class="absolute inset-0 bg-hero-fade"></div>
-      <div class="relative h-full flex flex-col items-center justify-center text-center px-4 text-white">
-        <p class="text-sm lg:text-base font-bold uppercase tracking-brand text-accent-500 mb-3">LiF Manajemen Investasi</p>
-        <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold tracking-[1.5px]">Tentang Kami</h1>
-      </div>
+    <KepalaHalaman judul="Tentang LiF" keterangan="Manajer investasi berizin OJK. Didirikan lembaga keuangan dan tokoh masyarakat pada 1994 dengan nama PT Biji Sesawi Finansial dan Sekuritas."
+      gambar="/images/sesawi/biji-sesawi.webp" alt="Biji sesawi cokelat dalam mangkuk, dilihat dari dekat" />
+
+    <section class="wadah riwayat" aria-labelledby="judul-riwayat">
+      <h2 id="judul-riwayat" v-tumbuh class="judul">Tiga nama, satu perusahaan</h2>
+      <ol>
+        <li v-for="(t, i) in timeline" :key="t.year" v-tumbuh="i * 80">
+          <b class="angka">{{ t.year }}</b>
+          <div><h3 class="judul-kecil">{{ t.title }}</h3><p class="isi">{{ t.text }}</p></div>
+        </li>
+      </ol>
     </section>
 
-    <!-- Sejarah singkat + timeline -->
-    <section class="py-16 lg:py-20">
-      <div class="max-w-container mx-auto px-4 md:px-5 lg:px-6">
-        <div class="text-center max-w-3xl mx-auto mb-12">
-          <h2 class="h-section !text-primary-500 mb-4">Sejarah Singkat</h2>
-          <p class="p-section">
-            PT LiF Manajemen Investasi didirikan oleh lembaga keuangan dan tokoh masyarakat, serta mendapatkan izin dari
-            Otoritas Jasa Keuangan (OJK) sebagai Manajer Investasi untuk pengelolaan produk investasi di pasar modal.
-          </p>
+    <section class="misi">
+      <div class="wadah">
+        <div>
+          <h2 v-tumbuh class="judul">Visi</h2>
+          <p v-tumbuh="80" class="besar">Menjadikan PT LiF Manajemen Investasi pengelola dana yang terpercaya dan profesional.</p>
         </div>
-        <div class="relative grid md:grid-cols-4 gap-8">
-          <div class="hidden md:block absolute top-[7px] left-0 right-0 h-0.5 bg-accent-200"></div>
-          <div v-for="t in timeline" :key="t.year" class="relative">
-            <span class="relative block w-4 h-4 rounded-full bg-accent-500 mb-5"></span>
-            <p class="text-xl font-bold text-accent-500">{{ t.year }}</p>
-            <p class="font-semibold uppercase text-accent-500 mb-2">{{ t.title }}</p>
-            <p class="text-sm leading-relaxed text-ink">{{ t.text }}</p>
-          </div>
+        <div>
+          <h2 v-tumbuh class="judul">Misi</h2>
+          <ul><li v-for="(m, i) in missions" :key="m" v-tumbuh="i * 60" class="isi">{{ m }}</li></ul>
         </div>
       </div>
     </section>
 
-    <!-- Visi & Misi -->
-    <section class="py-16 lg:py-20 bg-surface-soft">
-      <div class="max-w-container mx-auto px-4 md:px-5 lg:px-6 space-y-16">
-        <div class="grid md:grid-cols-2 gap-10 items-center">
-          <div>
-            <h2 class="h-section mb-4">Visi Kami</h2>
-            <p class="p-section">Menjadikan PT LiF Manajemen Investasi Pengelola Dana yang terpercaya dan profesional.</p>
-          </div>
-          <img src="/images/lif/banner/vision.jpg" alt="Visi PT LiF Manajemen Investasi" class="w-full rounded-card object-cover" />
-        </div>
-        <div class="grid md:grid-cols-2 gap-10 items-center">
-          <img src="/images/lif/banner/mission.jpg" alt="Misi PT LiF Manajemen Investasi" class="w-full rounded-card object-cover md:order-first order-last" />
-          <div>
-            <h2 class="h-section mb-6">Misi Kami</h2>
-            <ul class="grid sm:grid-cols-2 gap-5">
-              <li v-for="m in missions" :key="m" class="flex gap-3 text-ink leading-relaxed">
-                <svg class="w-6 h-6 shrink-0 text-primary-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path stroke-linecap="round" stroke-linejoin="round" d="M8 12l3 3 5-6" /></svg>
-                {{ m }}
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Manajemen -->
-    <section class="py-16 lg:py-20">
-      <div class="max-w-container mx-auto px-4 md:px-5 lg:px-6">
-        <div class="text-center max-w-3xl mx-auto mb-12">
-          <h2 class="h-section mb-4">Manajemen</h2>
-          <p class="p-section">
-            PT LiF Manajemen Investasi, sekarang dikelola oleh tim yang terdiri dari individu-individu berpengalaman dan
-            berkomitmen, dengan struktur manajemen yang jelas.
-          </p>
-        </div>
-        <div class="space-y-14">
-          <div v-for="(p, i) in management" :key="p.name" class="grid md:grid-cols-12 gap-8 items-center">
-            <div class="md:col-span-4 flex justify-center" :class="i % 2 ? 'md:order-last' : ''">
-              <div class="w-56 h-56 rounded-full bg-primary-500 overflow-hidden flex items-end justify-center">
-                <img :src="p.photo" :alt="p.name" class="w-48 object-contain" />
-              </div>
-            </div>
-            <div class="md:col-span-8">
-              <h3 class="text-2xl lg:text-4xl font-bold text-black">{{ p.name }}</h3>
-              <p class="text-lg lg:text-xl font-light italic text-black mb-4">{{ p.position }}</p>
-              <p class="leading-relaxed tracking-brand text-ink">{{ p.bio }}</p>
-            </div>
-          </div>
-        </div>
-      </div>
+    <section class="wadah pengurus" aria-labelledby="judul-pengurus">
+      <h2 id="judul-pengurus" v-tumbuh class="judul">Komisaris dan direksi</h2>
+      <ul>
+        <li v-for="(p, i) in management" :key="p.name" v-tumbuh="(i % 2) * 90">
+          <img :src="p.photo" :alt="p.name" width="326" height="349" loading="lazy" />
+          <div><h3 class="judul-kecil">{{ p.name }}</h3><p class="jabatan">{{ p.position }}</p><p class="isi">{{ p.bio }}</p></div>
+        </li>
+      </ul>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
 definePageMeta({ layout: 'public' })
-useHead({ title: 'Tentang Kami — PT LiF Manajemen Investasi' })
+useHead({ title: 'Tentang LiF | Demo LiF' })
 
 const timeline = [
-  { year: '1994', title: 'Pendirian', text: 'PT Biji Sesawi Finansial dan Sekuritas disingkat dengan nama PT Jisawi Finas yang didirikan pada tahun 1994. Pendirian perusahaan ini dipelopori oleh beberapa dana pensiun dan tokoh-tokoh Kristiani.' },
-  { year: '1995', title: 'Izin Manajer Investasi', text: 'Mendapatkan izin usaha sebagai Manajer Investasi berdasarkan Surat Keputusan Ketua BAPEPAM No. 02/PM-MI/1995 tanggal 12 April 1995.' },
-  { year: '2016', title: 'Perubahan Pemegang Saham', text: 'Pada tahun 2016, masuk pemegang saham pengendali baru, yaitu PT Corpus Prima Mandiri, sehingga perusahaan berganti nama menjadi PT Corpus Kapital Manajemen.' },
-  { year: '2023', title: 'Perubahan Pemegang Saham', text: 'Pada tahun 2023, Bapak Oki Widjaja mengambil alih saham PT Corpus Prima Mandiri sehingga menjadi Pemegang Saham Pengendali. Pada tahun 2024, nama perusahaan berubah menjadi PT LiF Manajemen Investasi.' },
+  { year: '1994', title: 'PT Biji Sesawi Finansial dan Sekuritas', text: 'PT Biji Sesawi Finansial dan Sekuritas disingkat dengan nama PT Jisawi Finas yang didirikan pada tahun 1994. Pendirian perusahaan ini dipelopori oleh beberapa dana pensiun dan tokoh-tokoh Kristiani.' },
+  { year: '1995', title: 'Izin manajer investasi', text: 'Mendapatkan izin usaha sebagai Manajer Investasi berdasarkan Surat Keputusan Ketua BAPEPAM No. 02/PM-MI/1995 tanggal 12 April 1995.' },
+  { year: '2016', title: 'PT Corpus Kapital Manajemen', text: 'Pada tahun 2016, masuk pemegang saham pengendali baru, yaitu PT Corpus Prima Mandiri, sehingga perusahaan berganti nama menjadi PT Corpus Kapital Manajemen.' },
+  { year: '2023', title: 'Menuju PT LiF Manajemen Investasi', text: 'Pada tahun 2023, Bapak Oki Widjaja mengambil alih saham PT Corpus Prima Mandiri sehingga menjadi Pemegang Saham Pengendali. Pada tahun 2024, nama perusahaan berubah menjadi PT LiF Manajemen Investasi.' },
 ]
 
 const missions = [
@@ -111,3 +63,34 @@ const management = [
   { name: 'Rofinus Pardede', position: 'Direktur', photo: '/images/lif/manajemen/rofinus.png', bio: 'Beliau meraih gelar Sarjana Akuntansi dari Universitas Advent Indonesia (UNAI) Bandung dan MBA dari Philippine Christian University (PCU) Manila. Saat ini menjabat sebagai Direktur PT LiF Manajemen Investasi, dan sebelumnya bekerja di PT Inter Pacific Securities, PT GK Goh Ometraco, PT Mutual International Finance Corporation (MIFC).' },
 ]
 </script>
+
+<style scoped>
+.riwayat { padding-block: var(--jeda); display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 40px clamp(32px, 6vw, 110px); align-items: start; }
+.riwayat .judul { position: sticky; top: 120px; max-width: 9em; }
+.riwayat ol { display: grid; gap: 44px; }
+.riwayat li { display: grid; grid-template-columns: clamp(96px, 11vw, 190px) 1fr; gap: 20px; }
+.riwayat b { font-weight: 500; font-size: clamp(34px, 4vw, 64px); line-height: 0.9; letter-spacing: -0.03em; color: var(--biru); }
+.riwayat .isi { margin-top: 8px; max-width: 58ch; }
+.misi { background: var(--biru); color: #fff; }
+.misi .judul { color: #fff; }
+.misi .wadah { padding-block: var(--jeda); display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px clamp(32px, 6vw, 110px); }
+.besar { margin-top: 28px; font-size: clamp(24px, 2.2vw, 34px); line-height: 1.25; letter-spacing: -0.015em; max-width: 20em; }
+.misi ul { margin-top: 28px; display: grid; gap: 18px; }
+.misi li { color: #fff; font-size: 19px; display: grid; grid-template-columns: 18px 1fr; gap: 16px; }
+.misi li::before { content: ''; width: 18px; height: 18px; margin-top: 5px; border-radius: 50%; background: var(--biji); }
+.pengurus { padding-block: var(--jeda); }
+.pengurus ul { margin-top: clamp(36px, 4.5vw, 72px); display: grid; grid-template-columns: 1fr 1fr; gap: 64px clamp(32px, 5vw, 88px); }
+.pengurus li { display: grid; grid-template-columns: clamp(120px, 13vw, 200px) 1fr; gap: 28px; align-items: start; }
+.pengurus img { width: 100%; height: auto; aspect-ratio: 326 / 349; object-fit: cover; object-position: top; }
+.jabatan { font-size: 17px; color: var(--biru); margin: 2px 0 12px; }
+.pengurus .isi { font-size: 16px; }
+@media (max-width: 1000px) {
+  .riwayat, .misi .wadah, .pengurus ul { grid-template-columns: 1fr; }
+  .riwayat .judul { position: static; }
+}
+@media (max-width: 560px) {
+  .riwayat li { grid-template-columns: 1fr; gap: 10px; }
+  .pengurus li { grid-template-columns: 1fr; gap: 16px; }
+  .pengurus img { width: 168px; }
+}
+</style>

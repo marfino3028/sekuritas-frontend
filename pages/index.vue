@@ -1,394 +1,629 @@
 <template>
-  <div>
-    <!-- ================= HERO CAROUSEL (gaya LiF: banner penuh, panah bulat, titik) ================= -->
-    <section class="relative bg-primary-900 overflow-hidden h-[660px] sm:h-[520px] lg:h-auto lg:aspect-[2.9/1] lg:max-h-[600px]">
-      <div v-for="(s, i) in slides" :key="s.key" class="absolute inset-0 transition-opacity duration-700"
-        :class="i === slide ? 'opacity-100 z-10' : 'opacity-0 z-0'">
-        <!-- Slide brand: foto + teks HTML + CTA buka rekening -->
-        <template v-if="s.key === 'brand'">
-          <img src="/images/lif/banner/about-us.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" />
-          <div class="absolute inset-0 bg-hero-tint"></div>
-          <div class="relative h-full max-w-container mx-auto px-6 lg:px-16 pb-14 lg:pb-0 flex items-center">
-            <div class="max-w-2xl text-white">
-              <p class="text-sm lg:text-base font-bold uppercase tracking-brand text-accent-500 mb-4">PT LiF Manajemen Investasi</p>
-              <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight tracking-[1.5px] mb-5">Invest for Your Future LiFe</h1>
-              <p class="text-base lg:text-lg leading-relaxed tracking-brand text-white/85 mb-8 max-w-xl">
-                Manajer Investasi pengelola reksa dana yang berkomitmen membangun masa depan finansial yang optimal sesuai
-                dengan tujuan dan kebutuhan Anda. Kini buka rekening reksa dana cukup dari ponsel — verifikasi e-KTP &amp;
-                wajah otomatis, tanpa datang ke kantor.
-              </p>
-              <div class="flex flex-col sm:flex-row gap-3">
-                <NuxtLink to="/register" class="btn-primary">Buka Rekening Online</NuxtLink>
-                <NuxtLink to="/produk" class="btn-secondary">Lihat Produk</NuxtLink>
-              </div>
-            </div>
+  <div class="beranda">
+    <!-- ===== Layar pertama: biji sesawi (titik "i" logo) yang tumbuh ===== -->
+    <section class="depan">
+      <div class="wadah depan-isi">
+        <div class="depan-teks">
+          <h1><span class="baris-judul"><span>Reksa dana,</span></span> <span class="baris-judul"><span>mulai {{ rupiah(minimal) }}</span></span></h1>
+          <p class="pengantar">
+            PT LiF Manajemen Investasi mengelola empat reksa dana. Buka rekening dari ponsel dengan e-KTP dan swafoto,
+            tanpa datang ke kantor.
+          </p>
+          <div class="depan-aksi">
+            <NuxtLink to="/register" class="tombol besar">Buka rekening</NuxtLink>
+            <a href="#nab" class="taut">Lihat NAB keempat produk</a>
           </div>
-        </template>
-        <!-- Slide gambar asli situs LiF -->
-        <a v-else :href="s.href" class="block w-full h-full bg-[#EAF1FB]">
-          <img :src="s.image" :alt="s.alt" class="w-full h-full object-contain lg:object-cover" />
-        </a>
-      </div>
-
-      <button class="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/40 hover:bg-white/60 hidden sm:grid place-items-center text-white"
-        aria-label="Sebelumnya" @click="go(-1)">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6" /></svg>
-      </button>
-      <button class="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/40 hover:bg-white/60 hidden sm:grid place-items-center text-white"
-        aria-label="Berikutnya" @click="go(1)">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6" /></svg>
-      </button>
-      <div class="absolute bottom-16 lg:bottom-14 left-1/2 -translate-x-1/2 z-20 flex gap-2">
-        <button v-for="(s, i) in slides" :key="s.key" class="w-2.5 h-2.5 rounded-full transition-colors"
-          :class="i === slide ? 'bg-white' : 'bg-white/50'" :aria-label="`Slide ${i + 1}`" @click="slide = i" />
-      </div>
-    </section>
-
-    <!-- ================= WIDGET NAB (menumpuk ke hero) ================= -->
-    <section class="relative z-20 -mt-11 px-4">
-      <div class="max-w-screen-lg mx-auto bg-white rounded-strip shadow-strip border border-surface-soft pt-3 pb-8 relative">
-        <p class="text-center text-xs text-ink-muted mb-3">As of {{ navDate }}</p>
-        <div class="grid grid-cols-2 md:grid-cols-4">
-          <NuxtLink v-for="(f, i) in funds" :key="f.id" :to="`/produk/${f.id}`"
-            class="px-3 py-3 text-center hover:bg-surface-soft transition-colors"
-            :class="i > 0 ? 'md:border-l border-gray-200' : ''">
-            <p class="flex items-center justify-center gap-3 text-sm font-semibold">
-              <span class="text-primary-500">Rp{{ formatNab(f.nav_per_unit) }}</span>
-              <span v-if="f.nav_change_pct !== null" class="flex items-center gap-0.5" :class="f.nav_change_pct >= 0 ? 'text-up' : 'text-[#E51E1E]'">
-                <svg class="w-3 h-3" :class="f.nav_change_pct >= 0 ? '' : 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m-6 6l6-6 6 6" /></svg>
-                {{ f.nav_change_pct.toFixed(2) }}%
-              </span>
-            </p>
-            <p class="mt-2 text-sm lg:text-base text-black tracking-brand">{{ shortName(f.name) }}</p>
-          </NuxtLink>
+          <dl v-if="daftar.length" class="ringkas angka">
+            <div v-for="f in daftar" :key="f.id"><dt>{{ f.name.replace(/^LiF /, '') }}</dt><dd>{{ nab(f.nav_per_unit) }}</dd></div>
+          </dl>
         </div>
-        <NuxtLink to="/produk" aria-label="Lihat semua NAB"
-          class="absolute left-1/2 -translate-x-1/2 -bottom-6 w-12 h-12 rounded-full bg-primary-500 hover:bg-primary-600 text-white grid place-items-center">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" /></svg>
-        </NuxtLink>
       </div>
+      <figure class="biji">
+        <span class="bulat" aria-hidden="true"></span>
+        <img src="/images/sesawi/sesawi-hitam.webp" width="1100" height="1817" fetchpriority="high"
+          alt="Gambar botani tanaman sesawi hitam dari tahun 1828: batang, daun, dan bunga kuning di pucuknya" />
+        <figcaption>Sesawi hitam. Saat berdiri pada 1994, perusahaan ini bernama PT&nbsp;Biji&nbsp;Sesawi.</figcaption>
+      </figure>
     </section>
 
-    <!-- ================= WHY CHOOSE US ================= -->
-    <section class="py-16 lg:py-20">
-      <div class="max-w-container mx-auto px-4 md:px-5 lg:px-6 text-center">
-        <h2 class="eyebrow">Why Choose Us</h2>
-        <p class="h-section mt-2.5 mb-10 lg:mb-14">Layanan Kami Yang Luar Biasa</p>
-        <div class="grid md:grid-cols-3 gap-10">
-          <div v-for="v in values" :key="v.title">
-            <img :src="v.icon" :alt="v.title" class="w-20 h-20 mx-auto mb-5 object-contain" />
-            <h3 class="text-base lg:text-xl font-bold text-black mb-3">{{ v.title }}</h3>
-            <p class="leading-relaxed tracking-brand text-ink">{{ v.text }}</p>
+    <!-- ===== NAB ===== -->
+    <section id="nab" class="nab">
+      <div class="wadah">
+        <div class="kepala-bagian">
+          <h2 v-tumbuh class="judul">NAB keempat reksa dana</h2>
+          <p v-tumbuh="80" class="isi">Per unit, {{ tanggalNab || 'memuat tanggal' }}. Luas lingkaran sebanding dengan dana kelolaan.</p>
+        </div>
+
+        <div v-if="gagal" class="isi gagal">
+          Data NAB belum bisa dimuat. <button type="button" class="taut" @click="muat">Coba lagi</button>
+        </div>
+        <div v-else class="nab-isi">
+          <ul class="produk" @mouseleave="sorot = null">
+            <li v-for="(f, i) in daftar" :key="f.id" v-tumbuh="i * 80">
+              <NuxtLink :to="`/produk/${f.id}`" :class="{ aktif: f.id === terpilih?.id }" @mouseenter="sorot = f.id" @focus="sorot = f.id">
+                <span class="titik"><i :style="{ width: `${garisTengah(f.total_aum, aumTerbesar) * 100}%` }"></i></span>
+                <span class="nama"><b>{{ f.name }}</b><small>{{ f.fund_type_label }}, risiko {{ f.risk_label.toLowerCase().replace(' - ', ' ke ') }}</small></span>
+                <span class="nilai angka"><b>{{ nab(f.nav_per_unit) }}</b><small>{{ persen(f.performance_1yr) }} dalam 1 tahun</small></span>
+              </NuxtLink>
+            </li>
+            <template v-if="!daftar.length"><li v-for="i in 4" :key="`k${i}`" class="kosong" aria-hidden="true"></li></template>
+          </ul>
+
+          <div v-if="terpilih" class="lensa" aria-hidden="true">
+            <Transition name="ganti" mode="out-in">
+              <div :key="terpilih.id">
+                <p class="lensa-nama">{{ terpilih.name }}</p>
+                <p class="lensa-angka angka">{{ miliar(terpilih.total_aum) }}</p>
+                <p>dana kelolaan</p>
+                <dl class="angka">
+                  <div><dt>Perubahan harian</dt><dd>{{ persen(terpilih.nav_change_pct) }}</dd></div>
+                  <div><dt>Sejak awal tahun</dt><dd>{{ persen(terpilih.performance_ytd) }}</dd></div>
+                  <div><dt>Pembelian minimal</dt><dd>{{ rupiah(terpilih.min_subscription) }}</dd></div>
+                </dl>
+                <p class="lensa-bank">Disimpan di {{ bank(terpilih.custodian_bank) }}</p>
+              </div>
+            </Transition>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= OUR PRODUCTS ================= -->
-    <section class="py-16 lg:py-20 bg-surface-soft">
-      <div class="max-w-container mx-auto px-4 md:px-5 lg:px-6">
-        <div class="text-center mb-10 lg:mb-12">
-          <h2 class="eyebrow">Our Products</h2>
-          <p class="h-section mt-2.5">Produk Unggulan Kami</p>
-        </div>
-        <div class="grid md:grid-cols-2 gap-5 lg:gap-6">
-          <NuxtLink v-for="f in funds" :key="f.id" :to="`/produk/${f.id}`"
-            class="group relative h-48 lg:h-64 rounded-card overflow-hidden">
-            <img :src="fundImage(f.fund_code)" :alt="f.name" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-in-out group-hover:scale-105" />
-            <div class="absolute inset-0 bg-black/30"></div>
-            <div class="relative h-full p-6 lg:p-8 flex flex-col justify-between text-white">
-              <div>
-                <p class="text-xs lg:text-sm font-bold uppercase tracking-brand text-accent-500 mb-1">{{ f.fund_type_label }}</p>
-                <h3 class="text-xl lg:text-3xl font-bold uppercase tracking-[0.75px]">{{ f.name }}</h3>
-              </div>
-              <div class="flex items-end justify-between gap-4">
-                <span class="inline-flex items-center gap-2 text-xs lg:text-sm font-bold uppercase">
-                  View Detail
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path stroke-linecap="round" stroke-linejoin="round" d="M11 9l3 3-3 3" /></svg>
-                </span>
-                <span class="text-right">
-                  <span class="block text-[11px] text-white/75">NAB/Unit</span>
-                  <span class="font-bold">Rp{{ formatNab(f.nav_per_unit) }}</span>
-                </span>
-              </div>
-            </div>
-          </NuxtLink>
-        </div>
-      </div>
-    </section>
+    <!-- ===== Simulasi ===== -->
+    <section id="simulasi" class="simulasi">
+      <div class="wadah sim-isi">
+        <div class="sim-kiri">
+          <h2 v-tumbuh class="judul">Hitung perkiraan hasilnya</h2>
 
-    <!-- ================= BUKA REKENING ONLINE (eKYC AI) ================= -->
-    <section class="py-16 lg:py-20">
-      <div class="max-w-container mx-auto px-4 md:px-5 lg:px-6">
-        <div class="grid lg:grid-cols-12 gap-10 items-center">
-          <div class="lg:col-span-5">
-            <h2 class="eyebrow">Pembukaan Rekening Online</h2>
-            <p class="h-section mt-2.5 mb-5">Cukup 10 Menit, Tanpa Tatap Muka</p>
-            <p class="p-section mb-8">
-              Data e-KTP terbaca otomatis, wajah Anda dicocokkan dengan foto KTP, dan dokumen ditandatangani
-              secara digital. Tim kami memverifikasi, lalu rekening reksa dana LiF Anda aktif dan siap bertransaksi.
-            </p>
-            <NuxtLink to="/register" class="btn-primary">Mulai Buka Rekening</NuxtLink>
+          <div v-tumbuh="80" class="sim-baris" role="group" aria-label="Cara menabung">
+            <button v-for="m in cara" :key="m.kunci" type="button" class="pil" :aria-pressed="sim.cara === m.kunci" @click="sim.cara = m.kunci">{{ m.label }}</button>
           </div>
-          <div class="lg:col-span-7 grid sm:grid-cols-2 gap-4">
-            <div v-for="(s, i) in openSteps" :key="s.title" class="bg-white rounded-card border border-gray-200 shadow-card p-6">
-              <div class="flex items-center gap-3 mb-4">
-                <span class="w-10 h-10 rounded-full bg-primary-500 text-white font-bold grid place-items-center">{{ i + 1 }}</span>
-                <span class="text-xs font-bold uppercase tracking-brand text-accent-500">{{ s.tag }}</span>
-              </div>
-              <h3 class="text-lg font-bold text-black mb-1.5">{{ s.title }}</h3>
-              <p class="text-sm leading-relaxed text-ink">{{ s.desc }}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- ================= SIMULASI INVESTASI ================= -->
-    <section id="simulasi" class="py-16 lg:py-20 bg-surface-soft scroll-mt-40">
-      <div class="max-w-container mx-auto px-4 md:px-5 lg:px-6">
-        <div class="text-center mb-10">
-          <h2 class="eyebrow">Simulasi Investasi</h2>
-          <p class="h-section mt-2.5">Hitung Potensi Hasil Investasi Anda</p>
-        </div>
-        <div class="grid lg:grid-cols-12 bg-white rounded-panel border border-gray-200 shadow-card overflow-hidden">
-          <div class="lg:col-span-4 relative text-white p-8 lg:p-10 overflow-hidden">
-            <img src="/images/lif/banner/calculator.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" />
-            <div class="absolute inset-0 bg-primary-600/85"></div>
-            <div class="relative">
-              <p class="text-xs font-bold uppercase tracking-brand text-accent-200">Simulasi Investasi</p>
-              <p class="text-2xl lg:text-3xl font-bold leading-tight tracking-brand mt-3 mb-4">Nilai Investasi di Masa Depan</p>
-              <p class="text-sm leading-relaxed text-white/80">
-                *Hasil perhitungan ini merupakan estimasi berdasarkan kinerja masa lalu dan tidak dapat dijadikan jaminan
-                untuk kinerja di masa depan.
-              </p>
-            </div>
-          </div>
-          <div class="lg:col-span-4 p-8 lg:p-10 space-y-5">
-            <div class="flex gap-2 p-1 bg-surface-muted rounded-btn">
-              <button v-for="m in simModes" :key="m.key" class="flex-1 py-2.5 rounded-lg text-sm font-semibold transition-colors"
-                :class="sim.mode === m.key ? 'bg-primary-500 text-white shadow-strip' : 'text-ink-nav'" @click="sim.mode = m.key">{{ m.label }}</button>
-            </div>
-            <div>
-              <span class="text-sm font-semibold text-black">Reksa Dana <span class="text-red-500">*</span></span>
-              <div class="mt-2 flex flex-wrap gap-2">
-                <button v-for="f in funds" :key="f.id" class="px-4 py-1 rounded-card text-white text-sm transition-colors"
-                  :class="sim.fundId === f.id ? 'bg-primary-500' : 'bg-primary-100 hover:bg-primary-500'" @click="sim.fundId = f.id">
-                  {{ shortName(f.name) }}
-                </button>
-              </div>
-            </div>
-            <label class="block">
-              <span class="text-sm font-semibold text-black">{{ sim.mode === 'rutin' ? 'Investasi per bulan' : 'Nominal investasi' }} (Rp) <span class="text-red-500">*</span></span>
-              <input v-model.number="sim.amount" type="number" min="10000" step="100000" class="mt-2 w-full rounded-input border-gray-300 text-sm text-black focus:border-primary-300 focus:ring-primary-300" />
-              <span class="mt-2 flex flex-wrap gap-2">
-                <button v-for="n in quickAmounts" :key="n" type="button" class="px-4 py-1 rounded-full bg-[#D5F7C9] text-[#318A14] text-sm hover:bg-green-200"
-                  @click="sim.amount = n">{{ formatShort(n) }}</button>
-              </span>
+          <div v-tumbuh="140" class="sim-dua">
+            <label>
+              <span>{{ sim.cara === 'rutin' ? 'Setoran tiap bulan' : 'Uang yang ditanam' }}</span>
+              <span class="rp"><em>Rp</em><input :value="ketik" type="text" inputmode="numeric" autocomplete="off" class="angka" @input="ubahNominal" /></span>
             </label>
-            <label class="block">
-              <span class="text-sm font-semibold text-black">Jangka waktu: {{ sim.years }} tahun</span>
-              <input v-model.number="sim.years" type="range" min="1" max="20" class="mt-3 w-full accent-primary-500" />
+            <label>
+              <span>Reksa dana</span>
+              <select v-model.number="sim.fund">
+                <option v-for="f in daftar" :key="f.id" :value="f.id">{{ f.name }}</option>
+              </select>
             </label>
           </div>
-          <div class="lg:col-span-4 p-8 lg:p-10 bg-surface-result flex flex-col justify-center">
-            <p class="text-sm text-ink">Total modal</p>
-            <p class="text-2xl font-bold text-black mb-5">{{ formatRp(simResult.principal) }}</p>
-            <p class="text-sm text-ink">Nilai Investasi di Masa Depan</p>
-            <p class="text-3xl lg:text-4xl font-bold text-primary-500 mb-2">{{ formatRp(simResult.final) }}</p>
-            <p class="text-sm font-semibold text-up mb-6">+ {{ formatRp(simResult.profit) }} potensi keuntungan</p>
-            <NuxtLink to="/register" class="btn-primary w-full">Mulai Investasi</NuxtLink>
+
+          <label v-tumbuh="200" class="geser">
+            <span>Lama menanam <b class="angka">{{ sim.tahun }} tahun</b></span>
+            <input v-model.number="sim.tahun" type="range" min="1" max="20" :style="{ '--isi': `${((sim.tahun - 1) / 19) * 100}%` }" />
+          </label>
+
+          <p v-if="fundSim" class="sim-catatan">
+            Memakai imbal hasil {{ fundSim.name }} selama satu tahun terakhir, {{ persen(fundSim.performance_1yr, false) }}, seolah
+            berulang setiap tahun. Kenyataannya naik turun. Angka ini belum dikurangi biaya pembelian dan bukan janji hasil.
+          </p>
+        </div>
+
+        <div class="sim-kanan" aria-live="polite">
+          <p class="sim-hasil">
+            <b class="angka">{{ rupiah(hasil.akhir) }}</b>
+            <span>perkiraan nilai setelah {{ sim.tahun }} tahun</span>
+          </p>
+          <div class="sim-bulat" aria-hidden="true">
+            <i class="akhir" :style="{ transform: `scale(${skala.akhir})` }"></i>
+            <i class="modal" :style="{ transform: `scale(${skala.modal})` }"></i>
           </div>
+          <dl class="angka">
+            <div><dt><i class="modal"></i>Uang Anda</dt><dd>{{ rupiah(hasil.modal) }}</dd></div>
+            <div><dt><i class="akhir"></i>{{ hasil.selisih < 0 ? 'Penurunan' : 'Pertumbuhan' }}</dt><dd>{{ rupiah(Math.abs(hasil.selisih)) }}</dd></div>
+          </dl>
         </div>
       </div>
     </section>
 
-    <!-- ================= AWARDS ================= -->
-    <section class="py-16 lg:py-20">
-      <div class="max-w-container mx-auto px-4 md:px-5 lg:px-6">
-        <div class="text-center mb-10 lg:mb-12">
-          <h2 class="eyebrow">Our Achievement</h2>
-          <p class="h-section mt-2.5">Awards</p>
+    <!-- ===== Bandingkan ===== -->
+    <section class="banding">
+      <div class="wadah">
+        <div class="kepala-bagian">
+          <h2 v-tumbuh class="judul">Bandingkan sebelum membeli</h2>
+          <NuxtLink v-tumbuh="80" to="/bandingkan" class="taut">Bandingkan sampai tiga produk</NuxtLink>
         </div>
-        <div class="flex items-center gap-4 lg:gap-10">
-          <button class="shrink-0 w-12 h-12 rounded-full bg-primary-500 hover:bg-primary-600 text-white grid place-items-center" aria-label="Award sebelumnya" @click="award = (award + awards.length - 1) % awards.length">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6l-6 6 6 6" /></svg>
-          </button>
-          <div class="flex-1 grid md:grid-cols-12 gap-6 lg:gap-10 items-center">
-            <img :src="awards[award].image" :alt="awards[award].title" class="md:col-span-5 w-full aspect-[4/3] object-cover rounded" />
-            <div class="md:col-span-7">
-              <h3 class="text-xl lg:text-3xl font-semibold uppercase text-black mb-4">{{ awards[award].title }}</h3>
-              <p class="leading-relaxed tracking-brand text-ink text-justify">{{ awards[award].text }}</p>
-            </div>
+        <table v-if="kiri && kanan" v-tumbuh="100" class="angka">
+          <thead>
+            <tr>
+              <td></td>
+              <th v-for="sisi in (['a', 'b'] as const)" :key="sisi" scope="col">
+                <label class="pemilih">
+                  <span class="sr-only">Produk {{ sisi === 'a' ? 'pertama' : 'kedua' }}</span>
+                  <span aria-hidden="true">{{ (sisi === 'a' ? kiri : kanan).name }}</span>
+                  <select v-model.number="pilih[sisi]">
+                    <option v-for="f in daftar" :key="f.id" :value="f.id" :disabled="pilih[sisi === 'a' ? 'b' : 'a'] === f.id">{{ f.name }}</option>
+                  </select>
+                </label>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Tingkat risiko</th>
+              <td v-for="(f, i) in [kiri, kanan]" :key="i">
+                <span class="risiko" :aria-label="`${f.risk_level} dari 5`"><i v-for="n in 5" :key="n" :class="{ isi: n <= f.risk_level }"></i></span>
+                {{ f.risk_label.replace(' - ', ' ke ').toLowerCase() }}
+              </td>
+            </tr>
+            <tr v-for="b in barisBanding" :key="b.label">
+              <th scope="row">{{ b.label }}</th>
+              <td>{{ b.isi(kiri) }}</td>
+              <td>{{ b.isi(kanan) }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="kecil catatan">Biaya adalah batas tertinggi menurut prospektus. Imbal hasil masa lalu tidak menjamin hasil di masa depan.</p>
+      </div>
+    </section>
+
+    <!-- ===== Buka rekening ===== -->
+    <section id="buka-rekening" class="buka">
+      <div class="wadah buka-judul">
+        <h2 v-tumbuh class="judul">Rekening dibuka dari ponsel</h2>
+        <p v-tumbuh="80" class="isi">
+          e-KTP dibaca otomatis, wajah dicocokkan dengan foto KTP. Bila semua skor lolos, identitas disetujui saat itu
+          juga. Bila tidak, tim Operasional memeriksanya paling lama satu hari kerja.
+        </p>
+      </div>
+      <ol class="layar">
+        <li v-for="(l, i) in layar" :key="l.gambar" :class="`warna-${i + 1}`">
+          <div v-tumbuh="i * 90" class="hp" data-ui>
+            <img :src="`/images/lif/layar/${l.gambar}.webp`" :alt="l.alt" width="640" height="1000" loading="lazy" />
           </div>
-          <button class="shrink-0 w-12 h-12 rounded-full bg-primary-500 hover:bg-primary-600 text-white grid place-items-center" aria-label="Award berikutnya" @click="award = (award + 1) % awards.length">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" /></svg>
-          </button>
+          <p>{{ l.teks }}</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ===== Sejak 1994 ===== -->
+    <section class="sejak">
+      <div class="wadah sejak-isi">
+        <img v-tumbuh src="/images/sesawi/sesawi-akar.webp" alt="Gambar botani sesawi hitam lengkap dengan akarnya, dari buku Flora Batava" width="900" height="1403" loading="lazy" class="akar" />
+        <div>
+          <h2 v-tumbuh class="judul">Berakar sejak 1994</h2>
+          <ol class="riwayat">
+            <li v-for="(r, i) in riwayat" :key="r.tahun" v-tumbuh="i * 80"><b class="angka">{{ r.tahun }}</b><p>{{ r.teks }}</p></li>
+          </ol>
+          <ul class="pengurus">
+            <li v-for="(p, i) in pengurus" :key="p.nama" v-tumbuh="i * 60">
+              <img :src="`/images/lif/manajemen/${p.foto}.png`" :alt="p.nama" width="326" height="349" loading="lazy" />
+              <b>{{ p.nama }}</b><span>{{ p.jabatan }}</span>
+            </li>
+          </ul>
+          <NuxtLink to="/tentang-kami" class="tombol tombol-terang">Kenali pengurus LiF</NuxtLink>
         </div>
       </div>
     </section>
 
-    <!-- ================= MITRA PENJUALAN ================= -->
-    <section class="pb-16 lg:pb-20">
-      <div class="max-w-container mx-auto px-4 md:px-5 lg:px-6">
-        <div class="text-center mb-8">
-          <h2 class="eyebrow">Our Partners</h2>
-          <p class="h-section mt-2.5">Mitra Penjualan Kami</p>
+    <!-- ===== Penghargaan & mitra ===== -->
+    <section class="bukti">
+      <div class="wadah">
+        <div class="kepala-bagian">
+          <h2 v-tumbuh class="judul">Penghargaan LiF Theologia</h2>
+          <p v-tumbuh="80" class="isi">Ketiganya untuk produk yang sama: LiF Theologia Fixed Income, reksa dana pendapatan tetap.</p>
         </div>
-        <div class="flex items-center justify-around gap-8 mb-10">
-          <a v-for="p in partners" :key="p.name" :href="p.url" target="_blank" rel="noopener" :title="p.name">
-            <img :src="p.logo" :alt="p.name" class="h-10 lg:h-12 w-auto grayscale hover:grayscale-0 transition" />
-          </a>
+        <div class="piagam">
+          <figure v-for="(a, i) in piagam" :key="a.gambar" v-tumbuh="i * 90">
+            <img :src="`/images/lif/awards/${a.gambar}.jpg`" :alt="`Piagam ${a.nama}`" :width="a.w" :height="a.h" loading="lazy" />
+            <figcaption><b>{{ a.nama }}</b> {{ a.teks }}</figcaption>
+          </figure>
         </div>
-        <div class="relative rounded-card overflow-hidden">
-          <img src="/images/lif/banner/sfast.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" />
-          <div class="relative p-8 lg:p-16 text-white max-w-xl">
-            <p class="text-sm tracking-brand mb-2">MITRA PENJUALAN (Agen Penjual Efek Reksa Dana)</p>
-            <p class="text-2xl lg:text-4xl tracking-brand mb-4">Smart App Untuk Investasi (SFAST)</p>
-            <p class="text-sm tracking-brand mb-6">Beli produk Reksa Dana LiF di Aplikasi SFAST</p>
-            <a href="https://www.sfsekuritas.co.id/" target="_blank" rel="noopener"
-              class="inline-flex items-center h-11 px-12 rounded-btn bg-white text-primary-500 text-sm font-semibold hover:bg-surface-soft">Investasi Sekarang</a>
-          </div>
+        <div class="mitra">
+          <p v-tumbuh class="judul-kecil">Juga dijual lewat aplikasi agen penjual</p>
+          <a v-tumbuh="60" href="https://www.sfsekuritas.co.id/" target="_blank" rel="noopener"><img src="/images/lif/mitra/sfast.png" alt="SF Sekuritas" width="166" height="48" loading="lazy" /><span>SFAST, SF Sekuritas</span></a>
+          <a v-tumbuh="120" href="https://ajaib.co.id" target="_blank" rel="noopener"><img src="/images/lif/mitra/ajaib.png" alt="Ajaib" width="600" height="193" loading="lazy" /><span>Ajaib</span></a>
         </div>
       </div>
     </section>
 
-    <!-- ================= VIDEO ================= -->
-    <section class="bg-black">
-      <div class="max-w-container mx-auto aspect-video">
-        <iframe :src="`https://www.youtube.com/embed/${LIF.youtubeId}`" title="PT LiF Manajemen Investasi" loading="lazy"
-          class="w-full h-full" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    <!-- ===== Artikel ===== -->
+    <section v-if="artikel.length" class="kabar">
+      <div class="wadah">
+        <div class="kepala-bagian">
+          <h2 v-tumbuh class="judul">Belajar bersama LiF</h2>
+          <NuxtLink v-tumbuh="80" to="/artikel" class="taut">Semua artikel</NuxtLink>
+        </div>
+        <div class="kabar-isi">
+          <div v-tumbuh class="video">
+            <iframe v-if="putar" :src="`https://www.youtube-nocookie.com/embed/${LIF.youtubeId}?autoplay=1&rel=0`" title="Tips menabung dari praktisi keuangan" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+            <button v-else type="button" @click="putar = true">
+              <img :src="`https://i.ytimg.com/vi/${LIF.youtubeId}/hqdefault.jpg`" alt="" width="480" height="360" loading="lazy" @error="($event.target as HTMLImageElement).style.visibility = 'hidden'" />
+              <span class="main" aria-hidden="true"></span>
+              <span class="video-teks"><b>Tips menabung</b>Praktisi keuangan, video detikcom di YouTube</span>
+            </button>
+          </div>
+          <ul>
+            <li v-for="(a, i) in artikel" :key="a.id" v-tumbuh="i * 70">
+              <NuxtLink :to="`/artikel/${a.slug}`">
+                <img v-if="a.image_url" :src="a.image_url" alt="" width="500" height="320" loading="lazy" />
+                <span><b>{{ a.title }}</b><small>{{ tanggal(a.published_at) }}</small></span>
+              </NuxtLink>
+            </li>
+          </ul>
+        </div>
       </div>
     </section>
 
-    <!-- ================= BLOG ================= -->
-    <section v-if="articles.length" class="pt-16 lg:pt-20">
-      <div class="text-center mb-10 px-4">
-        <h2 class="eyebrow">Blog</h2>
-        <p class="h-section mt-2.5">Artikel Investasi</p>
-      </div>
-      <div class="relative h-[460px] lg:h-[600px] overflow-hidden">
-        <NuxtLink v-for="(a, i) in articles" :key="a.id" :to="`/artikel/${a.slug}`"
-          class="absolute inset-0 transition-opacity duration-700" :class="i === post ? 'opacity-100 z-10' : 'opacity-0 z-0'">
-          <img v-if="a.image_url" :src="a.image_url" :alt="a.title" class="absolute inset-0 w-full h-full object-cover" />
-          <div class="absolute inset-0 bg-hero-tint"></div>
-          <div class="relative h-full max-w-container mx-auto px-6 lg:px-16 flex flex-col justify-center text-white">
-            <p v-if="a.category" class="text-sm font-bold uppercase tracking-brand text-accent-500 mb-3">{{ a.category }}</p>
-            <h3 class="text-3xl lg:text-5xl font-bold leading-normal max-w-3xl mb-4">{{ a.title }}</h3>
-            <span class="inline-flex items-center gap-2 text-sm font-bold uppercase">
-              Baca Artikel
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path stroke-linecap="round" stroke-linejoin="round" d="M11 9l3 3-3 3" /></svg>
-            </span>
-          </div>
-        </NuxtLink>
-        <div class="absolute bottom-8 left-6 lg:left-16 z-20 flex gap-2">
-          <button v-for="(a, i) in articles" :key="a.id" class="w-3 h-3 rounded-full transition-colors"
-            :class="i === post ? 'bg-white' : 'bg-white/50'" :aria-label="`Artikel ${i + 1}`" @click="post = i" />
-        </div>
+    <!-- ===== Penutup ===== -->
+    <section class="ladang">
+      <img src="/images/sesawi/ladang-sesawi.webp" alt="Ladang sesawi berbunga kuning sampai ke cakrawala" width="1920" height="970" loading="lazy" />
+      <div class="wadah">
+        <h2 v-tumbuh class="judul">Tanam yang pertama</h2>
+        <NuxtLink v-tumbuh="80" to="/register" class="tombol besar">Buka rekening</NuxtLink>
       </div>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
-definePageMeta({ layout: 'public' })
-useHead({ title: 'PT LiF Manajemen Investasi — Investasi Reksa Dana Online' })
+import type { LifFund } from '~/composables/useLif'
 
-interface Article {
-  id: number | string
-  title: string
-  slug: string
-  category: string | null
-  excerpt: string | null
-  image_url: string | null
-  published_at: string | null
-}
+definePageMeta({ layout: 'public' })
+useHead({ title: 'Demo platform reksa dana LiF, dibuat HamzTech' })
+
+interface Artikel { id: number | string; title: string; slug: string; image_url: string | null; published_at: string | null }
 
 const { get } = useApi()
-const { funds, load } = useLifFunds()
-const articles = ref<Article[]>([])
+const { funds: daftar, load } = useLifFunds()
 
-await load()
-
-try {
-  const res = await get<{ data: Article[] }>('/articles', { per_page: 5 })
-  articles.value = res?.data ?? []
-} catch { articles.value = [] }
-
-const navDate = computed(() => {
-  const d = funds.value[0]?.nav_date
-  return d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : ''
-})
-
-const shortName = (name: string) => name.replace(/^LiF\s+/i, '')
-const formatNab = (n: number) => n.toLocaleString('id-ID', { minimumFractionDigits: 4, maximumFractionDigits: 4 })
-const formatRp = (n: number) => 'Rp' + Math.round(n).toLocaleString('id-ID')
-const formatShort = (n: number) => (n >= 1_000_000 ? `${n / 1_000_000} Jt` : `${n / 1_000} Rb`)
-
-// ---------- Carousel hero & blog ----------
-const slides = [
-  { key: 'brand' },
-  { key: 'senior', image: '/images/lif/hero/lowongan-senior-sales.jpg', alt: 'Lowongan Kerja Senior Sales', href: `mailto:${LIF.email}` },
-  { key: 'junior', image: '/images/lif/hero/lowongan-junior-sales.jpg', alt: 'Lowongan Kerja Junior Sales', href: `mailto:${LIF.email}` },
-]
-const slide = ref(0)
-const post = ref(0)
-const go = (step: number) => { slide.value = (slide.value + step + slides.length) % slides.length }
-let timer: ReturnType<typeof setInterval> | undefined
-onMounted(() => {
-  // Interval 5 detik seperti carousel situs LiF
-  timer = setInterval(() => {
-    go(1)
-    if (articles.value.length) post.value = (post.value + 1) % articles.value.length
-  }, 5000)
-})
-onBeforeUnmount(() => clearInterval(timer))
+// ---------- Produk ----------
+const gagal = ref(false)
+const muat = async () => {
+  await load()
+  gagal.value = !daftar.value.length
+}
+const minimal = computed(() => (daftar.value.length ? Math.min(...daftar.value.map((f) => f.min_subscription)) : 100_000))
+const tanggalNab = computed(() => tanggal(daftar.value[0]?.nav_date))
+const aumTerbesar = computed(() => Math.max(1, ...daftar.value.map((f) => f.total_aum)))
+const sorot = ref<number | null>(null)
+const terakhir = ref<number | null>(null)
+watch(sorot, (v) => { if (v) terakhir.value = v })
+const terpilih = computed(() => daftar.value.find((f) => f.id === (sorot.value ?? terakhir.value)) ?? daftar.value[0])
+const bank = (n: string) => n.replace(/^PT\s+/i, '').replace(/\s*\(Persero\)/i, '').replace(/\s+Tbk$/i, '')
 
 // ---------- Simulasi ----------
-const simModes = [{ key: 'sekali', label: 'Sekali' }, { key: 'rutin', label: 'Rutin' }] as const
-const quickAmounts = [100_000, 500_000, 1_000_000, 5_000_000, 10_000_000]
-const sim = reactive<{ mode: 'sekali' | 'rutin'; fundId: number | null; amount: number; years: number }>({
-  mode: 'sekali', fundId: null, amount: 10_000_000, years: 5,
-})
-watch(funds, (list) => { if (!sim.fundId && list.length) sim.fundId = list[0].id }, { immediate: true })
-
-const simResult = computed(() => {
-  const f = funds.value.find((x) => x.id === sim.fundId)
-  const r = (f?.performance_1yr ?? 6) / 100
-  const amount = Math.max(0, sim.amount || 0)
-  if (sim.mode === 'sekali') {
-    const final = amount * Math.pow(1 + r, sim.years)
-    return { principal: amount, final, profit: final - amount }
+const cara = [{ kunci: 'sekali', label: 'Sekali' }, { kunci: 'rutin', label: 'Tiap bulan' }] as const
+const sim = reactive<{ cara: 'sekali' | 'rutin'; fund: number | null; nominal: number; tahun: number }>({ cara: 'sekali', fund: null, nominal: 10_000_000, tahun: 10 })
+const fundSim = computed(() => daftar.value.find((f) => f.id === sim.fund))
+const ketik = computed(() => (sim.nominal ? sim.nominal.toLocaleString('id-ID') : ''))
+const ubahNominal = (e: Event) => {
+  const el = e.target as HTMLInputElement
+  sim.nominal = Math.min(Number(el.value.replace(/\D/g, '')) || 0, 100_000_000_000)
+  el.value = ketik.value
+}
+const hasil = computed(() => {
+  const r = (fundSim.value?.performance_1yr ?? 0) / 100
+  if (sim.cara === 'sekali') {
+    const akhir = sim.nominal * Math.pow(1 + r, sim.tahun)
+    return { modal: sim.nominal, akhir, selisih: akhir - sim.nominal }
   }
-  const months = sim.years * 12
-  const rm = Math.pow(1 + r, 1 / 12) - 1
-  const final = rm > 0 ? amount * ((Math.pow(1 + rm, months) - 1) / rm) * (1 + rm) : amount * months
-  return { principal: amount * months, final, profit: final - amount * months }
+  const n = sim.tahun * 12
+  const rb = Math.pow(1 + r, 1 / 12) - 1
+  const akhir = rb ? sim.nominal * ((Math.pow(1 + rb, n) - 1) / rb) * (1 + rb) : sim.nominal * n
+  return { modal: sim.nominal * n, akhir, selisih: akhir - sim.nominal * n }
+})
+// Luas kedua lingkaran sebanding dengan nilainya
+const skala = computed(() => {
+  const maks = Math.max(hasil.value.akhir, hasil.value.modal, 1)
+  return { akhir: garisTengah(hasil.value.akhir, maks), modal: garisTengah(hasil.value.modal, maks) }
 })
 
-// ---------- Konten statis (copy asli lif-investasi.co.id) ----------
-const values = [
-  { title: 'Integritas', icon: '/images/lif/ikon/integritas.png', text: 'Kami berkomitmen pada kejujuran, keandalan, dan etika, dengan integritas tinggi untuk menjaga kepercayaan, memastikan transparansi, dan melindungi kepentingan Anda.' },
-  { title: 'Profesional', icon: '/images/lif/ikon/profesional.png', text: 'Solusi investasi kami mengedepankan keahlian, profesionalisme, dan layanan unggul yang disesuaikan dengan kebutuhan Anda, dengan komitmen menjaga kepercayaan dan kenyamanan.' },
-  { title: 'Keamanan & Kenyamanan', icon: '/images/lif/ikon/keamanan.png', text: 'Kami melindungi portofolio Anda dengan keamanan maksimal, serta menghadirkan layanan fleksibel, mudah, dan ramah untuk memastikan pengalaman investasi yang lancar dan nyaman.' },
+// ---------- Bandingkan ----------
+const pilih = reactive<{ a: number | null; b: number | null }>({ a: null, b: null })
+const kiri = computed(() => daftar.value.find((f) => f.id === pilih.a))
+const kanan = computed(() => daftar.value.find((f) => f.id === pilih.b))
+const barisBanding: { label: string; isi: (f: LifFund) => string }[] = [
+  { label: 'Imbal hasil 1 tahun', isi: (f) => persen(f.performance_1yr) },
+  { label: 'Imbal hasil 3 tahun', isi: (f) => persen(f.performance_3yr) },
+  { label: 'Biaya beli untuk Rp10 juta', isi: (f) => (f.subscription_fee ? `paling banyak ${rupiah(f.subscription_fee * 100_000)}` : 'tidak ada') },
+  { label: 'Biaya jual kembali', isi: (f) => (f.redemption_fee ? `paling banyak ${persen(f.redemption_fee, false)}` : 'tidak ada') },
+  { label: 'Biaya pengelolaan per tahun', isi: (f) => `paling banyak ${persen(f.management_fee, false)}` },
+  { label: 'Bank kustodian', isi: (f) => bank(f.custodian_bank) },
 ]
+watch(daftar, (l) => {
+  if (!l.length) return
+  const kode = (k: string, i: number) => (l.find((f) => f.fund_code === k) ?? l[Math.min(i, l.length - 1)]).id
+  sim.fund ??= kode('LMM', 0)
+  pilih.a ??= kode('LMM', 0)
+  pilih.b ??= kode('LTFI', 1)
+}, { immediate: true })
 
-const openSteps = [
-  { tag: 'Akun', title: 'Daftar dengan Email', desc: 'Buat akun dan aktivasi lewat tautan yang dikirim ke email Anda.' },
-  { tag: 'e-KTP', title: 'Foto e-KTP', desc: 'Data NIK, nama, dan alamat terbaca otomatis oleh AI untuk mengisi formulir.' },
-  { tag: 'Verifikasi Wajah', title: 'Swafoto dengan e-KTP', desc: 'Wajah dicocokkan dengan foto KTP disertai pemeriksaan keaslian (liveness).' },
-  { tag: 'Tanda Tangan', title: 'Tanda Tangan Digital', desc: 'Setujui dokumen secara digital. Setelah diverifikasi, siap berinvestasi.' },
+// ---------- Artikel & video ----------
+const artikel = ref<Artikel[]>([])
+const putar = ref(false)
+onMounted(async () => {
+  muat()
+  try { artikel.value = (await get<{ data: Artikel[] }>('/articles', { per_page: 12 }))?.data?.filter((a) => !/promo/i.test(a.title)).slice(0, 4) ?? [] } catch { artikel.value = [] }
+})
+
+// ---------- Isi tetap (sumber: lif-investasi.co.id) ----------
+const layar = [
+  { gambar: 'daftar', teks: 'Mula-mula, daftar dengan email.', alt: 'Layar pendaftaran akun di ponsel' },
+  { gambar: 'ktp', teks: 'Lalu foto e-KTP, datanya terisi sendiri.', alt: 'Layar hasil baca e-KTP dengan kartu contoh bertanda SPESIMEN' },
+  { gambar: 'wajah', teks: 'Wajah dicocokkan dengan foto KTP.', alt: 'Layar hasil pemeriksaan wajah dengan skor contoh' },
+  { gambar: 'tanda-tangan', teks: 'Terakhir, tanda tangan di layar.', alt: 'Layar persetujuan dan tanda tangan digital' },
 ]
-
-const award = ref(0)
-const awards = [
-  { title: 'Best Mutual Fund Awards 2026', image: '/images/lif/awards/awards-3.jpg', text: 'Produk Reksa Dana LiF Theologia Fixed Income meraih penghargaan Best Mutual Fund Awards 2026 dalam kategori Pendapatan Tetap IDR untuk periode 3 tahun dan 5 tahun dengan aset kelolaan di atas Rp10 miliar hingga Rp100 miliar. Penghargaan ini diberikan oleh Investortrust bekerja sama dengan Infovesta sebagai bentuk apresiasi atas kinerja investasi yang konsisten dan terpercaya.' },
-  { title: 'Best Mutual Fund Awards 2025', image: '/images/lif/awards/awards-2.jpg', text: 'PT LiF Manajemen Investasi meraih penghargaan Best Mutual Fund Awards 2025 untuk reksa dana LiF Theologia Fixed Income dalam kategori Pendapatan Tetap IDR. Penghargaan ini diberikan oleh InvestorTrust dan Infovesta atas kinerja unggul dalam mengelola dana dengan aset 10–100 miliar untuk periode 1, 3, dan 5 tahun.' },
-  { title: 'Mutual Fund With A 5-Star Rating Award', image: '/images/lif/awards/awards-1.jpg', text: 'Produk Reksa Dana LiF Theologia Fixed Income (d/h Reksa Dana Corpus Theologia Fixed Income Fund) meraih penghargaan bergengsi Mutual Fund with Predicate 5 Star pada tahun 2019 dari Majalah Infobank dan Pasar Dana (Bina Investama Infonet), sebagai pengakuan atas kinerja dan kualitasnya yang unggul.' },
+const riwayat = [
+  { tahun: '1994', teks: 'Berdiri sebagai PT Biji Sesawi Finansial dan Sekuritas, dipelopori beberapa dana pensiun dan tokoh Kristiani.' },
+  { tahun: '1995', teks: 'Mendapat izin usaha Manajer Investasi, Keputusan Ketua BAPEPAM No. 02/PM-MI/1995.' },
+  { tahun: '2016', teks: 'Berganti nama menjadi PT Corpus Kapital Manajemen setelah masuknya pemegang saham pengendali baru.' },
+  { tahun: '2024', teks: 'Menjadi PT LiF Manajemen Investasi, setahun setelah Oki Widjaja menjadi pemegang saham pengendali.' },
 ]
-
-const partners = [
-  { name: 'SFAST — SF Sekuritas', logo: '/images/lif/mitra/sfast.png', url: 'https://www.sfsekuritas.co.id/' },
-  { name: 'Ajaib', logo: '/images/lif/mitra/ajaib.png', url: 'https://ajaib.co.id' },
+const pengurus = [
+  { nama: 'Mala Komalasari', jabatan: 'Direktur Utama', foto: 'mala' },
+  { nama: 'Rofinus Pardede', jabatan: 'Direktur', foto: 'rofinus' },
+  { nama: 'Oki Widjaja', jabatan: 'Komisaris Utama', foto: 'oki' },
+  { nama: 'Joseph Puradi Wirakotan', jabatan: 'Komisaris Independen', foto: 'joshep' },
+]
+const piagam = [
+  { gambar: 'awards-3', w: 666, h: 555, nama: 'Best Mutual Fund Awards 2026.', teks: 'Pendapatan Tetap IDR, kinerja 3 dan 5 tahun, dana kelolaan Rp10–100 miliar. Dari Investortrust dan Infovesta.' },
+  { gambar: 'awards-2', w: 350, h: 292, nama: 'Best Mutual Fund Awards 2025.', teks: 'Pendapatan Tetap IDR, kinerja 1, 3, dan 5 tahun. Dari Investortrust dan Infovesta.' },
+  { gambar: 'awards-1', w: 350, h: 292, nama: 'Predikat bintang lima, 2019.', teks: 'Dari Majalah Infobank dan Pasar Dana, saat masih bernama Corpus Theologia Fixed Income Fund.' },
 ]
 </script>
+
+<style scoped>
+section { scroll-margin-top: 84px; }
+.besar { min-height: 60px; padding: 0 36px; font-size: 21px; }
+.kepala-bagian { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 48px; margin-bottom: clamp(36px, 4.5vw, 72px); }
+.kepala-bagian .isi { max-width: 40ch; }
+.kepala-bagian .taut { font-size: 17px; min-height: 44px; display: inline-flex; align-items: center; }
+
+/* ---------- layar pertama ---------- */
+.depan { position: relative; overflow: hidden; min-height: min(calc(100svh - 124px), 940px, 66vw); display: flex; }
+.depan-isi { width: 100%; display: flex; align-items: stretch; }
+.depan-teks { position: relative; z-index: 2; width: min(58%, 900px); padding-block: 32px 110px; display: flex; flex-direction: column; justify-content: center; }
+h1 { font-weight: 500; font-size: clamp(42px, 6.5vw, 116px); line-height: 0.98; letter-spacing: -0.035em; color: var(--navy); }
+.baris-judul { display: block; overflow: hidden; padding-bottom: 0.12em; margin-bottom: -0.12em; white-space: nowrap; }
+.baris-judul > span { display: block; animation: naik 0.95s var(--ease) both; }
+.baris-judul + .baris-judul > span { animation-delay: 0.11s; }
+.pengantar { margin-top: 30px; font-size: clamp(17px, 1.46vw, 25px); line-height: 1.45; max-width: 34em; animation: hadir 0.8s 0.5s var(--ease) both; }
+.depan-aksi { margin-top: 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; animation: hadir 0.8s 0.62s var(--ease) both; }
+.depan-aksi .taut { font-size: 17px; min-height: 44px; display: inline-flex; align-items: center; }
+.ringkas { position: absolute; left: 0; bottom: 30px; display: flex; gap: clamp(20px, 2.6vw, 44px); font-size: 16px; line-height: 1.35; animation: hadir 0.8s 0.8s var(--ease) both; }
+.ringkas dd { font-weight: 500; font-size: 17px; }
+.biji { position: absolute; inset: 0; pointer-events: none; }
+.bulat { position: absolute; right: -9vw; bottom: calc(-26vw); width: 56vw; aspect-ratio: 1; border-radius: 50%; background: var(--biji); transform-origin: 46% 88%; animation: membesar 1.2s var(--ease) both; }
+.biji img { position: absolute; right: 8.5vw; bottom: -5%; height: min(103%, 67vw); width: auto; max-width: none; animation: tumbuh 1.7s 0.35s cubic-bezier(0.3, 0.6, 0.2, 1) both; }
+.biji figcaption { position: absolute; right: var(--tepi); bottom: 26px; width: 210px; font-size: 16px; line-height: 1.4; color: var(--navy); animation: hadir 0.8s 1.3s var(--ease) both; }
+@keyframes naik { from { transform: translateY(105%); } }
+@keyframes hadir { from { opacity: 0; transform: translateY(16px); } }
+@keyframes membesar { from { transform: scale(0.03); } }
+@keyframes tumbuh { from { clip-path: inset(100% 0 0 0); transform: translateY(4%); } to { clip-path: inset(0 0 0 0); } }
+
+/* ---------- NAB ---------- */
+.nab { background: var(--langit); padding-block: var(--jeda); overflow: hidden; }
+.nab-isi { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 36vw, 600px); gap: clamp(24px, 4vw, 72px); align-items: center; }
+.produk { display: grid; gap: 6px; margin-inline: -20px 0; }
+.produk a { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 22px; padding: 20px; border-radius: 6px; transition: background-color 0.24s; }
+.produk a:hover, .produk a.aktif { background: #fff; }
+.titik { width: 76px; height: 76px; display: grid; place-items: center; }
+.titik i { display: block; aspect-ratio: 1; border-radius: 50%; background: var(--biji); transition: transform 0.4s var(--ease); }
+.produk a:hover .titik i { transform: scale(1.1); }
+.produk b { display: block; font-weight: 500; font-size: clamp(21px, 1.95vw, 32px); line-height: 1.15; letter-spacing: -0.02em; }
+.produk small { display: block; margin-top: 5px; font-size: 16px; }
+.nilai { text-align: right; }
+.kosong { height: 116px; border-radius: 6px; background: var(--langit-2); opacity: 0.6; }
+.lensa { aspect-ratio: 1; border-radius: 50%; background: var(--biru); color: #fff; display: grid; place-items: center; text-align: center; font-size: 17px; margin-right: calc(var(--tepi) * -0.5); }
+.lensa-nama { font-weight: 500; font-size: 21px; }
+.lensa-angka { font-weight: 500; font-size: clamp(38px, 4.5vw, 68px); line-height: 1.1; letter-spacing: -0.03em; margin-top: 4px; }
+.lensa dl { margin: 26px auto 22px; display: grid; gap: 6px; width: 270px; }
+.lensa dl div { display: flex; justify-content: space-between; }
+.lensa dd { font-weight: 500; }
+.lensa-bank { font-size: 16px; max-width: 24ch; margin-inline: auto; }
+.ganti-enter-active, .ganti-leave-active { transition: opacity 0.14s, transform 0.2s var(--ease); }
+.ganti-enter-from { opacity: 0; transform: translateY(10px); }
+.ganti-leave-to { opacity: 0; }
+.gagal { min-height: 200px; }
+
+/* ---------- simulasi ---------- */
+.simulasi { background: var(--biru); color: #fff; padding-block: var(--jeda); overflow: hidden; }
+.simulasi .judul { color: #fff; }
+.sim-isi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); gap: clamp(40px, 7vw, 130px); align-items: center; }
+.sim-baris { display: flex; gap: 8px; margin: 40px 0 28px; }
+.simulasi .pil { background: var(--biru-tua); color: #fff; min-height: 48px; padding: 0 24px; }
+.simulasi .pil:hover { background: var(--navy); }
+.simulasi .pil[aria-pressed='true'] { background: #fff; color: var(--navy); }
+.sim-dua { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.sim-kiri label > span:first-child { display: block; font-size: 16px; margin-bottom: 8px; }
+.rp { display: flex; align-items: center; background: #fff; color: var(--navy); border-radius: 6px; padding-left: 16px; font-size: 21px; font-weight: 500; }
+.rp em { font-style: normal; }
+.rp input, .sim-dua select { width: 100%; min-height: 60px; border: 0; border-radius: 6px; background-color: #fff; color: var(--navy); font-size: 21px; font-weight: 500; padding: 0 12px 0 4px; }
+.sim-dua select { padding: 0 40px 0 16px; text-overflow: ellipsis; font-size: 21px; }
+.rp input:focus, .sim-dua select:focus { box-shadow: 0 0 0 3px var(--biji); outline: none; }
+.geser { display: block; margin-top: 34px; }
+.geser b { font-weight: 500; font-size: 21px; margin-left: 10px; }
+.geser input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 56px; background: transparent; cursor: pointer; }
+.geser input::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: linear-gradient(#fff, #fff) 0 / var(--isi) 100% no-repeat, var(--biru-tua); }
+.geser input::-moz-range-track { height: 10px; border-radius: 999px; background: var(--biru-tua); }
+.geser input::-moz-range-progress { height: 10px; border-radius: 999px; background: #fff; }
+.geser input::-webkit-slider-thumb { -webkit-appearance: none; width: 48px; height: 48px; margin-top: -19px; border-radius: 50%; background: var(--biji); transition: transform 0.2s var(--ease); }
+.geser input::-moz-range-thumb { width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--biji); }
+.geser input:hover::-webkit-slider-thumb { transform: scale(1.12); }
+.geser input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 999px; }
+.sim-catatan { margin-top: 20px; font-size: 16px; line-height: 1.5; max-width: 56ch; }
+.sim-hasil span { display: block; font-size: 17px; }
+.sim-hasil b { display: block; font-weight: 500; font-size: clamp(38px, 5.2vw, 88px); line-height: 1.08; letter-spacing: -0.035em; white-space: nowrap; }
+.sim-bulat { position: relative; width: min(100%, 440px); aspect-ratio: 1; margin: 26px 0; }
+.sim-bulat i { position: absolute; inset: 0; border-radius: 50%; transform-origin: 50% 100%; transition: transform 0.5s var(--ease); }
+.akhir { background: #a4c0e0; }
+.modal { background: var(--biji); }
+.sim-kanan dl { display: flex; flex-wrap: wrap; gap: 16px 44px; font-size: 16px; }
+.sim-kanan dt { display: flex; align-items: center; gap: 10px; }
+.sim-kanan dt i { width: 14px; height: 14px; border-radius: 50%; }
+.sim-kanan dd { font-size: 25px; font-weight: 500; }
+
+/* ---------- bandingkan ---------- */
+.banding { padding-block: var(--jeda); }
+table { width: 100%; border-collapse: separate; border-spacing: 0 6px; table-layout: fixed; }
+table td, table th { text-align: left; font-weight: 400; padding: 20px 24px; font-size: clamp(17px, 1.46vw, 25px); line-height: 1.25; vertical-align: middle; }
+thead td, thead th { padding: 0 24px 10px 0; }
+thead th:last-child { padding-right: 0; }
+thead td, tbody th { width: 28%; }
+tbody tr > * { background: var(--langit); }
+tbody th { font-size: 17px; border-radius: 6px 0 0 6px; }
+tbody tr > :last-child { border-radius: 0 6px 6px 0; }
+tbody td { font-weight: 500; }
+.pemilih { position: relative; display: flex; align-items: center; min-height: 64px; border-radius: 6px; background: var(--navy); color: #fff; font-weight: 500; font-size: clamp(17px, 1.46vw, 25px); line-height: 1.15; padding: 8px 48px 8px 22px; transition: background-color 0.2s; }
+.pemilih::after { content: ''; position: absolute; right: 20px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: var(--biji); }
+.pemilih:hover { background: var(--biru); }
+.pemilih:focus-within { outline: 3px solid var(--biji); outline-offset: 3px; }
+.pemilih select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; color: var(--navy); }
+.risiko { display: inline-flex; gap: 5px; margin-right: 12px; vertical-align: 1px; }
+.risiko i { width: 14px; height: 14px; border-radius: 50%; background: #c3d1e1; }
+.risiko i.isi { background: var(--biji); }
+.catatan { max-width: 70ch; margin-top: 18px; color: var(--teks-2); }
+
+/* ---------- buka rekening ---------- */
+.buka-judul { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px 64px; align-items: end; margin-bottom: clamp(36px, 4.5vw, 72px); }
+.layar { display: grid; grid-template-columns: repeat(4, 1fr); }
+.layar li { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: 56px clamp(16px, 2vw, 32px) 32px var(--tepi); min-height: 640px; }
+.layar li + li { padding-left: clamp(16px, 2.2vw, 36px); }
+.hp { width: min(100%, 280px); margin-inline: auto; border-radius: 22px; overflow: hidden; background: #fff; transition: transform 0.3s var(--ease); }
+.layar li:hover .hp { transform: translateY(-8px); }
+.hp img { width: 100%; height: auto; display: block; }
+.layar p { font-size: clamp(21px, 1.95vw, 32px); line-height: 1.15; font-weight: 500; letter-spacing: -0.015em; max-width: 15em; }
+.warna-1 { background: var(--langit-2); }
+.warna-2 { background: var(--biji); }
+.warna-3 { background: #a4c0e0; }
+.warna-4 { background: var(--biru); color: #fff; }
+
+/* ---------- sejak 1994 ---------- */
+.sejak { background: var(--navy); color: #fff; overflow: hidden; }
+.sejak .judul { color: #fff; }
+.sejak-isi { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 110px); padding-block: var(--jeda); align-items: center; }
+.akar { width: 112%; max-width: none; height: auto; margin-left: -8%; }
+.riwayat { display: grid; gap: 22px; margin-top: 44px; }
+.riwayat li { display: grid; grid-template-columns: 5.2rem 1fr; gap: 16px; align-items: baseline; }
+.riwayat b { font-weight: 500; font-size: 28px; color: var(--biji); letter-spacing: -0.02em; }
+.riwayat p { font-size: 17px; line-height: 1.45; max-width: 46ch; }
+.pengurus { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin: 56px 0 40px; }
+.pengurus img { width: 100%; height: auto; aspect-ratio: 326 / 349; object-fit: cover; object-position: top; }
+.pengurus b { display: block; margin-top: 12px; font-weight: 500; font-size: 17px; line-height: 1.2; }
+.pengurus span { font-size: 16px; }
+
+/* ---------- bukti ---------- */
+.bukti { padding-block: var(--jeda); }
+.piagam { display: grid; grid-template-columns: 1.9fr 1fr 1fr; gap: clamp(20px, 2.6vw, 44px); align-items: end; }
+.piagam img { width: 100%; height: auto; }
+.piagam figcaption { margin-top: 16px; font-size: 16px; line-height: 1.45; max-width: 44ch; min-height: 7.3em; }
+.piagam b { display: block; font-weight: 500; font-size: 21px; line-height: 1.25; margin-bottom: 4px; }
+.mitra { margin-top: clamp(48px, 5vw, 80px); display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 8px; }
+.mitra > * { background: var(--langit); border-radius: 6px; padding: 28px; min-height: 132px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 17px; }
+.mitra a { transition: background-color 0.2s; }
+.mitra a:hover { background: var(--langit-2); }
+.mitra img { height: 48px; width: auto; max-width: 60%; object-fit: contain; }
+
+/* ---------- kabar ---------- */
+.kabar { padding-bottom: var(--jeda); }
+.kabar-isi { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(28px, 4vw, 72px); align-items: stretch; }
+.video { position: relative; background: var(--navy); border-radius: 6px; overflow: hidden; min-height: 340px; }
+.video button, .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; text-align: left; color: #fff; }
+.video button img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.62; transition: opacity 0.3s, transform 0.6s var(--ease); }
+.video button:hover img { opacity: 0.8; transform: scale(1.03); }
+.main { position: absolute; left: 50%; top: 44%; width: 104px; height: 104px; margin: -52px; border-radius: 50%; background: var(--biji); transition: transform 0.25s var(--ease); }
+.main::after { content: ''; position: absolute; left: 42px; top: 34px; border-left: 30px solid var(--navy); border-block: 18px solid transparent; }
+.video button:hover .main { transform: scale(1.08); }
+.video-teks { position: absolute; inset: auto 0 0; padding: 22px 28px; background: var(--navy); font-size: 16px; }
+.video-teks b { display: block; font-weight: 500; font-size: 21px; letter-spacing: -0.01em; }
+.kabar ul { display: grid; gap: 8px; }
+.kabar li a { display: grid; grid-template-columns: 168px 1fr; gap: 22px; align-items: center; border-radius: 6px; transition: background-color 0.2s; }
+.kabar li a:hover { background: var(--langit); }
+.kabar li img { width: 168px; height: 116px; object-fit: cover; border-radius: 6px; }
+.kabar li b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 500; font-size: 21px; line-height: 1.25; }
+.kabar li small { display: block; margin-top: 6px; font-size: 16px; color: var(--teks-2); }
+
+/* ---------- ladang ---------- */
+.ladang { position: relative; overflow: hidden; }
+.ladang > img { width: 100%; height: clamp(420px, 50vw, 760px); object-fit: cover; object-position: 50% 60%; animation: hanyut 28s ease-in-out infinite alternate; }
+.ladang .wadah { position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding-top: clamp(32px, 5vw, 76px); }
+.ladang .judul { font-size: clamp(40px, 6.5vw, 116px); line-height: 0.98; }
+.ladang .tombol { flex: none; }
+@keyframes hanyut { from { transform: scale(1.02); } to { transform: scale(1.1) translateX(-1.5%); } }
+
+/* ---------- layar sedang ---------- */
+@media (max-width: 1240px), (max-height: 700px) { .ringkas { display: none; } .depan-teks { padding-bottom: 56px; } }
+@media (max-width: 1100px) {
+  .nab-isi { grid-template-columns: 1fr; }
+  .lensa { width: min(78vw, 520px); margin: 12px auto 0; }
+  .layar { grid-template-columns: 1fr 1fr; }
+  .layar li, .layar li + li { padding: 48px var(--tepi) 32px; }
+  .sejak-isi { grid-template-columns: 1fr; }
+  .akar { width: 76%; margin: 0 auto -8%; }
+  .piagam { grid-template-columns: 1fr 1fr; }
+  .piagam figure:first-child { grid-column: 1 / -1; }
+  .kabar-isi { grid-template-columns: 1fr; }
+  .video { aspect-ratio: 16 / 10; }
+  .sim-isi { grid-template-columns: 1fr; }
+  .sim-kanan { display: grid; grid-template: 'bulat hasil' auto 'bulat rinci' 1fr / 1fr 1fr; gap: 12px 40px; }
+  .sim-bulat { grid-area: bulat; margin: 0; }
+  .sim-hasil { grid-area: hasil; align-self: end; }
+  .sim-kanan dl { grid-area: rinci; }
+  .buka-judul { grid-template-columns: 1fr; }
+}
+
+/* ---------- ponsel ---------- */
+@media (max-width: 760px) {
+  .depan { display: block; min-height: 0; padding-bottom: 118vw; }
+  .depan-teks { width: 100%; padding-block: 28px 0; }
+  h1 { font-size: 12.4vw; }
+  .pengantar { margin-top: 18px; }
+  .depan-aksi { margin-top: 24px; gap: 8px 20px; }
+  .depan-aksi .tombol { width: 100%; }
+  .biji { top: auto; height: 124vw; }
+  .bulat { width: 112vw; right: -34vw; bottom: -46vw; }
+  .biji img { height: 100%; right: 0; bottom: -4%; }
+  .biji figcaption { right: auto; left: var(--tepi); bottom: auto; top: 14vw; width: 34vw; font-size: 14px; }
+
+  .produk { margin-inline: -12px; }
+  .produk a { grid-template-columns: 44px minmax(0, 1fr); gap: 4px 14px; padding: 14px 12px; background: #fff; }
+  .titik { width: 44px; height: 44px; }
+  .nilai { grid-column: 2; text-align: left; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+  .produk small { font-size: 16px; margin-top: 2px; }
+  .lensa { display: none; }
+
+  .sim-dua { grid-template-columns: 1fr; }
+  .sim-baris { margin: 28px 0 20px; }
+  .sim-hasil b { font-size: 11.4vw; }
+  .sim-kanan { display: block; }
+  .sim-bulat { width: 84%; margin: 24px auto; }
+
+  table { border-spacing: 0 8px; }
+  table, tbody, tbody tr { display: block; }
+  thead, thead tr { display: grid; }
+  thead tr { grid-template-columns: 1fr 1fr; gap: 8px; }
+  thead td { display: none; }
+  thead th { padding: 0; }
+  .pemilih { font-size: 17px; padding: 8px 34px 8px 12px; height: 100%; }
+  .pemilih::after { right: 12px; }
+  tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; background: var(--langit); border-radius: 6px; padding: 14px 12px; margin-top: 8px; }
+  tbody tr > * { background: none; padding: 0; }
+  tbody th { grid-column: 1 / -1; width: auto; font-size: 16px; color: var(--teks-2); }
+  tbody td { font-size: 17px; }
+  .risiko { display: flex; margin: 4px 0; }
+
+  .layar { grid-template-columns: 1fr; }
+  .layar li, .layar li + li { flex-direction: column-reverse; min-height: 0; gap: 24px; padding: 36px var(--tepi) 0; }
+  .layar p { font-size: 25px; }
+  .hp { width: 76%; border-radius: 22px 22px 0 0; }
+
+  .pengurus { grid-template-columns: 1fr 1fr; }
+  .riwayat li { grid-template-columns: 4.4rem 1fr; }
+  .piagam { grid-template-columns: 1fr; }
+  .piagam figcaption { min-height: 0; }
+  .mitra { grid-template-columns: 1fr; }
+  .mitra > * { min-height: 92px; padding: 20px; }
+  .kabar li a { grid-template-columns: 112px 1fr; gap: 14px; }
+  .kabar li img { width: 112px; height: 88px; }
+  .kabar li b { font-size: 17px; }
+  .video { min-height: 0; aspect-ratio: 1 / 1; }
+  .main { width: 84px; height: 84px; margin: -42px; }
+  .main::after { left: 34px; top: 27px; border-left-width: 24px; border-block-width: 15px; }
+  .ladang .wadah { flex-direction: column; justify-content: flex-start; gap: 20px; }
+  .ladang > img { height: 128vw; object-position: 40% 60%; }
+}
+</style>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B203A">
+<title>Tidak ada sambungan | Demo LiF</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;font:17px/1.5 Jost,Futura,"Trebuchet MS",sans-serif;color:#0B203A;background:#fff;overflow:hidden;position:relative}
+.pita{background:#E8762E;padding:9px 24px;font-size:15px;position:relative;z-index:2}
+main{position:relative;z-index:2;padding:28px clamp(20px,5vw,72px);max-width:640px}
+.logo{height:58px;width:auto}
+h1{font-weight:500;font-size:clamp(40px,6vw,80px);line-height:1;letter-spacing:-.03em;margin:8vh 0 18px}
+button{margin-top:28px;min-height:52px;padding:0 30px;border:0;border-radius:999px;background:#1D5191;color:#fff;font:500 18px/1 inherit;font-family:inherit;cursor:pointer}
+button:hover{background:#0B203A}
+button:focus-visible{outline:3px solid #E8762E;outline-offset:3px}
+.bulat{position:absolute;right:-12vw;bottom:-34vw;width:62vw;aspect-ratio:1;border-radius:50%;background:#E8762E}
+.tanaman{position:absolute;right:12vw;bottom:-4vh;height:82vh;width:auto}
+@media(max-width:760px){.bulat{width:120vw;right:-40vw;bottom:-70vw}.tanaman{height:46vh;right:2vw}}
+</style>
+</head>
+<body>
+<p class="pita"><b>Situs demo buatan HamzTech.</b> Bukan situs resmi PT LiF Manajemen Investasi.</p>
+<main>
+<img class="logo" src="/logo.png" alt="LiF Manajemen Investasi">
+<h1>Sambungan terputus</h1>
+<p>Halaman ini butuh internet untuk mengambil NAB dan data rekening. Periksa jaringan Anda, lalu muat ulang.</p>
+<button type="button" onclick="location.reload()">Muat ulang</button>
+</main>
+<span class="bulat"></span>
+<img class="tanaman" src="/images/sesawi/sesawi-kecil.webp" alt="">
+<script>addEventListener('online',function(){location.reload()})</script>
+</body>
+</html>

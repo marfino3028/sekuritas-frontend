@@ -1,35 +1,30 @@
 <template>
-  <div class="min-h-screen flex bg-white font-sans">
-    <div class="flex-1 flex flex-col">
-      <header class="py-6 px-6 sm:px-10 flex-shrink-0">
-        <NuxtLink to="/" class="inline-flex">
-          <img src="/logo.png" alt="PT LiF Manajemen Investasi" class="h-12 w-auto" />
+  <div class="min-h-screen flex flex-col bg-white font-sans">
+    <PitaDemo />
+    <div class="bagi">
+      <div class="kiri">
+        <NuxtLink to="/" class="logo" aria-label="Kembali ke beranda LiF">
+          <img src="/logo.png" alt="LiF Manajemen Investasi" width="235" height="146" />
         </NuxtLink>
-      </header>
-
-      <main class="flex-1 flex items-center justify-center px-4 sm:px-10 lg:px-16 py-8">
-        <div class="w-full max-w-md">
-          <slot />
-        </div>
-      </main>
-
-      <footer class="py-6 px-6 sm:px-10 lg:px-16 flex-shrink-0 text-xs text-ink">
-        <p>Berizin dan diawasi oleh <span class="font-semibold text-primary-500">Otoritas Jasa Keuangan (OJK)</span></p>
-        <p class="mt-1">&copy; {{ new Date().getFullYear() }} PT LiF Manajemen Investasi. All Rights Reserved.</p>
-      </footer>
-    </div>
-
-    <!-- Foto + overlay biru LiF (pola slide blog situs LiF) -->
-    <aside class="hidden lg:flex relative w-[45%] overflow-hidden">
-      <img src="/images/lif/banner/about-us.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" />
-      <div class="absolute inset-0 bg-hero-tint"></div>
-      <div class="relative mt-auto p-14 text-white">
-        <p class="text-sm font-bold uppercase tracking-brand text-accent-500 mb-3">PT LiF Manajemen Investasi</p>
-        <p class="text-4xl font-bold leading-tight tracking-brand mb-4">Invest for Your Future LiFe</p>
-        <p class="text-white/85 leading-relaxed max-w-md">
-          Buka rekening reksa dana online dengan e-KTP, verifikasi wajah otomatis, dan tanda tangan digital.
-        </p>
+        <main class="isi-auth"><slot /></main>
+        <p class="catatan">Berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK).</p>
       </div>
-    </aside>
+      <aside class="kanan" aria-hidden="true">
+        <img src="/images/sesawi/sesawi-hitam.webp" alt="" width="1100" height="1817" />
+      </aside>
+    </div>
   </div>
 </template>
+
+<style scoped>
+.bagi { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 44%; }
+.kiri { display: flex; flex-direction: column; padding: 28px var(--tepi); }
+.logo img { height: 58px; width: auto; }
+.isi-auth { flex: 1; display: flex; align-items: center; padding-block: 32px; }
+.isi-auth > * { width: 100%; max-width: 440px; }
+.catatan { font-size: 14px; color: var(--teks-2); }
+.kanan { position: relative; overflow: hidden; background: var(--langit); }
+.kanan::before { content: ''; position: absolute; width: 150%; aspect-ratio: 1; left: 12%; top: 46%; border-radius: 50%; background: var(--biji); }
+.kanan img { position: absolute; left: 14%; bottom: -6%; height: 100%; width: auto; max-width: none; }
+@media (max-width: 900px) { .bagi { grid-template-columns: 1fr; } .kanan { display: none; } }
+</style>

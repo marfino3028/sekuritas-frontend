@@ -2,53 +2,79 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Komponen gaya LiF — dipakai lintas halaman. Token warna di tailwind.config.ts */
+/* Komponen gaya LiF, dipakai lintas halaman. Token warna di tailwind.config.ts.
+   Bentuk khas: lingkaran = titik oranye pada "i" logo = biji sesawi (nama pertama perusahaan, 1994). */
+:root {
+  --biru: #1d5191;
+  --biru-tua: #174074;
+  --navy: #0b203a;
+  --biji: #e8762e;
+  --langit: #eef3f9;
+  --langit-2: #dde7f2;
+  --teks-2: #42526a;
+  --tepi: clamp(20px, 4.6vw, 72px);
+  --jeda: clamp(88px, 11vw, 168px);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
 @layer base {
-  body {
-    @apply font-sans antialiased;
-  }
-  h1, h2, h3, h4 {
-    @apply font-display tracking-brand;
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { @apply font-sans antialiased; color: var(--navy); }
+  h1, h2, h3, h4 { @apply font-display; letter-spacing: -0.015em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--biji); color: var(--navy); }
+  :focus-visible { outline: 3px solid var(--biji); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
 }
 
 @layer components {
-  /* Tombol CTA navbar "Buka Rekening" — oranye logo */
-  .btn-cta {
-    @apply inline-flex items-center justify-center h-[42px] px-5 rounded-btn bg-accent-500 text-white
-      font-display font-semibold text-sm tracking-brand transition-colors duration-300
-      hover:bg-accent-600;
+  .wadah { max-width: 1680px; margin-inline: auto; padding-inline: var(--tepi); }
+
+  .tombol, .btn-primary, .btn-cta {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-display font-medium text-white;
+    min-height: 48px; padding: 0 26px; font-size: 17px; background: var(--biru); white-space: nowrap;
+    transition: background-color 0.2s var(--ease), transform 0.2s var(--ease);
   }
-  /* Tombol utama biru LiF */
-  .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-btn bg-primary-500 text-white
-      font-display font-semibold text-base tracking-brand transition-colors duration-300
-      hover:bg-primary-600;
-  }
-  /* Tombol outline putih (di atas foto/banner) */
-  .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 min-h-[46px] px-8 rounded-btn border border-white text-white
-      font-display font-semibold text-sm uppercase tracking-brand transition-colors duration-300
-      hover:bg-white hover:text-primary-500;
-  }
-  /* Tombol outline biru kecil "Lihat Semua →" */
-  .btn-outline {
-    @apply inline-flex items-center gap-2 px-5 py-2.5 rounded-btn border border-primary-300 text-primary-500
-      font-display font-semibold text-xs uppercase tracking-brand transition-colors duration-300
-      hover:bg-primary-500 hover:text-white;
-  }
-  /* Eyebrow biru uppercase di atas judul section (WHY CHOOSE US, OUR PRODUCTS…) */
-  .eyebrow {
-    @apply inline-block text-sm lg:text-base font-bold uppercase tracking-brand text-primary-500;
-  }
-  .eyebrow-bar {
-    @apply block;
-  }
-  /* Judul section: hitam, tracking-wide */
-  .h-section {
-    @apply font-display font-bold text-black text-2xl md:text-3xl lg:text-4xl leading-tight tracking-brand;
-  }
-  .p-section {
-    @apply text-base lg:text-lg leading-relaxed tracking-brand text-ink;
-  }
+  .tombol:hover, .btn-primary:hover, .btn-cta:hover { background: var(--navy); }
+  .tombol:active, .btn-primary:active, .btn-cta:active { transform: scale(0.97); }
+  .tombol:disabled { opacity: 0.55; cursor: not-allowed; }
+  .tombol-terang { background: #fff; color: var(--navy); }
+  .tombol-terang:hover { background: var(--biji); color: var(--navy); }
+  .tombol-garis { background: transparent; color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--navy); }
+  .tombol-garis:hover { background: var(--navy); color: #fff; }
+
+  .taut { font-weight: 500; color: var(--biru); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; transition: color 0.2s, text-underline-offset 0.2s; }
+  .taut:hover { color: var(--navy); text-underline-offset: 8px; }
+
+  .judul { font-weight: 500; font-size: clamp(34px, 4.5vw, 68px); line-height: 1.02; letter-spacing: -0.025em; color: var(--navy); }
+  .judul-kecil { font-weight: 500; font-size: 25px; line-height: 1.2; color: var(--navy); }
+  .isi { font-size: 17px; line-height: 1.55; color: var(--navy); }
+  .kecil { font-size: 14px; line-height: 1.5; }
+  .angka { font-variant-numeric: tabular-nums; }
+  .naik { color: #1f7a0c; }
+  .turun { color: #b42318; }
+
+  .kolom-isian { @apply w-full; min-height: 52px; border: 0; border-radius: 6px; background-color: var(--langit); padding: 12px 16px; font-size: 17px; color: var(--navy); }
+  .kolom-isian:focus { box-shadow: inset 0 0 0 2px var(--biru); outline: none; }
+  .kolom-isian::placeholder { color: #5b6b82; }
+
+  select.kolom-isian { padding-right: 44px; cursor: pointer; }
+
+  .pil { @apply inline-flex items-center rounded-full font-medium; min-height: 44px; padding: 0 18px; font-size: 16px; background: var(--langit); color: var(--navy); transition: background-color 0.2s, color 0.2s; }
+  .pil:hover { background: var(--langit-2); }
+  .pil[aria-pressed='true'] { background: var(--navy); color: #fff; }
+
+  /* Dipakai halaman lama */
+  .btn-secondary { @apply inline-flex items-center justify-center rounded-full border border-white text-white font-medium; min-height: 48px; padding: 0 26px; }
+  .btn-outline { @apply inline-flex items-center rounded-full font-medium; min-height: 44px; padding: 0 20px; box-shadow: inset 0 0 0 1.5px var(--biru); color: var(--biru); }
+  .h-section { @apply font-display; font-weight: 500; font-size: clamp(30px, 3.4vw, 48px); line-height: 1.05; color: var(--navy); }
+  .p-section { font-size: 17px; line-height: 1.55; }
 }
+
+/* Masuk layar: satu pola, dipasang lewat directive v-tumbuh (plugins/tumbuh.client.ts).
+   Tanpa skrip tidak ada kelas ini, jadi isi tetap terlihat. */
+.tumbuh-awal { opacity: 0; transform: translateY(26px); }
+.tumbuh-jadi { opacity: 1; transform: none; transition: opacity 0.7s var(--ease) var(--d, 0ms), transform 0.8s var(--ease) var(--d, 0ms); }
