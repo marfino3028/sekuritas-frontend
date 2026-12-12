@@ -35,7 +35,8 @@
             </button>
           </form>
 
-          <p class="text-center text-sm text-slate-500 mt-6">
+          <p class="text-center mt-4"><NuxtLink :to="{ path: '/lupa-sandi', query: form.email ? { email: form.email } : {} }" class="inline-flex items-center min-h-[44px] text-sm text-primary-600 font-semibold hover:underline">Lupa password?</NuxtLink></p>
+          <p class="text-center text-sm text-slate-500 mt-1">
             Belum punya akun?
             <NuxtLink to="/register" class="text-primary-600 font-semibold hover:underline">Daftar</NuxtLink>
           </p>

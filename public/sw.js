@@ -5,7 +5,7 @@ const VERSI = '__VERSI__'
 const ASET = `lotus-aset-${VERSI}`
 const DASAR = `lotus-dasar-${VERSI}`
 const CADANGAN = '/offline.html'
-const LEWATI = /^\/(api|uploads|storage|pembukaan-rekening|kyc|register|login|aktivasi)(\/|$)/
+const LEWATI = /^\/(api|uploads|storage|pembukaan-rekening|kyc|register|login|aktivasi|lupa-sandi)(\/|$)/
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(DASAR).then((c) => c.addAll([CADANGAN, '/fonts/big-shoulders-800.woff2', '/fonts/public-sans.woff2'])).then(() => self.skipWaiting()))
