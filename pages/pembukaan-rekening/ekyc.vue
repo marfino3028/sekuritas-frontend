@@ -833,6 +833,8 @@ function autofill() {
   if (o.name && !acc.value.full_name) acc.value.full_name = o.name
   if (o.name && !acc.value.bank_holder) acc.value.bank_holder = o.name
   if (o.birth_place && !acc.value.birth_place) acc.value.birth_place = o.birth_place
+  const agama = religions.find((x) => x.toUpperCase() === String(o.religion || '').toUpperCase().trim())
+  if (agama && !pri.value.religion) pri.value.religion = agama
   const d = dukcapil.value?.data || {}
   if (o.nik) f.value.nik = o.nik
   if (o.birth_date || d.tgl_lahir) f.value.birth_date = o.birth_date || d.tgl_lahir
