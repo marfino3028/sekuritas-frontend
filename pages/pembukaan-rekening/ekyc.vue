@@ -2,21 +2,20 @@
   <div class="p-4 lg:p-8 max-w-3xl mx-auto">
     <!-- Hero -->
     <div class="relative overflow-hidden bg-brand-gradient rounded-card shadow-card p-6 lg:p-8 mb-6 text-white">
-      <div class="absolute -top-10 -right-10 w-44 h-44 rounded-full bg-white/10 blur-2xl"></div>
       <div class="relative">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide">{{ isAuto ? 'Verifikasi Otomatis (eKYC)' : 'Verifikasi Manual' }}</span>
           <NuxtLink v-if="step === 1" to="/kyc" class="text-xs font-semibold text-white/80 hover:text-white underline underline-offset-2">Ganti metode</NuxtLink>
         </div>
-        <h1 class="text-2xl lg:text-3xl font-display font-bold tracking-brand">{{ step <= steps.length ? steps[step - 1] : (autoApproved ? 'Verifikasi Berhasil' : 'Pengajuan Terkirim') }}</h1>
+        <h1 class="text-2xl lg:text-3xl font-display font-extrabold tracking-[-.025em]">{{ step <= steps.length ? steps[step - 1] : (autoApproved ? 'Verifikasi Berhasil' : 'Pengajuan Terkirim') }}</h1>
       </div>
     </div>
 
     <!-- Stepper -->
     <div class="mb-6">
-      <div class="flex justify-between text-[11px]">
-        <span v-for="(s, i) in steps" :key="i" class="flex-1 text-center" :class="step >= i + 1 ? 'text-primary-700 font-bold' : 'text-slate-400'">
-          <span class="block w-7 h-7 mx-auto mb-1 rounded-full grid place-items-center" :class="step >= i + 1 ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-400'">{{ i + 1 }}</span>
+      <div class="flex justify-between text-xs">
+        <span v-for="(s, i) in steps" :key="i" class="flex-1 text-center" :class="step >= i + 1 ? 'text-primary-700 font-bold' : 'text-slate-500'">
+          <span class="block w-7 h-7 mx-auto mb-1 rounded-full grid place-items-center" :class="step >= i + 1 ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-500'">{{ i + 1 }}</span>
           {{ s }}
         </span>
       </div>
@@ -54,22 +53,22 @@
         <section v-show="!cameraFor">
           <div class="flex items-center gap-2 mb-1">
             <span class="w-6 h-6 rounded-full bg-primary-600 text-white text-xs font-bold grid place-items-center">1</span>
-            <h2 class="text-lg font-display font-bold text-slate-800">Foto e-KTP</h2>
+            <h2 class="text-lg font-display font-extrabold tracking-[-.025em] text-slate-800">Foto e-KTP</h2>
           </div>
-          <p class="text-sm text-slate-500 mb-4">
+          <p class="text-sm text-slate-600 mb-4">
             Pilih unggah foto atau ambil langsung dengan kamera.
             {{ isAuto ? 'AI membaca NIK, nama, tanggal lahir, dan data lain secara otomatis.' : 'Pastikan seluruh e-KTP terlihat, tulisan terbaca, tidak buram, dan tidak terpotong.' }}
           </p>
           <div v-if="ktpPreview" class="border-2 border-primary-200 bg-primary-50/50 rounded-xl p-3 text-center">
             <img :src="ktpPreview" class="max-h-48 mx-auto rounded-lg" alt="e-KTP" />
             <div class="flex justify-center gap-4 mt-2 text-xs font-semibold">
-              <button class="text-primary-600" :disabled="ocrScanning" @click="ktpInput?.click()">📁 Ganti (unggah)</button>
-              <button class="text-primary-600" :disabled="ocrScanning" @click="openCamera('ktp', 'environment')">📷 Foto ulang</button>
+              <button class="text-primary-600" :disabled="ocrScanning" @click="ktpInput?.click()">Ganti (unggah)</button>
+              <button class="text-primary-600" :disabled="ocrScanning" @click="openCamera('ktp', 'environment')">Foto ulang</button>
             </div>
           </div>
           <div v-else class="grid grid-cols-2 gap-3">
-            <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="ktpInput?.click()"><span class="text-2xl">📁</span><span class="text-sm font-semibold text-slate-700">Upload File</span><span class="text-[11px] text-slate-400">JPG/PNG dari galeri</span></button>
-            <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="openCamera('ktp', 'environment')"><span class="text-2xl">📷</span><span class="text-sm font-semibold text-slate-700">Foto dengan Kamera</span><span class="text-[11px] text-slate-400">Kamera belakang</span></button>
+            <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="ktpInput?.click()"><Ikon nama="unggah" class="text-xl text-primary-600" /><span class="text-sm font-semibold text-slate-700">Unggah foto</span><span class="text-xs text-slate-500">JPG/PNG dari galeri</span></button>
+            <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="openCamera('ktp', 'environment')"><Ikon nama="kamera" class="text-xl text-primary-600" /><span class="text-sm font-semibold text-slate-700">Foto dengan Kamera</span><span class="text-xs text-slate-500">Kamera belakang</span></button>
           </div>
           <input ref="ktpInput" type="file" accept="image/*" class="hidden" @change="onPick($event, 'ktp')" />
 
@@ -90,7 +89,7 @@
               <ScoreBadge :score="ocrResult.ocr_confidence" :min="thr.ocr" label="Keterbacaan" />
             </div>
             <dl class="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1.5 px-4 py-3 text-sm">
-              <template v-for="row in ocrRows" :key="row[0]"><dt class="text-slate-400">{{ row[0] }}</dt><dd class="font-semibold text-slate-800">{{ row[1] || '—' }}</dd></template>
+              <template v-for="row in ocrRows" :key="row[0]"><dt class="text-slate-500">{{ row[0] }}</dt><dd class="font-semibold text-slate-800">{{ row[1] || '—' }}</dd></template>
             </dl>
             <div class="px-4 pb-4 flex flex-wrap gap-2">
               <Check :ok="!ocrResult.is_blur" :text="ocrResult.is_blur ? 'Foto buram' : 'Foto tajam (tidak buram)'" />
@@ -108,26 +107,26 @@
         <section v-show="!cameraFor" class="pt-5 border-t border-slate-100">
           <div class="flex items-center gap-2 mb-1">
             <span class="w-6 h-6 rounded-full bg-primary-600 text-white text-xs font-bold grid place-items-center">2</span>
-            <h2 class="text-lg font-display font-bold text-slate-800">Swafoto dengan e-KTP</h2>
+            <h2 class="text-lg font-display font-extrabold tracking-[-.025em] text-slate-800">Swafoto dengan e-KTP</h2>
           </div>
-          <p class="text-sm text-slate-500 mb-4">
+          <p class="text-sm text-slate-600 mb-4">
             Foto wajah sambil memegang e-KTP di bawah dagu.
             {{ isAuto ? 'AI mengecek keaslian wajah (liveness) dan mencocokkannya dengan foto di e-KTP.' : 'Wajah dan e-KTP harus terlihat jelas dalam satu foto, tanpa kacamata gelap atau masker.' }}
           </p>
           <div v-if="selfiePreview" class="border-2 border-primary-200 bg-primary-50/50 rounded-xl p-3 text-center">
             <img :src="selfiePreview" class="max-h-48 mx-auto rounded-lg" alt="Swafoto dengan e-KTP" />
             <div class="flex justify-center gap-4 mt-2 text-xs font-semibold">
-              <button class="text-primary-600" :disabled="selfieScanning" @click="selfieInput?.click()">📁 Ganti (unggah)</button>
-              <button class="text-primary-600" :disabled="selfieScanning" @click="openCamera('selfie', 'user')">📷 Foto ulang</button>
+              <button class="text-primary-600" :disabled="selfieScanning" @click="selfieInput?.click()">Ganti (unggah)</button>
+              <button class="text-primary-600" :disabled="selfieScanning" @click="openCamera('selfie', 'user')">Foto ulang</button>
             </div>
           </div>
           <div v-else class="grid grid-cols-2 gap-3">
-            <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="selfieInput?.click()"><span class="text-2xl">📁</span><span class="text-sm font-semibold text-slate-700">Upload File</span><span class="text-[11px] text-slate-400">JPG/PNG dari galeri</span></button>
-            <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="openCamera('selfie', 'user')"><span class="text-2xl">🤳</span><span class="text-sm font-semibold text-slate-700">Foto dengan Kamera</span><span class="text-[11px] text-slate-400">Kamera depan</span></button>
+            <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="selfieInput?.click()"><Ikon nama="unggah" class="text-xl text-primary-600" /><span class="text-sm font-semibold text-slate-700">Unggah foto</span><span class="text-xs text-slate-500">JPG/PNG dari galeri</span></button>
+            <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="openCamera('selfie', 'user')"><Ikon nama="kamera" class="text-xl text-primary-600" /><span class="text-sm font-semibold text-slate-700">Foto dengan Kamera</span><span class="text-xs text-slate-500">Kamera depan</span></button>
           </div>
           <input ref="selfieInput" type="file" accept="image/*" class="hidden" @change="onPick($event, 'selfie')" />
 
-          <p v-if="selfieFile && selfieWaiting" class="mt-3 text-sm text-slate-500">⏳ Swafoto siap. Pemeriksaan wajah dimulai setelah AI selesai membaca e-KTP.</p>
+          <p v-if="selfieFile && selfieWaiting" class="mt-3 text-sm text-slate-600">Swafoto siap. Pemeriksaan wajah dimulai setelah AI selesai membaca e-KTP.</p>
           <div v-if="selfieScanning" class="mt-4 rounded-xl border border-primary-100 bg-primary-50 p-4">
             <p class="text-sm font-semibold text-primary-700 flex items-center gap-2">
               <span class="inline-block w-3.5 h-3.5 border-2 border-primary-300 border-t-primary-600 rounded-full animate-spin"></span>
@@ -163,7 +162,7 @@
         <section v-if="estimate" class="rounded-xl p-4 border" :class="estimate.cls">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p class="text-xs font-semibold uppercase tracking-wide opacity-70">Perkiraan skor eKYC</p>
+              <p class="text-xs font-semibold opacity-70">Perkiraan skor eKYC</p>
               <p class="text-3xl font-bold">{{ estimate.score }}<span class="text-base font-semibold opacity-60">/100</span></p>
             </div>
             <div class="text-right">
@@ -171,17 +170,17 @@
               <p class="text-xs opacity-80">{{ estimate.hint }}</p>
             </div>
           </div>
-          <p class="text-[11px] opacity-70 mt-2">Bobot: keterbacaan KTP 20% · keaslian wajah 35% · kecocokan wajah 45%. Keputusan akhir dihitung saat pengajuan dikirim.</p>
+          <p class="text-xs opacity-70 mt-2">Bobot: keterbacaan KTP 20% · keaslian wajah 35% · kecocokan wajah 45%. Keputusan akhir dihitung saat pengajuan dikirim.</p>
         </section>
-        <p v-if="isAuto && aiFailed" class="text-xs text-slate-500">
+        <p v-if="isAuto && aiFailed" class="text-xs text-slate-600">
           AI belum berhasil memeriksa foto. Anda bisa coba lagi, atau tetap lanjut — pengajuan akan diperiksa manual oleh tim Operasional.
         </p>
       </div>
 
       <!-- STEP 2: Data Pribadi -->
       <div v-show="step === 2" class="space-y-4">
-        <h2 class="text-lg font-display font-bold text-slate-800">Data Pribadi</h2>
-        <p class="text-xs text-slate-400 -mt-2">{{ localOcr ? 'Sebagian terisi otomatis dari e-KTP — periksa & lengkapi.' : 'Isi sesuai data di e-KTP Anda.' }}</p>
+        <h2 class="text-lg font-display font-extrabold tracking-[-.025em] text-slate-800">Data Pribadi</h2>
+        <p class="text-xs text-slate-500 -mt-2">{{ localOcr ? 'Sebagian terisi otomatis dari e-KTP — periksa & lengkapi.' : 'Isi sesuai data di e-KTP Anda.' }}</p>
         <F label="NIK (16 digit)"><input v-model="f.nik" maxlength="16" class="fld" /></F>
         <F label="Nama Ibu Kandung"><input v-model="f.mother_maiden_name" class="fld" /></F>
         <div class="grid grid-cols-2 gap-3">
@@ -202,7 +201,7 @@
 
       <!-- STEP 3: Data Pekerjaan -->
       <div v-show="step === 3" class="space-y-4">
-        <h2 class="text-lg font-display font-bold text-slate-800">Data Pekerjaan</h2>
+        <h2 class="text-lg font-display font-extrabold tracking-[-.025em] text-slate-800">Data Pekerjaan</h2>
         <div class="grid grid-cols-2 gap-3">
           <F label="Pekerjaan"><select v-model="f.occupation" class="fld"><option value="">Pilih</option><option value="pns">PNS</option><option value="tni_polri">TNI/Polri</option><option value="karyawan_swasta">Karyawan Swasta</option><option value="wiraswasta">Wiraswasta</option><option value="profesional">Profesional</option><option value="ibu_rumah_tangga">Ibu Rumah Tangga</option><option value="pelajar">Pelajar/Mahasiswa</option><option value="pensiunan">Pensiunan</option><option value="other">Lainnya</option></select></F>
           <F label="Sumber Dana"><select v-model="f.source_of_fund" class="fld"><option value="">Pilih</option><option value="gaji">Gaji</option><option value="usaha">Usaha</option><option value="investasi">Hasil Investasi</option><option value="warisan">Warisan</option><option value="hadiah">Hadiah</option><option value="other">Lainnya</option></select></F>
@@ -218,7 +217,7 @@
           <F label="Jabatan"><input v-model="emp.position" class="fld" /></F>
           <F label="Bidang Usaha"><input v-model="emp.business_field" class="fld" /></F>
           <F label="Lama Bekerja">
-            <div class="flex gap-2 items-center"><input v-model.number="emp.work_years" type="number" min="0" class="fld" /><span class="text-sm text-slate-500">th</span><input v-model.number="emp.work_months" type="number" min="0" max="11" class="fld" /><span class="text-sm text-slate-500">bln</span></div>
+            <div class="flex gap-2 items-center"><input v-model.number="emp.work_years" type="number" min="0" class="fld" /><span class="text-sm text-slate-600">th</span><input v-model.number="emp.work_months" type="number" min="0" max="11" class="fld" /><span class="text-sm text-slate-600">bln</span></div>
           </F>
         </div>
         <F label="Pendapatan Kotor Per Tahun"><select v-model="f.income_level" class="fld"><option value="">Pilih</option><option value="below_5jt">&lt; Rp 10 juta</option><option value="5jt_10jt">Rp 10–50 juta</option><option value="10jt_25jt">Rp 50–100 juta</option><option value="25jt_50jt">Rp 100–500 juta</option><option value="above_50jt">&gt; Rp 500 juta</option></select></F>
@@ -240,7 +239,7 @@
 
       <!-- STEP 4: Informasi Tambahan -->
       <div v-show="step === 4" class="space-y-5">
-        <h2 class="text-lg font-display font-bold text-slate-800">Informasi Investasi</h2>
+        <h2 class="text-lg font-display font-extrabold tracking-[-.025em] text-slate-800">Informasi Investasi</h2>
         <div class="grid grid-cols-2 gap-3">
           <F label="Tujuan Investasi"><select v-model="add.investment_objective" class="fld"><option value="">Pilih</option><option value="keuntungan">Keuntungan</option><option value="jangka_panjang">Jangka Panjang</option><option value="penghasilan">Penghasilan</option><option value="spekulasi">Spekulasi</option><option value="lainnya">Lainnya</option></select></F>
           <F label="Pengalaman Investasi"><select v-model="add.investment_experience" class="fld"><option value="">Pilih</option><option value="saham">Saham</option><option value="reksadana">Reksa Dana</option><option value="obligasi">Obligasi</option><option value="belum">Belum ada</option><option value="lainnya">Lainnya</option></select></F>
@@ -267,8 +266,8 @@
 
       <!-- STEP 5: Persyaratan & Ketentuan -->
       <div v-show="step === 5" class="space-y-5">
-        <h2 class="text-lg font-display font-bold text-slate-800">Persyaratan &amp; Ketentuan</h2>
-        <div class="rounded-xl border border-slate-200 p-4 max-h-40 overflow-y-auto text-xs text-slate-500 leading-relaxed">
+        <h2 class="text-lg font-display font-extrabold tracking-[-.025em] text-slate-800">Persyaratan &amp; Ketentuan</h2>
+        <div class="rounded-xl border border-slate-200 p-4 max-h-40 overflow-y-auto text-xs text-slate-600 leading-relaxed">
           <p class="font-semibold text-slate-700 mb-1">Persyaratan dan Ketentuan Umum</p>
           Persyaratan dan ketentuan ini mengatur hubungan antara HamzTech Manajer Investasi (Demo) selaku Manajer Investasi dan Nasabah selaku Pemegang Unit Penyertaan. Pembelian dan penjualan kembali unit penyertaan diproses sesuai prospektus dan Kontrak Investasi Kolektif (KIK) masing-masing reksa dana. Transaksi dilaksanakan apabila Nasabah telah memiliki SID dan IFUA atas namanya serta dana telah efektif diterima di rekening reksa dana pada bank kustodian. Dengan menyetujui, Nasabah menyatakan telah membaca prospektus dan seluruh data yang diberikan benar.
         </div>
@@ -291,14 +290,14 @@
           <p class="text-sm font-semibold text-primary-700 mb-3">Tanda Tangan &amp; Paraf</p>
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
-              <p class="text-xs text-slate-500 mb-1.5">Tanda Tangan</p>
+              <p class="text-xs text-slate-600 mb-1.5">Tanda Tangan</p>
               <canvas ref="sigCanvas" class="w-full h-28 border border-slate-300 rounded-xl bg-white touch-none"></canvas>
-              <button type="button" class="text-xs text-slate-500 mt-1" @click="clearPad('sig')">Hapus</button>
+              <button type="button" class="text-xs text-slate-600 mt-1" @click="clearPad('sig')">Hapus</button>
             </div>
             <div>
-              <p class="text-xs text-slate-500 mb-1.5">Paraf</p>
+              <p class="text-xs text-slate-600 mb-1.5">Paraf</p>
               <canvas ref="parafCanvas" class="w-full h-28 border border-slate-300 rounded-xl bg-white touch-none"></canvas>
-              <button type="button" class="text-xs text-slate-500 mt-1" @click="clearPad('paraf')">Hapus</button>
+              <button type="button" class="text-xs text-slate-600 mt-1" @click="clearPad('paraf')">Hapus</button>
             </div>
           </div>
         </div>
@@ -310,24 +309,24 @@
           <svg v-if="autoApproved" class="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
           <svg v-else class="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
         </div>
-        <h2 class="text-xl font-display font-bold text-slate-800 mb-1">{{ autoApproved ? 'Identitas Terverifikasi!' : 'Pengajuan Terkirim!' }}</h2>
-        <p class="text-sm text-slate-500 mb-2 max-w-md mx-auto">{{ resultText }}</p>
+        <h2 class="text-xl font-display font-extrabold tracking-[-.025em] text-slate-800 mb-1">{{ autoApproved ? 'Identitas Terverifikasi!' : 'Pengajuan Terkirim!' }}</h2>
+        <p class="text-sm text-slate-600 mb-2 max-w-md mx-auto">{{ resultText }}</p>
         <div v-if="verifyResult" class="max-w-md mx-auto my-6 rounded-xl border border-slate-200 text-left overflow-hidden">
           <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
             <span class="text-sm font-semibold text-slate-800">Skor eKYC</span>
-            <span class="text-2xl font-bold text-primary-700">{{ verifyResult.final_score }}<span class="text-sm text-slate-400">/100</span></span>
+            <span class="text-2xl font-bold text-primary-700">{{ verifyResult.final_score }}<span class="text-sm text-slate-500">/100</span></span>
           </div>
           <div class="p-4 space-y-2 text-sm">
-            <div class="flex justify-between"><span class="text-slate-500">Keterbacaan e-KTP</span><ScoreBadge :score="verifyResult.ocr_score" :min="thr.ocr" /></div>
-            <div class="flex justify-between"><span class="text-slate-500">Keaslian wajah</span><ScoreBadge :score="verifyResult.liveness_score" :min="thr.liveness" /></div>
-            <div class="flex justify-between"><span class="text-slate-500">Kecocokan wajah</span><ScoreBadge :score="verifyResult.face_match_score" :min="thr.face_match" /></div>
+            <div class="flex justify-between"><span class="text-slate-600">Keterbacaan e-KTP</span><ScoreBadge :score="verifyResult.ocr_score" :min="thr.ocr" /></div>
+            <div class="flex justify-between"><span class="text-slate-600">Keaslian wajah</span><ScoreBadge :score="verifyResult.liveness_score" :min="thr.liveness" /></div>
+            <div class="flex justify-between"><span class="text-slate-600">Kecocokan wajah</span><ScoreBadge :score="verifyResult.face_match_score" :min="thr.face_match" /></div>
             <p class="pt-2 border-t border-slate-100 text-slate-600">
               Hasil AI: <b>{{ decisionLabel(verifyResult.decision) }}</b>. Status:
               <b :class="autoApproved ? 'text-emerald-600' : 'text-amber-600'">{{ autoApproved ? 'disetujui — SID sedang diproses KSEI' : 'menunggu review tim Operasional' }}</b>.
             </p>
           </div>
         </div>
-        <p v-else class="text-sm text-slate-500 mb-6">Status: <b class="text-amber-600">menunggu review tim Operasional</b>.</p>
+        <p v-else class="text-sm text-slate-600 mb-6">Status: <b class="text-amber-600">menunggu review tim Operasional</b>.</p>
         <div class="flex flex-wrap justify-center gap-3">
           <NuxtLink to="/kyc" class="inline-block px-6 py-3 border border-slate-200 text-slate-700 text-sm font-semibold rounded-xl">Lihat Status</NuxtLink>
           <NuxtLink to="/dashboard" class="inline-block px-6 py-3 bg-brand-gradient text-white text-sm font-semibold rounded-xl shadow-card">Ke Dashboard</NuxtLink>
@@ -336,7 +335,7 @@
 
       <!-- Actions -->
       <div v-if="step <= 5" class="mt-8 flex justify-between">
-        <button v-if="step > 1" class="px-4 py-2.5 text-sm text-slate-500" :disabled="loading" @click="goBack">Kembali</button>
+        <button v-if="step > 1" class="px-4 py-2.5 text-sm text-slate-600" :disabled="loading" @click="goBack">Kembali</button>
         <span v-else></span>
         <button v-if="step < 5" class="px-6 py-2.5 bg-brand-gradient text-white text-sm font-semibold rounded-xl shadow-card disabled:opacity-50" :disabled="!stepValid || loading" @click="nextStep">
           {{ step === 1 && isAuto && (ocrScanning || selfieScanning || selfieWaiting) ? 'Menunggu AI…' : loading ? 'Memproses…' : 'Berikutnya' }}
@@ -774,14 +773,14 @@ const Upload = (props: any, { emit }: any) => {
   }
   return h('label', { class: `block border-2 border-dashed rounded-xl p-4 text-center cursor-pointer ${props.done ? 'border-primary-400 bg-primary-50' : 'border-slate-300 hover:border-primary-400'}` }, [
     h('p', { class: 'text-sm font-semibold text-slate-700' }, props.label),
-    h('p', { class: `text-xs mt-1 ${props.done ? 'text-primary-600' : 'text-slate-400'}` }, props.done ? '✓ Terunggah' : 'Klik ambil/pilih foto'),
+    h('p', { class: `text-xs mt-1 ${props.done ? 'text-primary-600' : 'text-slate-500'}` }, props.done ? '✓ Terunggah' : 'Klik ambil/pilih foto'),
     h('input', { type: 'file', accept: 'image/*', class: 'hidden', onChange }),
   ])
 }
 Upload.props = ['label', 'type', 'done']
 Upload.emits = ['uploaded', 'err']
 
-useHead({ title: 'Pembukaan Rekening — HamzTech Reksa Dana' })
+useHead({ title: 'Pembukaan Rekening | HamzTech Reksa Dana' })
 </script>
 
 <style scoped>

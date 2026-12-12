@@ -1,315 +1,314 @@
 <template>
-  <div>
-    <!-- ================= HERO ================= -->
-    <section class="relative bg-primary-900 overflow-hidden h-[660px] sm:h-[520px] lg:h-auto lg:aspect-[2.9/1] lg:max-h-[600px]">
-      <div v-for="(s, i) in slides" :key="s.key" class="absolute inset-0 transition-opacity duration-700"
-        :class="i === slide ? 'opacity-100 z-10' : 'opacity-0 z-0'">
-        <!-- Slide merek: gambar + teks + CTA buka rekening -->
-        <template v-if="s.key === 'brand'">
-          <img src="/images/hamztech/banner/hero.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" />
-          <div class="absolute inset-0 bg-hero-tint"></div>
-          <div class="relative h-full max-w-container mx-auto px-6 lg:px-16 pb-14 lg:pb-0 flex items-center">
-            <div class="max-w-2xl text-white">
-              <p class="text-sm lg:text-base font-bold uppercase tracking-brand text-accent-500 mb-4">{{ BRAND.legalName }}</p>
-              <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight tracking-[1.5px] mb-5">Investasi Reksa Dana, Semudah Buka Aplikasi</h1>
-              <p class="text-base lg:text-lg leading-relaxed tracking-brand text-white/85 mb-8 max-w-xl">
-                Kelola tujuan keuangan Anda bersama Manajer Investasi digital. Buka rekening reksa dana dari ponsel:
-                e-KTP terbaca otomatis, wajah diverifikasi AI, lalu langsung berinvestasi mulai Rp100 ribu.
-              </p>
-              <div class="flex flex-col sm:flex-row gap-3">
-                <NuxtLink to="/register" class="btn-primary">Buka Rekening Online</NuxtLink>
-                <NuxtLink to="/produk" class="btn-secondary">Lihat Produk</NuxtLink>
-              </div>
-            </div>
+  <div ref="akar" class="depan" :style="gaya">
+    <!-- ============ Pembuka: aplikasi yang bisa memakai merek siapa pun ============ -->
+    <section class="hero" aria-labelledby="judul-utama">
+      <div class="kiri">
+        <h1 id="judul-utama">Reksa dana<br />mulai Rp100 ribu</h1>
+        <div class="ajakan">
+          <p>Buka rekening dengan e-KTP dan swafoto, pilih produk, lalu pantau nilainya dari satu aplikasi.</p>
+          <div class="tombol-baris">
+            <NuxtLink to="/register" class="aksi">Buka rekening</NuxtLink>
+            <NuxtLink to="/produk" class="tautan">Lihat produk</NuxtLink>
           </div>
-        </template>
+        </div>
+        <div class="panggung" :style="{ '--geser': geser }">
+          <DepanLayarProduk class="belakang" />
+          <DepanLayarPortofolio class="muka" />
+        </div>
       </div>
+      <DepanPemilihMerek class="merek" />
+    </section>
 
-      <button v-if="slides.length > 1" class="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/40 hover:bg-white/60 hidden sm:grid place-items-center text-white"
-        aria-label="Sebelumnya" @click="go(-1)">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6" /></svg>
-      </button>
-      <button v-if="slides.length > 1" class="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/40 hover:bg-white/60 hidden sm:grid place-items-center text-white"
-        aria-label="Berikutnya" @click="go(1)">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6" /></svg>
-      </button>
-      <div v-if="slides.length > 1" class="absolute bottom-16 lg:bottom-14 left-1/2 -translate-x-1/2 z-20 flex gap-2">
-        <button v-for="(s, i) in slides" :key="s.key" class="w-2.5 h-2.5 rounded-full transition-colors"
-          :class="i === slide ? 'bg-white' : 'bg-white/50'" :aria-label="`Slide ${i + 1}`" @click="slide = i" />
+    <!-- ============ Produk ============ -->
+    <section class="produk" aria-labelledby="judul-produk">
+      <div class="kop">
+        <h2 id="judul-produk" data-masuk>Empat produk untuk dicoba</h2>
+        <p data-masuk style="--urut: 1">
+          NAB per {{ tanggalNab }}. Semua bisa dibeli mulai Rp100 ribu. Ketuk satu produk untuk melihat grafik, biaya, dan risikonya.
+        </p>
+      </div>
+      <ul>
+        <li v-for="(d, i) in urutRisiko" :key="d.id" data-masuk :style="{ '--urut': i }">
+          <NuxtLink :to="`/produk/${d.id}`">
+            <h3>{{ namaDana(d.name) }}</h3>
+            <dl>
+              <div><dt>Risiko</dt><dd>{{ labelRisiko(d.risk_label) }}</dd></div>
+              <div><dt>NAB per unit</dt><dd>{{ formatNab(d.nav_per_unit) }}</dd></div>
+              <div><dt>1 tahun</dt><dd>{{ formatPersen(d.performance_1yr) }}</dd></div>
+            </dl>
+          </NuxtLink>
+        </li>
+      </ul>
+      <NuxtLink to="/bandingkan" class="banding">Bandingkan produk berdampingan</NuxtLink>
+    </section>
+
+    <!-- ============ Simulasi ============ -->
+    <DepanSimulasi />
+
+    <!-- ============ Buka rekening ============ -->
+    <section class="rekening" aria-labelledby="judul-rekening">
+      <div class="kop">
+        <h2 id="judul-rekening" data-masuk>Buka rekening dari ponsel</h2>
+        <p data-masuk style="--urut: 1">
+          Siapkan e-KTP. Aplikasi membaca datanya, mencocokkan wajah, lalu menampilkan skor verifikasi.
+          Tersedia juga jalur manual yang diperiksa petugas.
+        </p>
+      </div>
+      <ol class="empat">
+        <li v-for="(t, i) in TAHAP" :key="t.id" :class="t.id" data-masuk :style="{ '--urut': i }">
+          <h3>{{ t.judul }}</h3>
+          <p>{{ t.isi }}</p>
+          <DepanKeadaanRekening :tahap="t.id" />
+        </li>
+      </ol>
+    </section>
+
+    <!-- ============ Sisi manajer investasi ============ -->
+    <section class="tim" aria-labelledby="judul-tim">
+      <div class="kop">
+        <h2 id="judul-tim" data-masuk>Tim Anda bekerja dari CMS</h2>
+        <p data-masuk style="--urut: 1">
+          Yang diketuk investor di aplikasi langsung muncul di meja tim operasional.
+          Potret di bawah diambil dari CMS demo ini.
+          <a href="https://micms.hamztech.my.id" target="_blank" rel="noopener">Buka CMS demo</a>
+        </p>
+      </div>
+      <div class="papan">
+        <figure class="lebar" data-masuk>
+          <div class="bingkai"><img src="/images/hamztech/cms/kyc.webp" alt="Daftar pengajuan KYC di CMS: nama investor, NIK tersamar, status, tombol setujui dan tolak" width="1600" height="1072" loading="lazy" /></div>
+          <figcaption><h3>Periksa pengajuan rekening</h3>Petugas melihat data, dokumen, dan skor verifikasi, lalu menyetujui atau menolak.</figcaption>
+        </figure>
+        <figure data-masuk style="--urut: 1">
+          <div class="bingkai"><img src="/images/hamztech/cms/produk.webp" alt="Daftar produk reksa dana di CMS dengan NAB per unit, kinerja 1 tahun, dan dana kelolaan" width="1200" height="1005" loading="lazy" /></div>
+          <figcaption><h3>Perbarui NAB dan produk</h3>Angka yang diubah di sini langsung tampil di aplikasi investor.</figcaption>
+        </figure>
+        <figure data-masuk>
+          <div class="bingkai"><img src="/images/hamztech/cms/transaksi.webp" alt="Daftar transaksi pembelian di CMS dengan nominal dan statusnya" width="1200" height="1005" loading="lazy" /></div>
+          <figcaption><h3>Pantau transaksi</h3>Pembelian dan penjualan masuk antrean, lalu dikirim ke S-INVEST. Di demo ini pengirimannya simulasi.</figcaption>
+        </figure>
+        <figure class="lebar" data-masuk style="--urut: 1">
+          <div class="bingkai"><img src="/images/hamztech/cms/laporan.webp" alt="Halaman laporan transaksi di CMS dengan pilihan unduh Excel dan CSV" width="1600" height="1072" loading="lazy" /></div>
+          <figcaption><h3>Unduh laporan</h3>Transaksi, KYC, dana kelolaan, nasabah, dan NAB tersedia dalam Excel atau CSV.</figcaption>
+        </figure>
       </div>
     </section>
 
-    <!-- ================= WIDGET NAB (menumpuk ke hero) ================= -->
-    <section class="relative z-20 -mt-11 px-4">
-      <div class="max-w-screen-lg mx-auto bg-white rounded-strip shadow-strip border border-surface-soft pt-3 pb-8 relative">
-        <p class="text-center text-xs text-ink-muted mb-3">As of {{ navDate }}</p>
-        <div class="grid grid-cols-2 md:grid-cols-4">
-          <NuxtLink v-for="(f, i) in funds" :key="f.id" :to="`/produk/${f.id}`"
-            class="px-3 py-3 text-center hover:bg-surface-soft transition-colors"
-            :class="i > 0 ? 'md:border-l border-gray-200' : ''">
-            <p class="flex items-center justify-center gap-3 text-sm font-semibold">
-              <span class="text-primary-500">Rp{{ formatNab(f.nav_per_unit) }}</span>
-              <span v-if="f.nav_change_pct !== null" class="flex items-center gap-0.5" :class="f.nav_change_pct >= 0 ? 'text-up' : 'text-[#E51E1E]'">
-                <svg class="w-3 h-3" :class="f.nav_change_pct >= 0 ? '' : 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m-6 6l6-6 6 6" /></svg>
-                {{ f.nav_change_pct.toFixed(2) }}%
-              </span>
-            </p>
-            <p class="mt-2 text-sm lg:text-base text-black tracking-brand">{{ shortName(f.name) }}</p>
-          </NuxtLink>
-        </div>
-        <NuxtLink to="/produk" aria-label="Lihat semua NAB"
-          class="absolute left-1/2 -translate-x-1/2 -bottom-6 w-12 h-12 rounded-full bg-primary-500 hover:bg-primary-600 text-white grid place-items-center">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" /></svg>
+    <!-- ============ Artikel ============ -->
+    <section v-if="artikel.length" class="bacaan" aria-labelledby="judul-bacaan">
+      <div class="kop">
+        <h2 id="judul-bacaan" data-masuk>Belajar sebelum membeli</h2>
+        <p data-masuk style="--urut: 1"><NuxtLink to="/artikel">Semua artikel</NuxtLink></p>
+      </div>
+      <div class="susun">
+        <NuxtLink v-for="(a, i) in artikel" :key="a.id" :to="`/artikel/${a.slug}`" data-masuk :style="{ '--urut': i }">
+          <span class="sampul"><img :src="gambarArtikel(a.image_url)" alt="" width="1600" height="900" loading="lazy" /></span>
+          <h3>{{ a.title }}</h3>
+          <p v-if="i === 0">{{ a.excerpt }}</p>
         </NuxtLink>
       </div>
     </section>
 
-    <!-- ================= WHY CHOOSE US ================= -->
-    <section class="py-16 lg:py-20">
-      <div class="max-w-container mx-auto px-4 md:px-5 lg:px-6 text-center">
-        <h2 class="eyebrow">Why Choose Us</h2>
-        <p class="h-section mt-2.5 mb-10 lg:mb-14">Layanan Kami Yang Luar Biasa</p>
-        <div class="grid md:grid-cols-3 gap-10">
-          <div v-for="v in values" :key="v.title">
-            <span class="w-20 h-20 mx-auto mb-5 rounded-2xl bg-primary-50 text-primary-500 grid place-items-center"><svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path :d="v.icon" /></svg></span>
-            <h3 class="text-base lg:text-xl font-bold text-black mb-3">{{ v.title }}</h3>
-            <p class="leading-relaxed tracking-brand text-ink">{{ v.text }}</p>
-          </div>
-        </div>
+    <!-- ============ Penutup: formulir daftar sudah terbuka ============ -->
+    <section class="tutup" aria-labelledby="judul-tutup">
+      <div>
+        <h2 id="judul-tutup" data-masuk>Mulai dari email Anda</h2>
+        <p data-masuk style="--urut: 1">
+          Setelah ini Anda membuat kata sandi, lalu memilih verifikasi otomatis atau manual.
+        </p>
       </div>
-    </section>
-
-    <!-- ================= OUR PRODUCTS ================= -->
-    <section class="py-16 lg:py-20 bg-surface-soft">
-      <div class="max-w-container mx-auto px-4 md:px-5 lg:px-6">
-        <div class="text-center mb-10 lg:mb-12">
-          <h2 class="eyebrow">Our Products</h2>
-          <p class="h-section mt-2.5">Produk Unggulan Kami</p>
-        </div>
-        <div class="grid md:grid-cols-2 gap-5 lg:gap-6">
-          <NuxtLink v-for="f in funds" :key="f.id" :to="`/produk/${f.id}`"
-            class="group relative h-48 lg:h-64 rounded-card overflow-hidden">
-            <img :src="fundImage(f.fund_code)" :alt="f.name" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-in-out group-hover:scale-105" />
-            <div class="absolute inset-0 bg-black/30"></div>
-            <div class="relative h-full p-6 lg:p-8 flex flex-col justify-between text-white">
-              <div>
-                <p class="text-xs lg:text-sm font-bold uppercase tracking-brand text-accent-500 mb-1">{{ f.fund_type_label }}</p>
-                <h3 class="text-xl lg:text-3xl font-bold uppercase tracking-[0.75px]">{{ f.name }}</h3>
-              </div>
-              <div class="flex items-end justify-between gap-4">
-                <span class="inline-flex items-center gap-2 text-xs lg:text-sm font-bold uppercase">
-                  View Detail
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path stroke-linecap="round" stroke-linejoin="round" d="M11 9l3 3-3 3" /></svg>
-                </span>
-                <span class="text-right">
-                  <span class="block text-[11px] text-white/75">NAB/Unit</span>
-                  <span class="font-bold">Rp{{ formatNab(f.nav_per_unit) }}</span>
-                </span>
-              </div>
-            </div>
-          </NuxtLink>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= BUKA REKENING ONLINE (eKYC AI) ================= -->
-    <section class="py-16 lg:py-20">
-      <div class="max-w-container mx-auto px-4 md:px-5 lg:px-6">
-        <div class="grid lg:grid-cols-12 gap-10 items-center">
-          <div class="lg:col-span-5">
-            <h2 class="eyebrow">Pembukaan Rekening Online</h2>
-            <p class="h-section mt-2.5 mb-5">Cukup 10 Menit, Tanpa Tatap Muka</p>
-            <p class="p-section mb-8">
-              Data e-KTP terbaca otomatis, wajah Anda dicocokkan dengan foto KTP, dan dokumen ditandatangani
-              secara digital. Tim kami memverifikasi, lalu rekening reksa dana Anda aktif dan siap bertransaksi.
-            </p>
-            <NuxtLink to="/register" class="btn-primary">Mulai Buka Rekening</NuxtLink>
-          </div>
-          <div class="lg:col-span-7 grid sm:grid-cols-2 gap-4">
-            <div v-for="(s, i) in openSteps" :key="s.title" class="bg-white rounded-card border border-gray-200 shadow-card p-6">
-              <div class="flex items-center gap-3 mb-4">
-                <span class="w-10 h-10 rounded-full bg-primary-500 text-white font-bold grid place-items-center">{{ i + 1 }}</span>
-                <span class="text-xs font-bold uppercase tracking-brand text-accent-500">{{ s.tag }}</span>
-              </div>
-              <h3 class="text-lg font-bold text-black mb-1.5">{{ s.title }}</h3>
-              <p class="text-sm leading-relaxed text-ink">{{ s.desc }}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= SIMULASI INVESTASI ================= -->
-    <section id="simulasi" class="py-16 lg:py-20 bg-surface-soft scroll-mt-40">
-      <div class="max-w-container mx-auto px-4 md:px-5 lg:px-6">
-        <div class="text-center mb-10">
-          <h2 class="eyebrow">Simulasi Investasi</h2>
-          <p class="h-section mt-2.5">Hitung Potensi Hasil Investasi Anda</p>
-        </div>
-        <div class="grid lg:grid-cols-12 bg-white rounded-panel border border-gray-200 shadow-card overflow-hidden">
-          <div class="lg:col-span-4 relative text-white p-8 lg:p-10 overflow-hidden">
-            <img src="/images/hamztech/banner/calculator.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" />
-            <div class="absolute inset-0 bg-primary-600/85"></div>
-            <div class="relative">
-              <p class="text-xs font-bold uppercase tracking-brand text-accent-200">Simulasi Investasi</p>
-              <p class="text-2xl lg:text-3xl font-bold leading-tight tracking-brand mt-3 mb-4">Nilai Investasi di Masa Depan</p>
-              <p class="text-sm leading-relaxed text-white/80">
-                *Hasil perhitungan ini merupakan estimasi berdasarkan kinerja masa lalu dan tidak dapat dijadikan jaminan
-                untuk kinerja di masa depan.
-              </p>
-            </div>
-          </div>
-          <div class="lg:col-span-4 p-8 lg:p-10 space-y-5">
-            <div class="flex gap-2 p-1 bg-surface-muted rounded-btn">
-              <button v-for="m in simModes" :key="m.key" class="flex-1 py-2.5 rounded-lg text-sm font-semibold transition-colors"
-                :class="sim.mode === m.key ? 'bg-primary-500 text-white shadow-strip' : 'text-ink-nav'" @click="sim.mode = m.key">{{ m.label }}</button>
-            </div>
-            <div>
-              <span class="text-sm font-semibold text-black">Reksa Dana <span class="text-red-500">*</span></span>
-              <div class="mt-2 flex flex-wrap gap-2">
-                <button v-for="f in funds" :key="f.id" class="px-4 py-1 rounded-card text-white text-sm transition-colors"
-                  :class="sim.fundId === f.id ? 'bg-primary-500' : 'bg-primary-100 hover:bg-primary-500'" @click="sim.fundId = f.id">
-                  {{ shortName(f.name) }}
-                </button>
-              </div>
-            </div>
-            <label class="block">
-              <span class="text-sm font-semibold text-black">{{ sim.mode === 'rutin' ? 'Investasi per bulan' : 'Nominal investasi' }} (Rp) <span class="text-red-500">*</span></span>
-              <input v-model.number="sim.amount" type="number" min="10000" step="100000" class="mt-2 w-full rounded-input border-gray-300 text-sm text-black focus:border-primary-300 focus:ring-primary-300" />
-              <span class="mt-2 flex flex-wrap gap-2">
-                <button v-for="n in quickAmounts" :key="n" type="button" class="px-4 py-1 rounded-full bg-[#D5F7C9] text-[#318A14] text-sm hover:bg-green-200"
-                  @click="sim.amount = n">{{ formatShort(n) }}</button>
-              </span>
-            </label>
-            <label class="block">
-              <span class="text-sm font-semibold text-black">Jangka waktu: {{ sim.years }} tahun</span>
-              <input v-model.number="sim.years" type="range" min="1" max="20" class="mt-3 w-full accent-primary-500" />
-            </label>
-          </div>
-          <div class="lg:col-span-4 p-8 lg:p-10 bg-surface-result flex flex-col justify-center">
-            <p class="text-sm text-ink">Total modal</p>
-            <p class="text-2xl font-bold text-black mb-5">{{ formatRp(simResult.principal) }}</p>
-            <p class="text-sm text-ink">Nilai Investasi di Masa Depan</p>
-            <p class="text-3xl lg:text-4xl font-bold text-primary-500 mb-2">{{ formatRp(simResult.final) }}</p>
-            <p class="text-sm font-semibold text-up mb-6">+ {{ formatRp(simResult.profit) }} potensi keuntungan</p>
-            <NuxtLink to="/register" class="btn-primary w-full">Mulai Investasi</NuxtLink>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= BLOG ================= -->
-    <section v-if="articles.length" class="pt-16 lg:pt-20">
-      <div class="text-center mb-10 px-4">
-        <h2 class="eyebrow">Blog</h2>
-        <p class="h-section mt-2.5">Artikel Investasi</p>
-      </div>
-      <div class="relative h-[460px] lg:h-[600px] overflow-hidden">
-        <NuxtLink v-for="(a, i) in articles" :key="a.id" :to="`/artikel/${a.slug}`"
-          class="absolute inset-0 transition-opacity duration-700" :class="i === post ? 'opacity-100 z-10' : 'opacity-0 z-0'">
-          <img v-if="a.image_url" :src="a.image_url" :alt="a.title" class="absolute inset-0 w-full h-full object-cover" />
-          <div class="absolute inset-0 bg-hero-tint"></div>
-          <div class="relative h-full max-w-container mx-auto px-6 lg:px-16 flex flex-col justify-center text-white">
-            <p v-if="a.category" class="text-sm font-bold uppercase tracking-brand text-accent-500 mb-3">{{ a.category }}</p>
-            <h3 class="text-3xl lg:text-5xl font-bold leading-normal max-w-3xl mb-4">{{ a.title }}</h3>
-            <span class="inline-flex items-center gap-2 text-sm font-bold uppercase">
-              Baca Artikel
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path stroke-linecap="round" stroke-linejoin="round" d="M11 9l3 3-3 3" /></svg>
-            </span>
-          </div>
-        </NuxtLink>
-        <div class="absolute bottom-8 left-6 lg:left-16 z-20 flex gap-2">
-          <button v-for="(a, i) in articles" :key="a.id" class="w-3 h-3 rounded-full transition-colors"
-            :class="i === post ? 'bg-white' : 'bg-white/50'" :aria-label="`Artikel ${i + 1}`" @click="post = i" />
-        </div>
-      </div>
+      <form data-ui data-masuk style="--urut: 2" @submit.prevent="daftar">
+        <DepanTandaMerek />
+        <label for="email-daftar">Email</label>
+        <input id="email-daftar" v-model="email" type="email" name="email" autocomplete="email" required placeholder="nama@email.com" />
+        <button type="submit" class="aksi">Buka rekening</button>
+        <p>Sudah punya akun? <NuxtLink to="/login">Masuk</NuxtLink></p>
+      </form>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
 definePageMeta({ layout: 'public' })
-useHead({ title: 'HamzTech Reksa Dana (Demo) — Investasi Reksa Dana Online' })
+useHead({ title: 'HamzTech Reksa Dana (Demo): reksa dana mulai Rp100 ribu' })
 
-interface Article {
-  id: number | string
-  title: string
-  slug: string
-  category: string | null
-  excerpt: string | null
-  image_url: string | null
-  published_at: string | null
-}
+interface Article { id: number | string; title: string; slug: string; excerpt: string | null; image_url: string | null }
+
+const akar = ref<HTMLElement | null>(null)
+useMasuk(akar)
 
 const { get } = useApi()
-const { funds, load } = useFunds()
-const articles = ref<Article[]>([])
+const { dana, load } = useFunds()
+const { gaya, muat } = useMerekCoba()
+const artikel = ref<Article[]>([])
+const email = ref('')
 
-await load()
+const URUT = ['HPU', 'HOP', 'HPT', 'HBO']
+const urutRisiko = computed(() => [...dana.value].sort((a, b) => URUT.indexOf(a.fund_code) - URUT.indexOf(b.fund_code)))
+const tanggalNab = computed(() => new Date(dana.value[0].nav_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }))
 
-try {
-  const res = await get<{ data: Article[] }>('/articles', { per_page: 5 })
-  articles.value = res?.data ?? []
-} catch { articles.value = [] }
+const labelRisiko = (r?: string) => (r ?? '').replace(/\s*-\s*(\w)/, (_, h) => '-' + h.toLowerCase())
 
-const navDate = computed(() => {
-  const d = funds.value[0]?.nav_date
-  return d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : ''
+const TAHAP = [
+  { id: 'ktp', judul: 'Foto e-KTP', isi: 'NIK, nama, tanggal lahir, dan alamat terisi sendiri di formulir.' },
+  { id: 'wajah', judul: 'Ambil swafoto', isi: 'Wajah diperiksa keasliannya dan dicocokkan dengan foto di e-KTP.' },
+  { id: 'ttd', judul: 'Tanda tangan', isi: 'Goreskan dengan jari di layar. Tidak perlu mencetak dokumen.' },
+  { id: 'aktif', judul: 'Rekening aktif', isi: 'Status dan nomor SID terlihat di aplikasi begitu pengajuan lolos.' },
+] as const
+
+const daftar = () => navigateTo({ path: '/register', query: { email: email.value.trim() } })
+
+// Layar di belakang bergeser pelan saat halaman digulir
+const geser = ref(0)
+let bingkai = 0
+const gulir = () => {
+  if (bingkai) return
+  bingkai = requestAnimationFrame(() => { bingkai = 0; geser.value = Math.min(1, scrollY / innerHeight) })
+}
+onMounted(async () => {
+  muat()
+  load()
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) addEventListener('scroll', gulir, { passive: true })
+  try {
+    const res = await get<{ data: Article[] }>('/articles', { per_page: 4 })
+    artikel.value = (res?.data ?? []).slice(0, 4)
+  } catch { artikel.value = [] }
 })
-
-const shortName = (name: string) => name.replace(/^HamzTech\s+/i, '')
-const formatNab = (n: number) => n.toLocaleString('id-ID', { minimumFractionDigits: 4, maximumFractionDigits: 4 })
-const formatRp = (n: number) => 'Rp' + Math.round(n).toLocaleString('id-ID')
-const formatShort = (n: number) => (n >= 1_000_000 ? `${n / 1_000_000} Jt` : `${n / 1_000} Rb`)
-
-// ---------- Carousel hero & blog ----------
-const slides = [{ key: 'brand' }]
-const slide = ref(0)
-const post = ref(0)
-const go = (step: number) => { slide.value = (slide.value + step + slides.length) % slides.length }
-let timer: ReturnType<typeof setInterval> | undefined
-onMounted(() => {
-  // Interval 5 detik untuk carousel & blog
-  timer = setInterval(() => {
-    go(1)
-    if (articles.value.length) post.value = (post.value + 1) % articles.value.length
-  }, 5000)
-})
-onBeforeUnmount(() => clearInterval(timer))
-
-// ---------- Simulasi ----------
-const simModes = [{ key: 'sekali', label: 'Sekali' }, { key: 'rutin', label: 'Rutin' }] as const
-const quickAmounts = [100_000, 500_000, 1_000_000, 5_000_000, 10_000_000]
-const sim = reactive<{ mode: 'sekali' | 'rutin'; fundId: number | null; amount: number; years: number }>({
-  mode: 'sekali', fundId: null, amount: 10_000_000, years: 5,
-})
-watch(funds, (list) => { if (!sim.fundId && list.length) sim.fundId = list[0].id }, { immediate: true })
-
-const simResult = computed(() => {
-  const f = funds.value.find((x) => x.id === sim.fundId)
-  const r = (f?.performance_1yr ?? 6) / 100
-  const amount = Math.max(0, sim.amount || 0)
-  if (sim.mode === 'sekali') {
-    const final = amount * Math.pow(1 + r, sim.years)
-    return { principal: amount, final, profit: final - amount }
-  }
-  const months = sim.years * 12
-  const rm = Math.pow(1 + r, 1 / 12) - 1
-  const final = rm > 0 ? amount * ((Math.pow(1 + rm, months) - 1) / rm) * (1 + rm) : amount * months
-  return { principal: amount * months, final, profit: final - amount * months }
-})
-
-// ---------- Konten statis ----------
-const values = [
-  { title: 'Integritas', icon: 'M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3zM9 12l2 2 4-4', text: 'Setiap keputusan investasi diambil secara transparan dan dapat dipertanggungjawabkan, dengan kepentingan investor sebagai prioritas.' },
-  { title: 'Profesional', icon: 'M4 19V9m6 10V5m6 14v-7m4 7H2', text: 'Portofolio dikelola dengan riset, disiplin, dan pemantauan harian agar sejalan dengan tujuan dan profil risiko Anda.' },
-  { title: 'Aman & Praktis', icon: 'M7 11V8a5 5 0 0110 0v3M5 11h14v10H5V11zm7 4v2', text: 'Buka rekening, bertransaksi, dan pantau portofolio dari ponsel, dengan verifikasi identitas dan data yang terlindungi.' },
-]
-
-const openSteps = [
-  { tag: 'Akun', title: 'Daftar dengan Email', desc: 'Buat akun dan aktivasi lewat tautan yang dikirim ke email Anda.' },
-  { tag: 'e-KTP', title: 'Foto e-KTP', desc: 'Data NIK, nama, dan alamat terbaca otomatis oleh AI untuk mengisi formulir.' },
-  { tag: 'Verifikasi Wajah', title: 'Swafoto dengan e-KTP', desc: 'Wajah dicocokkan dengan foto KTP disertai pemeriksaan keaslian (liveness).' },
-  { tag: 'Tanda Tangan', title: 'Tanda Tangan Digital', desc: 'Setujui dokumen secara digital. Setelah diverifikasi, siap berinvestasi.' },
-]
+onBeforeUnmount(() => removeEventListener('scroll', gulir))
 </script>
+
+<style scoped>
+.depan { overflow-x: clip; }
+.depan :is(h1, h2) { font-weight: 900; letter-spacing: -.045em; }
+.aksi { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 30px; border-radius: 10px; background: var(--aksi); color: var(--aksi-teks); font-weight: 700; font-size: 1.0625rem; transition: transform .18s var(--lentur), background-color .3s, filter .18s; }
+.aksi:hover { filter: brightness(1.08); transform: translateY(-2px); }
+.aksi:active { transform: scale(.97); }
+
+/* ---------- Pembuka ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) 248px; background: var(--merek); color: var(--merek-teks); transition: background-color .35s, color .35s; min-height: min(calc(100svh - 108px), 980px); }
+.kiri { position: relative; padding: clamp(28px, 3.4vw, 52px) 0 0 var(--tepi); display: grid; grid-template-columns: minmax(260px, 4.4fr) minmax(0, 7fr); grid-template-rows: auto 1fr; overflow: hidden; }
+h1 { grid-column: 1 / -1; font-size: min(8.1vw, 15.5svh, 8.5rem); line-height: .9; position: relative; z-index: 2; }
+.ajakan { padding: clamp(28px, 2.9vw, 44px) 0 40px; max-width: 30em; }
+.ajakan p { font-size: clamp(1.1875rem, .85rem + 1.15vw, 1.5rem); line-height: 1.34; font-weight: 500; max-width: 17em; }
+.tombol-baris { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: 26px; }
+.tautan { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; font-size: 1.0625rem; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.tautan:hover { text-decoration-thickness: 4px; }
+.panggung { position: relative; min-height: 540px; margin-top: 28px; font-size: clamp(14px, 1.22vw, 18px); }
+.panggung > * { position: absolute; will-change: transform; }
+.muka { top: 0; left: 2.2em; z-index: 1; animation: naik .9s var(--lentur) both; }
+.belakang { left: 26.2em; top: 2.6em; transform: translateY(calc(var(--geser) * -70px)); animation: naik 1.1s .12s var(--lentur) backwards; }
+@keyframes naik { from { transform: translateY(90px); opacity: 0; } }
+
+/* ---------- Kop bagian ---------- */
+.kop { display: grid; gap: 16px clamp(24px, 5vw, 80px); padding: 0 var(--tepi); }
+.kop h2 { font-size: var(--langkah-judul); line-height: 1; }
+.kop p { font-size: var(--langkah-isi); line-height: 1.55; max-width: 34em; }
+.kop a { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; display: inline-block; padding: 4px 0; }
+.kop a:hover { color: var(--merek-putih); }
+
+/* ---------- Produk: satu nama per baris poster ---------- */
+.produk { background: #fff; padding: clamp(72px, 9vw, 144px) 0 clamp(56px, 7vw, 112px); }
+.produk ul { margin-top: clamp(28px, 4vw, 56px); }
+.produk li > a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 32px; padding: clamp(14px, 1.5vw, 24px) var(--tepi); transition: background-color .22s, color .22s, padding .35s var(--lentur); }
+.produk h3 { font-weight: 900; font-size: clamp(2.35rem, 7.1vw, 7.25rem); line-height: .96; letter-spacing: -.05em; }
+.produk dl { display: grid; grid-template-columns: 9.5em 7em 5em; gap: 20px; font-size: 1.0625rem; font-variant-numeric: tabular-nums; }
+.produk dt { font-size: .875rem; }
+.produk dd { font-weight: 700; }
+.produk li > a:hover, .produk li > a:focus-visible { background: var(--merek); color: var(--merek-teks); padding-left: calc(var(--tepi) * 1.8); }
+
+
+.banding { display: inline-flex; align-items: center; min-height: 56px; margin: clamp(24px, 3vw, 40px) var(--tepi) 0; padding: 0 26px; border-radius: 10px; background: var(--malam); color: #fff; font-weight: 700; font-size: 1.0625rem; transition: background-color .18s, transform .18s var(--lentur); }
+.banding:hover { background: #12305f; }
+.banding:active { transform: scale(.98); }
+
+/* ---------- Rekening: empat bidang ---------- */
+.rekening { background: #fff; padding-top: clamp(72px, 9vw, 144px); }
+.empat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(36px, 4.5vw, 64px); }
+.empat li { padding: clamp(24px, 2.4vw, 36px) clamp(16px, 1.9vw, 28px) 0; display: flex; flex-direction: column; overflow: hidden; }
+.empat h3 { font-weight: 800; font-size: clamp(1.6rem, 2.3vw, 2.25rem); line-height: 1.05; letter-spacing: -.035em; }
+.empat p { font-size: 1.0625rem; line-height: 1.45; margin: 10px 0 32px; min-height: 4.4em; }
+.empat :deep(.potong) { margin: auto auto 0; transition: transform .4s var(--lentur); }
+.empat li:hover :deep(.potong) { transform: translateY(-8px); }
+.empat .ktp { background: var(--malam); color: #fff; }
+.empat .wajah { background: var(--kuning); }
+.empat .ttd { background: var(--biru-bidang); color: #fff; }
+.empat .aktif { background: #bfe6cd; }
+
+/* ---------- CMS ---------- */
+.tim { background: var(--muda); padding: clamp(72px, 9vw, 144px) 0; }
+.papan { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(32px, 4vw, 64px) clamp(16px, 2vw, 32px); padding: 0 var(--tepi); margin-top: clamp(36px, 4.5vw, 64px); }
+.papan figure { grid-column: span 5; }
+.papan .lebar { grid-column: span 7; }
+.bingkai { overflow: hidden; border-radius: 12px; background: #fff; height: clamp(230px, 31vw, 470px); }
+.bingkai img { width: 100%; height: 100%; object-fit: cover; object-position: left top; transition: transform .8s var(--lentur); }
+.papan figure:hover img { transform: scale(1.03); }
+figcaption { font-size: var(--langkah-isi); line-height: 1.5; margin-top: 18px; max-width: 36em; }
+figcaption h3 { font-weight: 800; font-size: 1.5rem; letter-spacing: -.03em; margin-bottom: 4px; }
+
+/* ---------- Bacaan ---------- */
+.bacaan { background: #fff; padding: clamp(72px, 9vw, 144px) 0; }
+.susun { display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(3, auto); gap: clamp(20px, 2vw, 32px); padding: 0 var(--tepi); margin-top: clamp(32px, 4vw, 56px); }
+.susun a { grid-column: 8 / -1; display: grid; grid-template-columns: 42% 1fr; gap: 20px; align-items: center; }
+.susun a:first-child { grid-column: 1 / 8; grid-row: 1 / 4; display: block; }
+.sampul { display: block; overflow: hidden; border-radius: 12px; aspect-ratio: 16 / 9; }
+.sampul img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--lentur); }
+.susun a:hover img { transform: scale(1.04); }
+.susun h3 { font-weight: 800; font-size: clamp(1.125rem, 1.6vw, 1.5rem); line-height: 1.15; }
+.susun a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.susun a:first-child h3 { font-size: clamp(1.6rem, 3vw, 2.75rem); margin-top: 20px; letter-spacing: -.035em; line-height: 1.05; }
+.susun a p { font-size: var(--langkah-isi); line-height: 1.5; margin-top: 10px; max-width: 38em; }
+
+/* ---------- Penutup ---------- */
+.tutup { background: var(--merek); color: var(--merek-teks); display: grid; grid-template-columns: 7fr 5fr; gap: 40px clamp(24px, 5vw, 80px); align-items: end; padding: clamp(72px, 9vw, 144px) var(--tepi); transition: background-color .35s, color .35s; }
+.tutup h2 { font-size: min(8.1vw, 8.5rem); line-height: .92; max-width: 6.4em; }
+.tutup > div > p { font-size: var(--langkah-lead); line-height: 1.38; font-weight: 500; margin-top: 24px; max-width: 26em; }
+.tutup form { background: #fff; color: var(--malam); border-radius: 20px; padding: clamp(22px, 2.6vw, 36px); display: grid; gap: 10px; }
+.tutup form :deep(.tanda) { font-size: 1.15rem; margin-bottom: 12px; }
+.tutup form label { font-weight: 700; }
+.tutup form input { height: 56px; border: 2px solid var(--malam); border-radius: 10px; font-size: 1.0625rem; padding: 0 16px; width: 100%; }
+.tutup form input::placeholder { color: #5b6780; }
+.tutup form .aksi { width: 100%; margin-top: 6px; }
+.tutup form p { font-size: 1rem; margin-top: 6px; }
+.tutup form a { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; padding: 12px 0; }
+
+@media (min-width: 900px) {
+  .kop { grid-template-columns: 7fr 5fr; align-items: end; }
+}
+@media (max-width: 1199px) {
+  .produk li > a { grid-template-columns: 1fr; padding-top: 28px; padding-bottom: 36px; }
+  .produk dl { font-size: 1rem; }
+  .empat { grid-template-columns: 1fr 1fr; }
+  .empat p { min-height: 0; }
+}
+@media (max-width: 1023px) {
+  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .kiri { padding-right: var(--tepi); display: block; }
+  h1 { font-size: min(10.4vw, 7rem); line-height: .94; }
+  .ajakan { padding-bottom: 0; max-width: 32em; }
+  .panggung { height: clamp(430px, 74vw, 620px); min-height: 0; margin-top: 32px; font-size: clamp(14.5px, 2vw, 17px); }
+  .muka { left: 0; }
+}
+@media (max-width: 767px) {
+  .muka { left: 50%; margin-left: -12.5em; }
+  .belakang { display: none; }
+  .tombol-baris .aksi { flex: 1 1 auto; }
+  .produk dl { grid-template-columns: 1.5fr 1.2fr 1fr; gap: 12px; }
+  .produk li > a { padding-top: 18px; padding-bottom: 26px; }
+  .produk h3 { font-size: 10.6vw; }
+  .papan figure, .papan .lebar { grid-column: 1 / -1; }
+  .bingkai { height: 78vw; }
+  /* Di HP potret dipotong lebih dekat supaya isinya terbaca */
+  .bingkai img { width: 205%; max-width: none; height: auto; }
+  .susun { display: grid; grid-template-columns: 1fr; grid-template-rows: none; gap: 24px; }
+  .susun a, .susun a:first-child { grid-column: 1; grid-row: auto; }
+  .susun a { grid-template-columns: 38% 1fr; gap: 14px; }
+  .tutup { grid-template-columns: 1fr; }
+  .tutup h2 { font-size: 13vw; }
+}
+@media (max-width: 599px) {
+  .empat { grid-template-columns: 1fr; }
+  .empat li { padding: 32px var(--tepi) 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .belakang { transform: none; }
+}
+</style>

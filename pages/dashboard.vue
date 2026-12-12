@@ -43,34 +43,24 @@
     <!-- Greeting + date -->
     <div class="mb-6 flex items-start justify-between gap-4">
       <div>
-        <h2 class="font-display text-2xl lg:text-3xl font-bold tracking-brand text-slate-900">
-          Selamat Datang, {{ firstName }}!
+        <h2 class="font-display text-3xl lg:text-4xl font-black tracking-[-.04em] text-slate-900">
+          Halo, {{ firstName }}
         </h2>
-        <p class="text-slate-400 text-xs mt-1">{{ todayDate }}</p>
-      </div>
-      <!-- Market pulse chip -->
-      <div class="hidden sm:flex items-center gap-1.5 bg-green-50 border border-green-100 rounded-full px-3 py-1.5">
-        <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
-        <span class="text-xs font-medium text-green-700">Pasar Aktif</span>
+        <p class="text-slate-500 text-xs mt-1">{{ todayDate }}</p>
       </div>
     </div>
 
     <!-- Portfolio Hero Card -->
     <div class="relative overflow-hidden rounded-card mb-6 text-white bg-brand-gradient shadow-soft">
-      <!-- Decorative orbs -->
-      <div class="absolute -top-20 -right-16 w-64 h-64 rounded-full opacity-25 blur-2xl"
-           style="background: radial-gradient(circle, #FFBE8A, transparent 70%)"></div>
-      <div class="absolute -bottom-16 -left-12 w-48 h-48 rounded-full opacity-20 blur-2xl"
-           style="background: radial-gradient(circle, #6FA6FF, transparent 70%)"></div>
 
       <div class="relative p-6 lg:p-7">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
           <div>
-            <p class="text-xs font-medium mb-2 text-white/70">Total Nilai Portofolio</p>
-            <p class="font-display text-4xl font-bold tracking-brand">{{ formatIDR(portfolioData.totalValue) }}</p>
+            <p class="text-xs font-medium mb-2 text-white/85">Total Nilai Portofolio</p>
+            <p class="font-display text-[clamp(2.1rem,10.4vw,3.75rem)] leading-none font-black tracking-[-.05em]">{{ formatIDR(portfolioData.totalValue) }}</p>
             <div class="flex items-center gap-2 mt-3">
               <div class="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold"
-                   :class="portfolioData.returnPercent >= 0 ? 'bg-green-500/20 text-green-200' : 'bg-red-500/20 text-red-200'">
+                   :class="portfolioData.returnPercent >= 0 ? 'bg-white text-green-700' : 'bg-white text-red-700'">
                 <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                   <path fill-rule="evenodd" :d="portfolioData.returnPercent >= 0
                     ? 'M3.293 9.707a1 1 0 010-1.414l6-6a1 1 0 011.414 0l6 6a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L4.707 9.707a1 1 0 01-1.414 0z'
@@ -79,19 +69,19 @@
                 </svg>
                 {{ portfolioData.returnPercent >= 0 ? '+' : '' }}{{ portfolioData.returnPercent.toFixed(2) }}%
               </div>
-              <span class="text-xs text-white/60">dari modal awal</span>
+              <span class="text-xs text-white/85">dari modal awal</span>
             </div>
           </div>
         </div>
 
         <div class="mt-6 grid grid-cols-2 gap-3">
           <div class="rounded-xl p-4 bg-white/10 ring-1 ring-white/10">
-            <p class="text-xs mb-1 text-white/60">Modal Investasi</p>
+            <p class="text-xs mb-1 text-white/85">Modal Investasi</p>
             <p class="text-sm font-semibold">{{ formatIDR(portfolioData.totalInvested) }}</p>
           </div>
           <div class="rounded-xl p-4 bg-white/10 ring-1 ring-white/10">
-            <p class="text-xs mb-1 text-white/60">Imbal Hasil</p>
-            <p class="text-sm font-semibold" :class="portfolioData.returnAmount >= 0 ? 'text-green-200' : 'text-red-200'">
+            <p class="text-xs mb-1 text-white/85">Imbal Hasil</p>
+            <p class="text-sm font-semibold" :class="portfolioData.returnAmount >= 0 ? 'text-white' : 'text-white'">
               {{ portfolioData.returnAmount >= 0 ? '+' : '' }}{{ formatIDR(portfolioData.returnAmount) }}
             </p>
           </div>
@@ -105,12 +95,9 @@
         v-for="action in quickActions"
         :key="action.label"
         :to="action.to"
-        class="bg-white rounded-card p-4 border border-slate-100 shadow-card flex flex-col items-center gap-2.5 hover:shadow-card-hover hover:-translate-y-0.5 transition-all text-center"
+        class="bg-white rounded-card p-4 border border-slate-100 shadow-card flex flex-col items-center gap-2.5 hover:shadow-card-hover transition-all text-center"
       >
-        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xl"
-             :style="`background: ${action.bg}`">
-          {{ action.icon }}
-        </div>
+        <Ikon :nama="action.icon" class="text-xl text-primary-600" />
         <span class="text-xs font-semibold text-slate-600 leading-tight">{{ action.label }}</span>
       </NuxtLink>
     </div>
@@ -119,8 +106,8 @@
     <div class="bg-white rounded-card border border-slate-100 shadow-card mb-6 overflow-hidden">
       <div class="px-6 py-5 flex items-center justify-between border-b border-slate-100">
         <div>
-          <h3 class="font-display font-bold text-slate-900 text-sm">Aktivitas Akun</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Langkah untuk mulai berinvestasi</p>
+          <h3 class="font-display font-extrabold tracking-[-.025em] text-slate-900 text-sm">Aktivitas Akun</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Langkah untuk mulai berinvestasi</p>
         </div>
         <div class="text-xs font-semibold px-3 py-1 rounded-full bg-primary-50 text-primary-700">
           {{ checklist.filter(i => i.done).length }}/{{ checklist.length }}
@@ -130,7 +117,7 @@
         <div v-for="(item, idx) in checklist" :key="item.label" class="flex items-center gap-4 px-6 py-4">
           <div
             class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-sm font-bold"
-            :class="item.done ? 'text-white bg-brand-gradient' : 'bg-slate-100 text-slate-400'"
+            :class="item.done ? 'text-white bg-brand-gradient' : 'bg-slate-100 text-slate-500'"
           >
             <svg v-if="item.done" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
@@ -139,7 +126,7 @@
           </div>
           <div class="flex-1">
             <p class="text-sm font-semibold text-slate-800">{{ item.label }}</p>
-            <p class="text-xs text-slate-400 mt-0.5">{{ item.desc }}</p>
+            <p class="text-xs text-slate-500 mt-0.5">{{ item.desc }}</p>
           </div>
           <NuxtLink
             v-if="!item.done && item.link"
@@ -157,8 +144,8 @@
     <div class="bg-white rounded-card border border-slate-100 shadow-card">
       <div class="flex items-center justify-between px-6 py-5 border-b border-slate-100">
         <div>
-          <h3 class="font-display font-bold text-slate-900 text-sm">Transaksi Terkini</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Aktivitas investasi Anda</p>
+          <h3 class="font-display font-extrabold tracking-[-.025em] text-slate-900 text-sm">Transaksi Terkini</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Aktivitas investasi Anda</p>
         </div>
         <NuxtLink to="/transaksi" class="text-xs font-semibold text-primary-600 hover:text-primary-700 hover:underline">Lihat semua</NuxtLink>
       </div>
@@ -168,7 +155,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
           </svg>
         </div>
-        <p class="text-slate-400 text-sm font-medium">Belum ada transaksi</p>
+        <p class="text-slate-500 text-sm font-medium">Belum ada transaksi</p>
         <NuxtLink to="/produk" class="inline-block mt-4 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-primary-600 transition-all hover:bg-primary-700">
           Mulai Investasi
         </NuxtLink>
@@ -187,10 +174,10 @@
           </div>
           <div class="flex-1 min-w-0">
             <p class="text-sm font-semibold text-slate-800 truncate">{{ trx.fund_name }}</p>
-            <p class="text-xs text-slate-400">{{ trx.date }}</p>
+            <p class="text-xs text-slate-500">{{ trx.date }}</p>
           </div>
           <div class="text-right">
-            <p class="text-sm font-semibold" :class="trx.type === 'subscription' ? 'text-slate-800' : 'text-green-600'">
+            <p class="text-sm font-semibold" :class="trx.type === 'subscription' ? 'text-slate-800' : 'text-green-700'">
               {{ trx.type === 'subscription' ? '-' : '+' }}{{ formatIDR(trx.amount) }}
             </p>
             <StatusBadge :status="trx.status" size="xs" />
@@ -254,10 +241,10 @@ const checklist = computed(() => [
 ])
 
 const quickActions = [
-  { label: 'Beli', icon: '📈', to: '/produk', bg: 'linear-gradient(135deg, #CFE1FF, #FFDCC2)' },
-  { label: 'Portofolio', icon: '💼', to: '/portofolio', bg: 'linear-gradient(135deg, #E8F1FF, #CFE1FF)' },
-  { label: 'Transaksi', icon: '📋', to: '/transaksi', bg: 'linear-gradient(135deg, #FFF1E6, #FFDCC2)' },
-  { label: 'Profil', icon: '⚙️', to: '/profil', bg: 'linear-gradient(135deg, #F9FAFB, #E8F1FF)' },
+  { label: 'Beli', icon: 'beli', to: '/produk' },
+  { label: 'Portofolio', icon: 'portofolio', to: '/portofolio' },
+  { label: 'Transaksi', icon: 'transaksi', to: '/transaksi' },
+  { label: 'Profil', icon: 'profil', to: '/profil' },
 ]
 
 // Ringkasan portofolio dan 5 transaksi terakhir dari API (sebelumnya angka statis 0)

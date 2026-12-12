@@ -4,7 +4,7 @@
       <div class="bg-white rounded-card shadow-card ring-1 ring-primary-50 border border-slate-100 p-8 text-center">
         <div v-if="state === 'loading'">
           <div class="w-14 h-14 mx-auto mb-4 rounded-full border-4 border-primary-100 border-t-primary-600 animate-spin"></div>
-          <p class="text-slate-500 text-sm">Mengaktivasi akun Anda…</p>
+          <p class="text-slate-600 text-sm">Mengaktivasi akun Anda…</p>
         </div>
 
         <div v-else-if="state === 'success'">
@@ -12,16 +12,16 @@
             <svg class="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
           </div>
           <h1 class="font-display text-2xl font-bold text-slate-900 mb-1.5">Akun Aktif!</h1>
-          <p class="text-sm text-slate-500 mb-6">Akun Anda berhasil diaktivasi. Silakan login untuk melanjutkan pembukaan rekening.</p>
+          <p class="text-sm text-slate-600 mb-6">Akun Anda berhasil diaktivasi. Silakan login untuk melanjutkan pembukaan rekening.</p>
           <NuxtLink to="/login" class="inline-block bg-brand-gradient text-white text-sm font-semibold px-6 py-3 rounded-xl shadow-card">Masuk Sekarang</NuxtLink>
         </div>
 
         <div v-else>
           <div class="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
           </div>
           <h1 class="font-display text-2xl font-bold text-slate-900 mb-1.5">Aktivasi Gagal</h1>
-          <p class="text-sm text-slate-500 mb-6">{{ message }}</p>
+          <p class="text-sm text-slate-600 mb-6">{{ message }}</p>
           <NuxtLink to="/register" class="inline-block text-primary-600 font-semibold">Daftar ulang</NuxtLink>
         </div>
       </div>
@@ -50,5 +50,5 @@ onMounted(async () => {
   }
 })
 
-useHead({ title: 'Aktivasi Akun — HamzTech Reksa Dana' })
+useHead({ title: 'Aktivasi Akun | HamzTech Reksa Dana' })
 </script>

@@ -1,54 +1,62 @@
+/* Red Hat Display & Red Hat Text: SIL Open Font License 1.1, disimpan lokal agar tetap tampil saat offline. */
+@font-face { font-family: 'Red Hat Display'; src: url('/fonts/red-hat-display.woff2') format('woff2'); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: 'Red Hat Text'; src: url('/fonts/red-hat-text.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Komponen bersama — dipakai lintas halaman. Token warna di tailwind.config.ts */
+/* Token bersama. Warna Tailwind ada di tailwind.config.ts. */
 @layer base {
-  body {
-    @apply font-sans antialiased;
+  :root {
+    --biru: #1673ff;
+    --biru-bidang: #1169f0; /* biru merek, sedikit lebih gelap supaya teks putih kecil lolos kontras AA */
+    --biru-tua: #0b3d91;
+    --malam: #071a3d;
+    --jingga: #ff6a00;
+    --kuning: #ffb000;
+    --muda: #e3eefe;
+    --tepi: clamp(20px, 2.8vw, 40px);
+    --langkah-kecil: 0.875rem;
+    --langkah-isi: 1.0625rem;
+    --langkah-lead: clamp(1.1875rem, 1rem + 0.7vw, 1.5rem);
+    --langkah-judul: clamp(1.95rem, 1.1rem + 3.3vw, 4rem);
+    --lentur: cubic-bezier(0.2, 0.7, 0.2, 1);
   }
-  h1, h2, h3, h4 {
-    @apply font-display tracking-brand;
-  }
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply font-sans antialiased; color: var(--malam); }
+  h1, h2, h3, h4 { @apply font-display; letter-spacing: -0.02em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 3px solid var(--jingga); outline-offset: 2px; }
+  ::selection { background: var(--kuning); color: var(--malam); }
 }
 
 @layer components {
-  /* Tombol CTA navbar "Buka Rekening" — oranye logo */
-  .btn-cta {
-    @apply inline-flex items-center justify-center h-[42px] px-5 rounded-btn bg-accent-500 text-white
-      font-display font-semibold text-sm tracking-brand transition-colors duration-300
-      hover:bg-accent-600;
+  /* Satu bentuk tombol untuk seluruh situs: siku 10px, warna rata. */
+  .btn-cta, .btn-primary, .btn-secondary, .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-[10px] font-sans font-bold text-base text-center;
+    transition: background-color .18s, color .18s, transform .18s var(--lentur);
   }
-  /* Tombol utama biru */
-  .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-btn bg-primary-500 text-white
-      font-display font-semibold text-base tracking-brand transition-colors duration-300
-      hover:bg-primary-600;
-  }
-  /* Tombol outline putih (di atas foto/banner) */
-  .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 min-h-[46px] px-8 rounded-btn border border-white text-white
-      font-display font-semibold text-sm uppercase tracking-brand transition-colors duration-300
-      hover:bg-white hover:text-primary-500;
-  }
-  /* Tombol outline biru kecil "Lihat Semua →" */
-  .btn-outline {
-    @apply inline-flex items-center gap-2 px-5 py-2.5 rounded-btn border border-primary-300 text-primary-500
-      font-display font-semibold text-xs uppercase tracking-brand transition-colors duration-300
-      hover:bg-primary-500 hover:text-white;
-  }
-  /* Eyebrow biru uppercase di atas judul section (WHY CHOOSE US, OUR PRODUCTS…) */
-  .eyebrow {
-    @apply inline-block text-sm lg:text-base font-bold uppercase tracking-brand text-primary-500;
-  }
-  .eyebrow-bar {
-    @apply block;
-  }
-  /* Judul section: hitam, tracking-wide */
-  .h-section {
-    @apply font-display font-bold text-black text-2xl md:text-3xl lg:text-4xl leading-tight tracking-brand;
-  }
-  .p-section {
-    @apply text-base lg:text-lg leading-relaxed tracking-brand text-ink;
-  }
+  .btn-cta:active, .btn-primary:active, .btn-secondary:active, .btn-outline:active { transform: scale(.97); }
+  /* Jingga berteks biru tua (5,9:1). Putih di atas jingga hanya 2,9:1. */
+  .btn-cta { background: var(--jingga); color: var(--malam); }
+  .btn-cta:hover { background: #ff8526; }
+  .btn-primary { @apply bg-primary-600 text-white hover:bg-primary-700; }
+  .btn-secondary { @apply bg-white text-primary-900 hover:bg-primary-100; }
+  .btn-outline { @apply bg-primary-50 text-primary-700 hover:bg-primary-100; }
+
+  .h-section { @apply font-display font-extrabold; color: var(--malam); font-size: var(--langkah-judul); line-height: 1.02; letter-spacing: -0.035em; }
+  .p-section { @apply text-ink; font-size: var(--langkah-isi); line-height: 1.6; }
+  /* Kepala halaman publik: bidang warna rata dengan judul besar */
+  .kepala-halaman { background: var(--biru-bidang); color: #fff; padding: clamp(40px, 7vw, 104px) var(--tepi) clamp(36px, 4vw, 64px); }
+  .kepala-halaman h1 { font-weight: 900; font-size: clamp(2.5rem, 1.4rem + 5vw, 6rem); line-height: .95; letter-spacing: -0.04em; }
+  .kepala-halaman p { font-size: var(--langkah-lead); line-height: 1.4; margin-top: 20px; max-width: 36em; }
+}
+
+/* Masuk bertahap. Hanya aktif bila skrip menandai .siap, jadi isi tidak pernah tertinggal tersembunyi. */
+.siap [data-masuk] { opacity: 0; transform: translateY(28px); transition: opacity .6s var(--lentur), transform .7s var(--lentur); transition-delay: calc(var(--urut, 0) * 75ms); }
+.siap [data-masuk].terlihat { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .siap [data-masuk] { opacity: 1; transform: none; transition: none; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }

@@ -11,14 +11,14 @@
     <div v-if="step === 'done'" class="py-2">
       <div class="text-center mb-6">
         <div class="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-5" :class="paid || isRedeem ? 'bg-green-100' : 'bg-primary-50'">
-          <svg class="w-10 h-10" :class="paid || isRedeem ? 'text-green-600' : 'text-primary-600'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-10 h-10" :class="paid || isRedeem ? 'text-green-700' : 'text-primary-600'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
           </svg>
         </div>
-        <h2 class="text-2xl font-display font-bold tracking-brand text-slate-900 mb-2">
+        <h2 class="text-2xl font-display font-extrabold tracking-[-.025em] text-slate-900 mb-2">
           {{ isRedeem ? 'Permintaan Penjualan Diterima' : paid ? 'Pembayaran Diterima' : 'Pesanan Dibuat' }}
         </h2>
-        <p class="text-slate-500">
+        <p class="text-slate-600">
           <template v-if="isRedeem">Order penjualan diteruskan ke S-INVEST oleh tim Operasional. Dana dikirim ke rekening bank Anda setelah diproses.</template>
           <template v-else-if="paid">Order diteruskan ke S-INVEST oleh tim Operasional. Unit masuk ke portofolio setelah diproses.</template>
           <template v-else>Selesaikan pembayaran sebelum batas waktu agar pesanan diproses.</template>
@@ -27,12 +27,12 @@
 
       <!-- Instruksi pembayaran (pembelian) -->
       <div v-if="!isRedeem && order" class="bg-white rounded-card border border-slate-100 shadow-card p-6 text-left mb-4 space-y-3">
-        <h3 class="font-display font-bold text-slate-900">{{ paid ? 'Ringkasan Pesanan' : 'Instruksi Pembayaran' }}</h3>
+        <h3 class="font-display font-extrabold tracking-[-.025em] text-slate-900">{{ paid ? 'Ringkasan Pesanan' : 'Instruksi Pembayaran' }}</h3>
         <div v-if="!paid" class="bg-brand-soft ring-1 ring-primary-100 rounded-xl p-4">
-          <p class="text-xs text-primary-700 font-semibold uppercase tracking-wide mb-1">{{ methodLabel(order.payment?.method) }}</p>
+          <p class="text-xs text-primary-700 font-semibold mb-1">{{ methodLabel(order.payment?.method) }}</p>
           <div class="flex items-center gap-2">
-            <p class="text-2xl font-display font-bold text-primary-800 tracking-wider break-all">{{ order.payment?.payment_code }}</p>
-            <button class="text-xs text-accent-600 font-semibold hover:underline" @click="copy(order.payment?.payment_code)">Salin</button>
+            <p class="text-2xl font-display font-extrabold tracking-[-.025em] text-primary-800 tracking-wider break-all">{{ order.payment?.payment_code }}</p>
+            <button class="text-xs text-accent-700 font-semibold hover:underline" @click="copy(order.payment?.payment_code)">Salin</button>
           </div>
         </div>
         <Row label="No. Order" :value="order.order_number" />
@@ -41,22 +41,22 @@
         <Row label="Biaya Pembelian" :value="formatIDR(order.fee_amount)" />
         <Row label="Total Pembayaran" :value="formatIDR(order.total_bayar)" strong />
         <Row v-if="!paid" label="Bayar Sebelum" :value="formatDate(order.payment?.expired_at)" danger />
-        <ol v-if="!paid && order.payment?.instructions?.steps" class="text-xs text-slate-500 space-y-1 pt-2 border-t border-slate-100">
+        <ol v-if="!paid && order.payment?.instructions?.steps" class="text-xs text-slate-600 space-y-1 pt-2 border-t border-slate-100">
           <li v-for="s in order.payment.instructions.steps" :key="s">{{ s }}</li>
         </ol>
 
         <!-- Server demo belum tersambung payment gateway: pembayaran disimulasikan -->
         <div v-if="!paid" class="pt-2">
-          <button :disabled="paying" class="w-full py-3 rounded-xl bg-accent-500 text-white text-sm font-semibold hover:bg-accent-600 disabled:opacity-60" @click="simulatePay">
+          <button :disabled="paying" class="w-full py-3 rounded-xl bg-accent-500 text-primary-900 text-sm font-semibold hover:bg-accent-600 disabled:opacity-60" @click="simulatePay">
             {{ paying ? 'Memproses…' : 'Saya Sudah Bayar (Simulasi Demo)' }}
           </button>
-          <p class="text-[11px] text-slate-400 mt-2 text-center">Di produksi, status berubah otomatis dari payment gateway setelah transfer diterima.</p>
+          <p class="text-xs text-slate-500 mt-2 text-center">Di produksi, status berubah otomatis dari payment gateway setelah transfer diterima.</p>
         </div>
       </div>
 
       <!-- Ringkasan penjualan -->
       <div v-if="isRedeem && order" class="bg-white rounded-card border border-slate-100 shadow-card p-6 text-left mb-4 space-y-3">
-        <h3 class="font-display font-bold text-slate-900">Ringkasan Penjualan</h3>
+        <h3 class="font-display font-extrabold tracking-[-.025em] text-slate-900">Ringkasan Penjualan</h3>
         <Row label="No. Order" :value="order.order_number" />
         <Row label="Produk" :value="order.fund_name" />
         <Row label="Unit Dijual" :value="`${Number(order.units_sold).toFixed(4)} unit`" />
@@ -67,7 +67,7 @@
       <p v-if="error" class="mb-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl">{{ error }}</p>
 
       <div class="flex gap-3">
-        <NuxtLink to="/transaksi" class="flex-1 border-2 border-accent-500 text-accent-600 font-semibold py-3 rounded-xl hover:bg-accent-50 transition-colors text-center text-sm">
+        <NuxtLink to="/transaksi" class="flex-1 border-2 border-accent-500 text-accent-700 font-semibold py-3 rounded-xl hover:bg-accent-50 transition-colors text-center text-sm">
           Lihat Transaksi
         </NuxtLink>
         <NuxtLink to="/portofolio" class="flex-1 bg-primary-600 text-white font-semibold py-3 rounded-xl hover:bg-primary-700 transition-colors text-center text-sm">
@@ -82,15 +82,15 @@
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold mb-3">
           {{ isRedeem ? 'Transaksi Penjualan' : 'Transaksi Pembelian' }}
         </span>
-        <h1 class="text-2xl font-display font-bold tracking-brand mb-1">{{ isRedeem ? 'Jual Reksa Dana' : 'Beli Reksa Dana' }}</h1>
+        <h1 class="text-2xl font-display font-extrabold tracking-[-.025em] mb-1">{{ isRedeem ? 'Jual Reksa Dana' : 'Beli Reksa Dana' }}</h1>
         <p class="text-primary-100 text-sm">{{ isRedeem ? 'Tentukan jumlah unit yang ingin dijual' : 'Isi nominal dan pilih metode pembayaran' }}</p>
       </div>
 
       <div v-if="fund" class="bg-white rounded-card border border-slate-100 shadow-card p-5 mb-4 flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white font-display font-bold flex-shrink-0 bg-brand-gradient">{{ fund.name?.charAt(0) }}</div>
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white font-display font-extrabold tracking-[-.025em] flex-shrink-0 bg-brand-gradient">{{ fund.name?.charAt(0) }}</div>
         <div class="flex-1 min-w-0">
           <p class="text-sm font-semibold text-slate-900 truncate">{{ fund.name }}</p>
-          <p class="text-xs text-slate-500">{{ fund.fund_type_label }} • NAB/unit {{ formatNab(fund.nav_per_unit) }}</p>
+          <p class="text-xs text-slate-600">{{ fund.fund_type_label }} • NAB/unit {{ formatNab(fund.nav_per_unit) }}</p>
         </div>
       </div>
 
@@ -98,7 +98,7 @@
       <div v-if="!isRedeem" class="bg-white rounded-card border border-slate-100 shadow-card p-6 mb-4">
         <label class="block text-sm font-semibold text-slate-700 mb-3">Nominal Pembelian</label>
         <div class="relative">
-          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">Rp</span>
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-500">Rp</span>
           <input v-model="amountInput" type="text" inputmode="numeric" placeholder="0"
             class="w-full pl-10 pr-3 py-3 border border-slate-200 rounded-xl text-lg font-bold focus:outline-none focus:ring-2 focus:ring-primary-500 text-right"
             @input="formatAmountInput" />
@@ -124,7 +124,7 @@
             <input v-model="form.payment_method" type="radio" :value="m.value" class="mt-0.5 text-primary-600 focus:ring-primary-500" />
             <div>
               <p class="text-sm font-medium text-slate-900">{{ m.label }}</p>
-              <p class="text-xs text-slate-500">{{ m.desc }}</p>
+              <p class="text-xs text-slate-600">{{ m.desc }}</p>
             </div>
           </label>
         </div>
@@ -134,7 +134,7 @@
       <div v-if="isRedeem" class="bg-white rounded-card border border-slate-100 shadow-card p-6 mb-6">
         <div class="flex justify-between text-sm mb-3">
           <label class="font-semibold text-slate-700">Jumlah Unit Dijual</label>
-          <span class="text-slate-500">Dimiliki: <b>{{ ownedUnits.toFixed(4) }}</b> unit</span>
+          <span class="text-slate-600">Dimiliki: <b>{{ ownedUnits.toFixed(4) }}</b> unit</span>
         </div>
         <input v-model.number="form.units" type="number" min="0" step="0.0001"
           class="w-full px-3 py-3 border border-slate-200 rounded-xl text-lg font-bold focus:outline-none focus:ring-2 focus:ring-primary-500 text-right" />
@@ -146,14 +146,14 @@
           <div class="flex justify-between"><span class="text-primary-700">Estimasi Nilai</span><span class="font-semibold text-primary-800">{{ formatIDR(sellGross) }}</span></div>
           <div class="flex justify-between text-xs"><span class="text-primary-600">Biaya Penjualan ({{ fund.redemption_fee || 0 }}%)</span><span>{{ formatIDR(sellFee) }}</span></div>
           <div class="flex justify-between"><span class="text-primary-700 font-semibold">Estimasi Diterima</span><span class="font-bold text-primary-800">{{ formatIDR(sellGross - sellFee) }}</span></div>
-          <p class="text-[11px] text-primary-600 pt-1">Nilai akhir memakai NAB hari bursa saat order diproses.</p>
+          <p class="text-xs text-primary-600 pt-1">Nilai akhir memakai NAB hari bursa saat order diproses.</p>
         </div>
       </div>
 
       <p v-if="error" class="mb-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl">{{ error }}</p>
 
       <button :disabled="loading" class="w-full py-4 rounded-xl font-bold text-sm transition-all"
-        :class="!loading ? 'bg-primary-600 text-white hover:bg-primary-700 shadow-card' : 'bg-slate-200 text-slate-400 cursor-not-allowed'"
+        :class="!loading ? 'bg-primary-600 text-white hover:bg-primary-700 shadow-card' : 'bg-slate-200 text-slate-500 cursor-not-allowed'"
         @click="submit">
         {{ loading ? 'Memproses…' : isRedeem ? 'Konfirmasi Penjualan' : 'Konfirmasi Pembelian' }}
       </button>
@@ -170,7 +170,7 @@ definePageMeta({ middleware: 'auth' })
 const Row = defineComponent({
   props: { label: String, value: [String, Number], strong: Boolean, danger: Boolean },
   setup: (p) => () => h('div', { class: 'flex justify-between gap-4 text-sm' }, [
-    h('span', { class: 'text-slate-500' }, p.label),
+    h('span', { class: 'text-slate-600' }, p.label),
     h('span', { class: ['text-right', p.strong ? 'font-bold text-slate-900' : p.danger ? 'font-semibold text-red-600' : 'font-medium text-slate-900'] }, String(p.value ?? '-')),
   ]),
 })

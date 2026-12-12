@@ -2,10 +2,9 @@
   <div class="p-4 lg:p-8 max-w-3xl mx-auto">
     <!-- Hero -->
     <div class="relative overflow-hidden bg-brand-gradient rounded-card shadow-card p-6 lg:p-8 mb-6 text-white">
-      <div class="absolute -top-10 -right-10 w-44 h-44 rounded-full bg-white/10 blur-2xl"></div>
       <div class="relative">
         <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide mb-4">Pembukaan Rekening</span>
-        <h1 class="text-2xl lg:text-3xl font-display font-bold tracking-brand">Lengkapi Data Nasabah</h1>
+        <h1 class="text-2xl lg:text-3xl font-display font-extrabold tracking-[-.025em]">Lengkapi Data Nasabah</h1>
       </div>
     </div>
 
@@ -13,9 +12,9 @@
     <div class="mb-6">
       <div class="flex justify-between text-xs">
         <span v-for="(s, i) in steps" :key="i" class="flex-1 text-center"
-              :class="step >= i + 1 ? 'text-primary-700 font-bold' : 'text-slate-400'">
+              :class="step >= i + 1 ? 'text-primary-700 font-bold' : 'text-slate-500'">
           <span class="block w-7 h-7 mx-auto mb-1 rounded-full grid place-items-center text-xs"
-                :class="step >= i + 1 ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-400'">{{ i + 1 }}</span>
+                :class="step >= i + 1 ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-500'">{{ i + 1 }}</span>
           {{ s }}
         </span>
       </div>
@@ -29,7 +28,7 @@
 
       <!-- STEP 1: Data Pribadi -->
       <div v-show="step === 1" class="space-y-4">
-        <h2 class="text-lg font-display font-bold text-slate-800">Data Pribadi</h2>
+        <h2 class="text-lg font-display font-extrabold tracking-[-.025em] text-slate-800">Data Pribadi</h2>
         <F label="NIK (16 digit)"><input v-model="f.nik" maxlength="16" class="fld" placeholder="32xxxxxxxxxxxxxx" /></F>
         <F label="Nama Ibu Kandung"><input v-model="f.mother_maiden_name" class="fld" /></F>
         <div class="grid grid-cols-2 gap-3">
@@ -50,7 +49,7 @@
 
       <!-- STEP 2: Data Pekerjaan -->
       <div v-show="step === 2" class="space-y-4">
-        <h2 class="text-lg font-display font-bold text-slate-800">Data Pekerjaan</h2>
+        <h2 class="text-lg font-display font-extrabold tracking-[-.025em] text-slate-800">Data Pekerjaan</h2>
         <div class="grid grid-cols-2 gap-3">
           <F label="Pekerjaan"><select v-model="f.occupation" class="fld"><option value="">Pilih</option><option value="pns">PNS</option><option value="tni_polri">TNI/Polri</option><option value="karyawan_swasta">Karyawan Swasta</option><option value="wiraswasta">Wiraswasta</option><option value="profesional">Profesional</option><option value="ibu_rumah_tangga">Ibu Rumah Tangga</option><option value="pelajar">Pelajar/Mahasiswa</option><option value="pensiunan">Pensiunan</option><option value="other">Lainnya</option></select></F>
           <F label="Sumber Dana"><select v-model="f.source_of_fund" class="fld"><option value="">Pilih</option><option value="gaji">Gaji</option><option value="usaha">Usaha</option><option value="investasi">Hasil Investasi</option><option value="warisan">Warisan</option><option value="hadiah">Hadiah</option><option value="other">Lainnya</option></select></F>
@@ -69,8 +68,8 @@
           <F label="Bidang Usaha"><input v-model="emp.business_field" class="fld" placeholder="mis. Teknologi Informasi" /></F>
           <F label="Lama Bekerja">
             <div class="flex gap-2 items-center">
-              <input v-model.number="emp.work_years" type="number" min="0" class="fld" /> <span class="text-sm text-slate-500">th</span>
-              <input v-model.number="emp.work_months" type="number" min="0" max="11" class="fld" /> <span class="text-sm text-slate-500">bln</span>
+              <input v-model.number="emp.work_years" type="number" min="0" class="fld" /> <span class="text-sm text-slate-600">th</span>
+              <input v-model.number="emp.work_months" type="number" min="0" max="11" class="fld" /> <span class="text-sm text-slate-600">bln</span>
             </div>
           </F>
         </div>
@@ -97,7 +96,7 @@
 
       <!-- STEP 3: Informasi Tambahan -->
       <div v-show="step === 3" class="space-y-5">
-        <h2 class="text-lg font-display font-bold text-slate-800">Informasi Investasi</h2>
+        <h2 class="text-lg font-display font-extrabold tracking-[-.025em] text-slate-800">Informasi Investasi</h2>
         <F label="Tujuan Investasi">
           <select v-model="add.investment_objective" class="fld"><option value="">Pilih</option><option value="keuntungan">Keuntungan</option><option value="jangka_panjang">Investasi Jangka Panjang</option><option value="penghasilan">Penghasilan</option><option value="spekulasi">Spekulasi</option><option value="lainnya">Lainnya</option></select>
         </F>
@@ -139,14 +138,14 @@
 
       <!-- STEP 4: Persyaratan & Ketentuan -->
       <div v-show="step === 4" class="space-y-5">
-        <h2 class="text-lg font-display font-bold text-slate-800">Persyaratan &amp; Ketentuan</h2>
-        <div class="rounded-xl border border-slate-200 p-4 max-h-40 overflow-y-auto text-xs text-slate-500 leading-relaxed">
+        <h2 class="text-lg font-display font-extrabold tracking-[-.025em] text-slate-800">Persyaratan &amp; Ketentuan</h2>
+        <div class="rounded-xl border border-slate-200 p-4 max-h-40 overflow-y-auto text-xs text-slate-600 leading-relaxed">
           <p class="font-semibold text-slate-700 mb-1">Persyaratan dan Ketentuan Umum</p>
           Persyaratan dan ketentuan ini mengatur hubungan antara HamzTech Manajer Investasi (Demo) selaku Manajer Investasi dan Nasabah selaku Pemegang Unit Penyertaan. Pembelian dan penjualan kembali unit penyertaan diproses sesuai prospektus dan Kontrak Investasi Kolektif (KIK) masing-masing reksa dana. Transaksi dilaksanakan apabila Nasabah telah memiliki SID dan IFUA atas namanya serta dana telah efektif diterima di rekening reksa dana pada bank kustodian.
         </div>
         <label class="flex items-start gap-3 text-sm text-slate-600">
           <input type="checkbox" v-model="agreeTnc" class="mt-0.5 rounded text-primary-600" />
-          <span>Saya telah membaca, memahami, dan menyetujui seluruh <a href="#" class="text-primary-600 font-semibold">Syarat &amp; Ketentuan</a> yang berlaku.</span>
+          <span>Saya telah membaca, memahami, dan menyetujui seluruh <NuxtLink to="/syarat" target="_blank" class="text-primary-600 font-semibold underline">Syarat dan Ketentuan</NuxtLink> yang berlaku.</span>
         </label>
 
         <div class="pt-2 border-t border-slate-100">
@@ -162,23 +161,23 @@
           <p class="text-sm font-semibold text-primary-700 mb-3">Tanda Tangan &amp; Paraf</p>
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
-              <p class="text-xs text-slate-500 mb-1.5">Tanda Tangan</p>
+              <p class="text-xs text-slate-600 mb-1.5">Tanda Tangan</p>
               <canvas ref="sigCanvas" class="w-full h-32 border border-slate-300 rounded-xl bg-white touch-none"></canvas>
-              <button type="button" class="text-xs text-slate-500 mt-1" @click="clearPad('sig')">Hapus</button>
+              <button type="button" class="text-xs text-slate-600 mt-1" @click="clearPad('sig')">Hapus</button>
             </div>
             <div>
-              <p class="text-xs text-slate-500 mb-1.5">Paraf</p>
+              <p class="text-xs text-slate-600 mb-1.5">Paraf</p>
               <canvas ref="parafCanvas" class="w-full h-32 border border-slate-300 rounded-xl bg-white touch-none"></canvas>
-              <button type="button" class="text-xs text-slate-500 mt-1" @click="clearPad('paraf')">Hapus</button>
+              <button type="button" class="text-xs text-slate-600 mt-1" @click="clearPad('paraf')">Hapus</button>
             </div>
           </div>
-          <p class="text-xs text-slate-400 mt-2">*Bubuhkan di tengah kotak. Wajib diisi sebelum submit.</p>
+          <p class="text-xs text-slate-500 mt-2">*Bubuhkan di tengah kotak. Wajib diisi sebelum submit.</p>
         </div>
       </div>
 
       <!-- Actions -->
       <div class="mt-8 flex justify-between">
-        <button v-if="step > 1" class="px-4 py-2.5 text-sm text-slate-500" :disabled="loading" @click="step--">Kembali</button>
+        <button v-if="step > 1" class="px-4 py-2.5 text-sm text-slate-600" :disabled="loading" @click="step--">Kembali</button>
         <span v-else></span>
         <button v-if="step < 4" class="px-6 py-2.5 bg-brand-gradient text-white text-sm font-semibold rounded-xl shadow-card disabled:opacity-50" :disabled="!stepValid" @click="step++">Berikutnya</button>
         <button v-else class="px-6 py-2.5 bg-brand-gradient text-white text-sm font-semibold rounded-xl shadow-card disabled:opacity-50" :disabled="loading || !agreeTnc || !hasSig || !hasParaf" @click="submit">{{ loading ? 'Mengirim…' : 'Submit' }}</button>
@@ -193,6 +192,9 @@ import { ref, computed, h, watch } from 'vue'
 const { post, postFormData } = useApi()
 const authStore = useAuthStore()
 const router = useRouter()
+
+// Dideklarasikan di atas karena dipakai watch() di bawah; sebelumnya halaman ini gagal dibuka (500).
+const step = ref(1)
 
 // --- Tanda tangan & paraf (signature_pad) ---
 const sigCanvas = ref<HTMLCanvasElement | null>(null)
@@ -241,7 +243,6 @@ async function uploadPad(type: string, pad: any, name: string) {
 }
 
 const steps = ['Data Pribadi', 'Data Pekerjaan', 'Informasi Tambahan', 'Persyaratan']
-const step = ref(1)
 const loading = ref(false)
 const error = ref('')
 const agreeTnc = ref(false)
@@ -352,13 +353,13 @@ const Upload = (props: { label: string; type: string; done: boolean }, { emit }:
   }
   return h('label', { class: `block border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition ${props.done ? 'border-primary-400 bg-primary-50' : 'border-slate-300 hover:border-primary-400'}` }, [
     h('p', { class: 'text-sm font-semibold text-slate-700' }, props.label),
-    h('p', { class: `text-xs mt-1 ${props.done ? 'text-primary-600' : 'text-slate-400'}` }, props.done ? '✓ Terunggah' : 'Klik untuk ambil/pilih foto'),
+    h('p', { class: `text-xs mt-1 ${props.done ? 'text-primary-600' : 'text-slate-500'}` }, props.done ? '✓ Terunggah' : 'Klik untuk ambil/pilih foto'),
     h('input', { type: 'file', accept: 'image/*', class: 'hidden', onChange }),
   ])
 }
 Upload.emits = ['uploaded', 'err']
 
-useHead({ title: 'Lengkapi Data — HamzTech Reksa Dana' })
+useHead({ title: 'Lengkapi Data | HamzTech Reksa Dana' })
 </script>
 
 <style scoped>

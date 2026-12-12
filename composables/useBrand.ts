@@ -11,28 +11,13 @@ export const BRAND = {
   phoneTel: 'tel:+622100000000',
   email: 'demo@hamztech.my.id',
   emailMarketing: 'hamztech.my.id',
-  hours: "08:30 - 17:00 (Senin - Jum'at)",
+  hours: 'Senin sampai Jumat, 08.30–17.00',
   website: 'https://hamztech.my.id',
 }
 
-// Ikon SVG (path, viewBox 24) untuk top bar & footer
-export const SOCIAL_ICONS = {
-  instagram:
-    'M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 01-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 017.8 2zm-.2 2A3.6 3.6 0 004 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 003.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 110 2.5 1.25 1.25 0 010-2.5zM12 7a5 5 0 110 10 5 5 0 010-10zm0 2a3 3 0 100 6 3 3 0 000-6z',
-  linkedin:
-    'M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14zm-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.79zM6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68zm1.39 9.94v-8.37H5.5v8.37h2.77z',
-  youtube:
-    'M10 15l5.19-3L10 9v6zm11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z',
-}
-
-// Gambar kartu produk per kode reksa dana
-const FUND_IMAGES: Record<string, string> = {
-  HOP: '/images/hamztech/produk/hop.jpg',
-  HPT: '/images/hamztech/produk/hpt.jpg',
-  HPU: '/images/hamztech/produk/hpu.jpg',
-  HBO: '/images/hamztech/produk/hbo.jpg',
-}
-export const fundImage = (code?: string | null) => (code && FUND_IMAGES[code]) || '/images/hamztech/banner/calculator.jpg'
+// Gambar artikel datang dari API dengan nama berkas tetap; versi di URL melewati cache lama.
+export const gambarArtikel = (url?: string | null) =>
+  url && url.includes('/images/hamztech/') ? url + (url.includes('?') ? '&' : '?') + 'v=2' : url || ''
 
 export interface FundRingkas {
   id: number
@@ -40,11 +25,26 @@ export interface FundRingkas {
   name: string
   fund_type: string
   fund_type_label: string
+  risk_label?: string
   nav_per_unit: number
   nav_date: string
   nav_change_pct: number | null
   performance_1yr: number
 }
+
+// Data produk demo yang sama dengan seed API. Dipakai sampai API menjawab, supaya beranda tidak kosong.
+const DANA_AWAL: FundRingkas[] = [
+  { id: 1, fund_code: 'HOP', name: 'HamzTech Obligasi Plus', fund_type: 'fixed_income', fund_type_label: 'Pendapatan Tetap', risk_label: 'Menengah - Rendah', nav_per_unit: 1845.312, nav_date: '2026-09-22', nav_change_pct: 0.03, performance_1yr: 4.12 },
+  { id: 2, fund_code: 'HPT', name: 'HamzTech Pendapatan Tetap', fund_type: 'fixed_income', fund_type_label: 'Pendapatan Tetap', risk_label: 'Menengah - Rendah', nav_per_unit: 1532.8841, nav_date: '2026-09-22', nav_change_pct: 0.02, performance_1yr: 5.08 },
+  { id: 3, fund_code: 'HPU', name: 'HamzTech Pasar Uang', fund_type: 'money_market', fund_type_label: 'Pasar Uang', risk_label: 'Rendah', nav_per_unit: 1064.2215, nav_date: '2026-09-22', nav_change_pct: 0.01, performance_1yr: 4.85 },
+  { id: 4, fund_code: 'HBO', name: 'HamzTech Berimbang Optima', fund_type: 'balanced', fund_type_label: 'Campuran', risk_label: 'Menengah', nav_per_unit: 1186.4472, nav_date: '2026-09-22', nav_change_pct: -0.42, performance_1yr: 9.35 },
+]
+
+export const namaDana = (name: string) => name.replace(/^HamzTech\s+/i, '')
+export const formatNab = (n: number) => n.toLocaleString('id-ID', { minimumFractionDigits: 4, maximumFractionDigits: 4 })
+export const formatRp = (n: number) => 'Rp' + Math.round(n).toLocaleString('id-ID')
+export const formatPersen = (n: number) =>
+  (n > 0 ? '+' : n < 0 ? '\u2212' : '') + Math.abs(n).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%'
 
 // Daftar reksa dana dimuat sekali lalu dibagi header, footer & beranda.
 export const useFunds = () => {
@@ -72,5 +72,7 @@ export const useFunds = () => {
     }
   }
 
-  return { funds, load }
+  const dana = computed(() => (funds.value.length ? funds.value : DANA_AWAL))
+
+  return { funds, dana, load }
 }

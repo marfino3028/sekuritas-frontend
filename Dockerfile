@@ -38,14 +38,39 @@ server {
     gzip_min_length 1024;
     gzip_types text/plain text/css text/javascript application/javascript application/json image/svg+xml;
 
-    # Cache static assets
-    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
+    # PWA: service worker, manifest, dan halaman cadangan selalu ditanyakan ulang ke server.
+    # (add_header di dalam location menghapus header server, jadi header keamanan diulang.)
+    location ~ ^/(sw\.js|manifest\.webmanifest|offline\.html)$ {
+        types { application/javascript js; application/manifest+json webmanifest; text/html html; }
+        add_header Cache-Control "no-cache" always;
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    }
+
+    # Gambar, font, ikon: nama berkas tetap, jadi cukup seminggu
+    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|webp|woff|woff2|ttf|eot)$ {
+        expires 7d;
+        add_header Cache-Control "public";
+    }
+
+    # Aset build yang sudah diganti rilis baru harus 404, bukan index.html
+    location ^~ /_nuxt/ {
         expires 1y;
         add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+    location ^~ /_nuxt/builds/ {
+        add_header Cache-Control "no-cache" always;
+        try_files $uri =404;
     }
 
     # SPA fallback — all routes serve index.html
     location / {
+        add_header Cache-Control "no-cache" always;
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
         try_files $uri $uri/ /index.html;
     }
 

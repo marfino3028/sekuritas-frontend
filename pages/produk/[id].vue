@@ -1,5 +1,5 @@
 <template>
-  <div class="p-4 lg:p-8 max-w-3xl mx-auto">
+  <div class="p-4 lg:p-8 max-w-5xl mx-auto">
     <!-- Back button -->
     <NuxtLink to="/produk" class="inline-flex items-center gap-1.5 text-sm font-medium text-primary-600 hover:text-primary-700 mb-6 transition-colors">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -35,7 +35,7 @@
         </svg>
       </div>
       <p class="text-slate-700 font-semibold">Gagal memuat produk</p>
-      <p class="text-slate-400 text-sm mt-1">{{ error }}</p>
+      <p class="text-slate-500 text-sm mt-1">{{ error }}</p>
       <button @click="loadFund" class="mt-4 inline-flex px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary-600 text-white hover:bg-primary-700 transition-all shadow-card">
         Coba Lagi
       </button>
@@ -43,23 +43,17 @@
 
     <!-- Content -->
     <div v-else-if="fund" class="space-y-5">
-      <!-- Kartu hero produk: gambar produk + overlay -->
-      <div class="relative overflow-hidden rounded-card bg-primary-900 shadow-card p-6 text-white">
-        <img :src="fundImage(fund.fund_code)" alt="" class="absolute inset-0 w-full h-full object-cover pointer-events-none" />
-        <div class="absolute inset-0 bg-black/55 pointer-events-none"></div>
+      <div class="relative overflow-hidden rounded-[18px] bg-primary-600 p-6 lg:p-9 text-white">
 
         <div class="relative flex items-start gap-4">
-          <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-primary-700 bg-white font-display font-bold text-2xl flex-shrink-0 shadow-lg">
-            {{ fund.name?.charAt(0) }}
-          </div>
           <div class="flex-1 min-w-0">
-            <h1 class="font-display font-bold tracking-brand text-2xl leading-tight">{{ fund.name }}</h1>
-            <p class="text-sm text-white/70 mt-0.5">{{ fund.fund_code }} • {{ fund.investment_manager }}</p>
+            <h1 class="font-display font-black tracking-[-.04em] text-4xl lg:text-6xl leading-[.98]">{{ fund.name }}</h1>
+            <p class="text-base text-white mt-3">{{ fund.investment_manager }}, kode {{ fund.fund_code }}</p>
             <div class="flex flex-wrap items-center gap-2 mt-3">
-              <span v-if="fund.fund_type_label" class="px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white backdrop-blur">
+              <span v-if="fund.fund_type_label" class="px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white ">
                 {{ fund.fund_type_label }}
               </span>
-              <span class="px-3 py-1 rounded-full text-xs font-semibold backdrop-blur bg-white/15 text-white">
+              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white">
                 {{ fund.risk_label }}
               </span>
               <span v-if="fund.is_syariah" class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">
@@ -70,21 +64,21 @@
         </div>
 
         <!-- NAV pill stats -->
-        <div class="relative mt-6 grid grid-cols-3 gap-3">
-          <div class="rounded-2xl bg-white/10 backdrop-blur p-4">
-            <p class="text-xs text-white/60 mb-1">NAV/unit</p>
-            <p class="text-lg font-bold">{{ formatIDR(fund.nav_per_unit) }}</p>
-            <p v-if="fund.nav_date" class="text-[10px] text-white/50 mt-0.5">{{ formatDate(fund.nav_date) }}</p>
+        <div class="relative mt-6 grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 [&>div:first-child]:col-span-2 sm:[&>div:first-child]:col-span-1">
+          <div class="rounded-2xl bg-primary-700 p-3 sm:p-4">
+            <p class="text-sm text-white mb-1">NAB/unit</p>
+            <p class="text-lg lg:text-3xl font-extrabold tabular-nums tracking-[-.03em]">{{ formatNab(Number(fund.nav_per_unit)) }}</p>
+            <p v-if="fund.nav_date" class="text-xs text-white/85 mt-0.5">{{ formatDate(fund.nav_date) }}</p>
           </div>
-          <div class="rounded-2xl bg-white/10 backdrop-blur p-4">
-            <p class="text-xs text-white/60 mb-1">Performa 1 Thn</p>
-            <p class="text-lg font-bold" :class="(fund.performance_1yr ?? 0) >= 0 ? 'text-green-300' : 'text-red-300'">
+          <div class="rounded-2xl bg-primary-700 p-3 sm:p-4">
+            <p class="text-sm text-white mb-1">1 tahun</p>
+            <p class="text-lg lg:text-3xl font-extrabold tabular-nums tracking-[-.03em]" :class="(fund.performance_1yr ?? 0) >= 0 ? 'text-white' : 'text-white'">
               {{ formatPercent(fund.performance_1yr ?? 0) }}
             </p>
           </div>
-          <div class="rounded-2xl bg-white/10 backdrop-blur p-4">
-            <p class="text-xs text-white/60 mb-1">Dana Kelolaan</p>
-            <p class="text-lg font-bold">{{ formatAUM(fund.total_aum) }}</p>
+          <div class="rounded-2xl bg-primary-700 p-3 sm:p-4">
+            <p class="text-sm text-white mb-1">Dana Kelolaan</p>
+            <p class="text-lg lg:text-3xl font-extrabold tabular-nums tracking-[-.03em]">{{ formatAUM(fund.total_aum) }}</p>
           </div>
         </div>
       </div>
@@ -93,7 +87,7 @@
       <div class="bg-white rounded-card border border-slate-100 shadow-card p-6">
         <div class="flex items-center justify-between gap-3 flex-wrap">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1">Profil Risiko</p>
+            <p class="text-xs font-semibold text-slate-500 mb-1">Profil Risiko</p>
             <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold" :class="riskBadgeClass">
               {{ fund.risk_label }}
             </span>
@@ -114,8 +108,8 @@
       <div class="bg-white rounded-card border border-slate-100 shadow-card p-6">
         <div class="flex items-center justify-between mb-5">
           <div>
-            <h2 class="font-display font-bold tracking-brand text-lg text-slate-800">Grafik NAV</h2>
-            <p v-if="navTrendPct !== null" class="text-xs mt-0.5 font-semibold" :class="navTrendPct >= 0 ? 'text-green-600' : 'text-red-500'">
+            <h2 class="font-display font-extrabold tracking-[-.025em] text-lg text-slate-800">Grafik NAB</h2>
+            <p v-if="navTrendPct !== null" class="text-xs mt-0.5 font-semibold" :class="navTrendPct >= 0 ? 'text-green-700' : 'text-red-600'">
               {{ formatPercent(navTrendPct) }} ({{ activePeriodLabel }})
             </p>
           </div>
@@ -125,7 +119,7 @@
               :key="p.value"
               @click="selectPeriod(p.value)"
               class="px-3 py-1 text-xs font-semibold rounded-xl transition-all"
-              :class="selectedPeriod === p.value ? 'bg-primary-600 text-white shadow-card' : 'text-slate-500 hover:bg-primary-50'"
+              :class="selectedPeriod === p.value ? 'bg-primary-600 text-white shadow-card' : 'text-slate-600 hover:bg-primary-50'"
             >
               {{ p.label }}
             </button>
@@ -137,27 +131,18 @@
         <template v-else-if="chartPoints.length > 1">
           <div class="relative h-48">
             <svg class="w-full h-full" viewBox="0 0 400 120" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#FF6A00" stop-opacity="0.18" />
-                  <stop offset="100%" stop-color="#FF6A00" stop-opacity="0" />
-                </linearGradient>
-                <linearGradient id="chartLine" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#1673FF" />
-                  <stop offset="100%" stop-color="#FF6A00" />
-                </linearGradient>
-              </defs>
-              <path :d="chartAreaPath" fill="url(#chartGrad)" />
-              <path :d="chartLinePath" fill="none" stroke="url(#chartLine)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+              
+              <path :d="chartAreaPath" fill="#E3EEFE" />
+              <path :d="chartLinePath" fill="none" stroke="#1169F0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
             </svg>
             <!-- Y-axis labels -->
             <div class="absolute left-0 top-0 h-full flex flex-col justify-between pointer-events-none">
-              <span class="text-[11px] text-slate-400 bg-white/70 px-1 rounded">{{ formatNumber(maxChartVal) }}</span>
-              <span class="text-[11px] text-slate-400 bg-white/70 px-1 rounded">{{ formatNumber(minChartVal) }}</span>
+              <span class="text-xs text-slate-500 bg-white/70 px-1 rounded">{{ formatNumber(maxChartVal) }}</span>
+              <span class="text-xs text-slate-500 bg-white/70 px-1 rounded">{{ formatNumber(minChartVal) }}</span>
             </div>
           </div>
           <!-- X-axis range -->
-          <div class="flex justify-between mt-2 text-[11px] text-slate-400">
+          <div class="flex justify-between mt-2 text-xs text-slate-500">
             <span>{{ chartStartDate }}</span>
             <span>{{ chartEndDate }}</span>
           </div>
@@ -165,27 +150,27 @@
         <!-- Fallback: trend list when not enough points -->
         <div v-else-if="recentNavList.length" class="space-y-1">
           <div v-for="(n, i) in recentNavList" :key="i" class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
-            <span class="text-sm text-slate-500">{{ formatDate(n.nav_date) }}</span>
+            <span class="text-sm text-slate-600">{{ formatDate(n.nav_date) }}</span>
             <div class="flex items-center gap-3">
               <span class="text-sm font-semibold text-slate-800">{{ formatIDR(n.nav_per_unit) }}</span>
-              <span v-if="n.nav_change_pct != null" class="text-xs font-semibold w-16 text-right" :class="n.nav_change_pct >= 0 ? 'text-green-600' : 'text-red-500'">
+              <span v-if="n.nav_change_pct != null" class="text-xs font-semibold w-16 text-right" :class="n.nav_change_pct >= 0 ? 'text-green-700' : 'text-red-600'">
                 {{ formatPercent(n.nav_change_pct) }}
               </span>
             </div>
           </div>
         </div>
-        <div v-else class="h-32 flex items-center justify-center text-sm text-slate-400">
-          Data NAV belum tersedia
+        <div v-else class="h-32 flex items-center justify-center text-sm text-slate-500">
+          Data NAB belum tersedia
         </div>
       </div>
 
       <!-- Performance -->
       <div class="bg-white rounded-card border border-slate-100 shadow-card p-6">
-        <h2 class="font-display font-bold tracking-brand text-lg text-slate-800 mb-5">Kinerja</h2>
+        <h2 class="font-display font-extrabold tracking-[-.025em] text-lg text-slate-800 mb-5">Kinerja</h2>
         <div class="grid grid-cols-3 gap-3">
           <div v-for="perf in performanceData" :key="perf.label" class="rounded-2xl bg-brand-soft ring-1 ring-primary-50 p-4 text-center">
-            <p class="text-xs text-slate-500 mb-1">{{ perf.label }}</p>
-            <p class="text-base font-bold" :class="(perf.value ?? 0) >= 0 ? 'text-green-600' : 'text-red-500'">
+            <p class="text-xs text-slate-600 mb-1">{{ perf.label }}</p>
+            <p class="text-base font-bold" :class="(perf.value ?? 0) >= 0 ? 'text-green-700' : 'text-red-600'">
               {{ perf.value == null ? '-' : formatPercent(perf.value) }}
             </p>
           </div>
@@ -194,10 +179,10 @@
 
       <!-- Fund info -->
       <div class="bg-white rounded-card border border-slate-100 shadow-card p-6">
-        <h2 class="font-display font-bold tracking-brand text-lg text-slate-800 mb-5">Informasi Produk</h2>
+        <h2 class="font-display font-extrabold tracking-[-.025em] text-lg text-slate-800 mb-5">Informasi Produk</h2>
         <div class="space-y-1">
           <div v-for="info in fundInfo" :key="info.label" class="flex justify-between gap-4 py-2.5 border-b border-slate-100 last:border-0">
-            <span class="text-sm text-slate-500 flex-shrink-0">{{ info.label }}</span>
+            <span class="text-sm text-slate-600 flex-shrink-0">{{ info.label }}</span>
             <span class="text-sm font-semibold text-slate-800 text-right">{{ info.value }}</span>
           </div>
         </div>
@@ -205,20 +190,20 @@
 
       <!-- Description -->
       <div v-if="fund.description" class="bg-white rounded-card border border-slate-100 shadow-card p-6">
-        <h2 class="font-display font-bold tracking-brand text-lg text-slate-800 mb-3">Deskripsi</h2>
+        <h2 class="font-display font-extrabold tracking-[-.025em] text-lg text-slate-800 mb-3">Deskripsi</h2>
         <p class="text-sm text-slate-600 leading-relaxed">{{ fund.description }}</p>
       </div>
 
       <!-- Action: Buy (public-aware) -->
-      <div class="sticky bottom-4 bg-white/90 backdrop-blur rounded-card p-3 border border-slate-100 shadow-card-hover">
+      <div class="sticky bottom-4 bg-white/90 rounded-card p-3 border border-slate-100 shadow-card-hover">
         <button
           @click="handleBuy"
-          class="w-full py-3.5 rounded-xl font-bold text-sm bg-primary-600 text-white hover:bg-primary-700 hover:-translate-y-0.5 transition-all shadow-card"
+          class="w-full py-3.5 rounded-xl font-bold text-sm bg-primary-600 text-white hover:bg-primary-700 transition-all shadow-card"
         >
           Beli Reksa Dana
         </button>
-        <p v-if="!authStore.token" class="text-center text-xs text-slate-400 mt-2">
-          Masuk untuk membeli
+        <p v-if="!authStore.token" class="text-center text-xs text-slate-500 mt-2">
+          Anda akan diminta masuk dulu
         </p>
       </div>
     </div>
@@ -299,7 +284,7 @@ const fundInfo = computed(() => {
     { label: 'Profil Risiko', value: f.risk_label || '-' },
     { label: 'Manajer Investasi', value: f.investment_manager || '-' },
     { label: 'Bank Kustodian', value: f.custodian_bank || '-' },
-    { label: 'NAV/unit', value: `${formatIDR(f.nav_per_unit || 0)} (${formatDate(f.nav_date)})` },
+    { label: 'NAB/unit', value: `Rp${formatNab(Number(f.nav_per_unit) || 0)} (${formatDate(f.nav_date)})` },
     { label: 'Dana Kelolaan (AUM)', value: formatAUM(f.total_aum) },
     { label: 'Minimum Pembelian', value: formatIDR(f.min_subscription || 0) },
     { label: 'Biaya Pengelolaan', value: `${f.management_fee ?? 0}%` },

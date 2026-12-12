@@ -1,28 +1,25 @@
 <template>
   <div class="p-4 lg:p-8">
     <div class="max-w-3xl mx-auto">
-      <h1 class="text-3xl lg:text-4xl font-display font-bold tracking-brand text-slate-900 mb-6">Portofolio</h1>
+      <h1 class="text-3xl lg:text-4xl font-display font-extrabold tracking-[-.025em] text-slate-900 mb-6">Portofolio</h1>
 
       <!-- Summary hero -->
       <div class="mb-8">
         <div class="relative overflow-hidden bg-brand-gradient rounded-card p-6 lg:p-8 text-white shadow-soft">
-          <!-- soft gradient orbs -->
-          <div class="pointer-events-none absolute -top-16 -right-12 w-52 h-52 rounded-full bg-white/10 blur-2xl"></div>
-          <div class="pointer-events-none absolute -bottom-20 -left-10 w-44 h-44 rounded-full bg-accent-400/20 blur-2xl"></div>
 
           <div class="relative">
-            <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white/90 mb-4">
+            <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white/90 mb-4">
               Total Nilai Investasi
             </span>
-            <p class="text-4xl lg:text-5xl font-display font-bold tracking-brand">{{ formatIDR(summary.totalValue) }}</p>
+            <p class="text-4xl lg:text-5xl font-display font-extrabold tracking-[-.025em]">{{ formatIDR(summary.totalValue) }}</p>
 
             <div class="flex flex-wrap items-center gap-2.5 mt-5">
-              <div class="inline-flex items-center gap-2 rounded-full bg-white/12 px-4 py-2">
-                <span class="text-[11px] text-white/70">Modal</span>
+              <div class="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2">
+                <span class="text-xs text-white/85">Modal</span>
                 <span class="text-sm font-semibold text-white">{{ formatIDR(summary.totalInvested) }}</span>
               </div>
-              <div class="inline-flex items-center gap-2 rounded-full bg-white/12 px-4 py-2">
-                <span class="text-[11px] text-white/70">Imbal Hasil</span>
+              <div class="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2">
+                <span class="text-xs text-white/85">Imbal Hasil</span>
                 <span class="text-sm font-semibold" :class="summary.returnAmount >= 0 ? 'text-green-300' : 'text-red-300'">
                   {{ summary.returnAmount >= 0 ? '+' : '' }}{{ formatIDR(summary.returnAmount) }}
                   <span class="text-xs">({{ summary.returnPercent >= 0 ? '+' : '' }}{{ summary.returnPercent.toFixed(2) }}%)</span>
@@ -42,7 +39,7 @@
           class="px-4 py-2 text-sm font-semibold rounded-xl transition-all"
           :class="activeTab === tab.key
             ? 'bg-primary-600 text-white shadow-card'
-            : 'bg-white text-slate-500 border border-slate-100 hover:text-primary-700 hover:border-primary-100'"
+            : 'bg-white text-slate-600 border border-slate-100 hover:text-primary-700 hover:border-primary-100'"
         >
           {{ tab.label }}
         </button>
@@ -66,7 +63,7 @@
           <div
             v-for="h in holdings"
             :key="h.fund_code"
-            class="bg-white rounded-card border border-slate-100 shadow-card overflow-hidden hover:shadow-card-hover hover:-translate-y-0.5 transition-all"
+            class="bg-white rounded-card border border-slate-100 shadow-card overflow-hidden hover:shadow-card-hover transition-all"
           >
             <div class="p-6">
               <div class="flex items-start gap-4">
@@ -77,11 +74,11 @@
                 </div>
                 <div class="flex-1 min-w-0">
                   <p class="text-sm font-bold text-slate-900 truncate">{{ h.fund_name }}</p>
-                  <p class="text-xs text-slate-500 mt-0.5">{{ h.fund_type }} • {{ h.units?.toFixed(4) }} unit</p>
+                  <p class="text-xs text-slate-600 mt-0.5">{{ h.fund_type }} • {{ h.units?.toFixed(4) }} unit</p>
                 </div>
                 <div class="text-right flex-shrink-0">
                   <p class="text-sm font-bold text-slate-900">{{ formatIDR(h.current_value) }}</p>
-                  <p class="text-xs font-semibold" :class="h.return_percent >= 0 ? 'text-green-600' : 'text-red-500'">
+                  <p class="text-xs font-semibold" :class="h.return_percent >= 0 ? 'text-green-700' : 'text-red-600'">
                     {{ h.return_percent >= 0 ? '+' : '' }}{{ h.return_percent?.toFixed(2) }}%
                   </p>
                 </div>
@@ -89,17 +86,17 @@
 
               <div class="grid grid-cols-3 gap-3 mt-5 pt-5 border-t border-slate-100 text-center">
                 <div>
-                  <p class="text-xs text-slate-400">Modal</p>
+                  <p class="text-xs text-slate-500">Modal</p>
                   <p class="text-xs font-semibold text-slate-700 mt-1">{{ formatIDR(h.invested) }}</p>
                 </div>
                 <div>
-                  <p class="text-xs text-slate-400">Imbal Hasil</p>
-                  <p class="text-xs font-semibold mt-1" :class="h.return_amount >= 0 ? 'text-green-600' : 'text-red-500'">
+                  <p class="text-xs text-slate-500">Imbal Hasil</p>
+                  <p class="text-xs font-semibold mt-1" :class="h.return_amount >= 0 ? 'text-green-700' : 'text-red-600'">
                     {{ h.return_amount >= 0 ? '+' : '' }}{{ formatIDR(h.return_amount) }}
                   </p>
                 </div>
                 <div>
-                  <p class="text-xs text-slate-400">NAV/unit</p>
+                  <p class="text-xs text-slate-500">NAB/unit</p>
                   <p class="text-xs font-semibold text-slate-700 mt-1">{{ formatIDR(h.nav) }}</p>
                 </div>
               </div>
@@ -109,14 +106,14 @@
             <div class="flex border-t border-slate-100">
               <NuxtLink
                 :to="`/produk/${h.fund_id}`"
-                class="flex-1 py-3 text-xs font-semibold text-center text-slate-500 hover:bg-slate-50 transition-colors"
+                class="flex-1 py-3 text-xs font-semibold text-center text-slate-600 hover:bg-slate-50 transition-colors"
               >
                 Detail
               </NuxtLink>
               <div class="w-px bg-slate-100"></div>
               <NuxtLink
                 :to="`/transaksi/subscribe?fund_id=${h.fund_id}&fund_code=${h.fund_code}&type=redeem`"
-                class="flex-1 py-3 text-xs font-semibold text-center text-red-500 hover:bg-red-50 transition-colors"
+                class="flex-1 py-3 text-xs font-semibold text-center text-red-600 hover:bg-red-50 transition-colors"
               >
                 Jual
               </NuxtLink>
@@ -132,7 +129,7 @@
 
           <!-- Info note -->
           <div class="bg-brand-soft border border-primary-100 rounded-card p-4 flex items-start gap-3">
-            <svg class="w-4 h-4 text-primary-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-primary-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <p class="text-xs text-primary-700">
@@ -149,7 +146,7 @@
             </svg>
           </div>
           <p class="text-slate-700 font-semibold">Portofolio kosong</p>
-          <p class="text-slate-400 text-sm mt-1">Mulai investasi untuk mengisi portofolio Anda</p>
+          <p class="text-slate-500 text-sm mt-1">Mulai investasi untuk mengisi portofolio Anda</p>
           <NuxtLink to="/produk" class="mt-5 inline-block bg-primary-600 text-white font-semibold px-6 py-2.5 rounded-xl shadow-card hover:bg-primary-700 transition-colors text-sm">
             Mulai Investasi
           </NuxtLink>
@@ -158,7 +155,7 @@
 
       <!-- Komposisi Tab -->
       <div v-else-if="activeTab === 'composition'" class="bg-white rounded-card border border-slate-100 shadow-card p-6">
-        <h3 class="font-display font-bold text-lg text-slate-900 mb-5">Komposisi Portofolio</h3>
+        <h3 class="font-display font-extrabold tracking-[-.025em] text-lg text-slate-900 mb-5">Komposisi Portofolio</h3>
         <div v-if="holdings.length">
           <!-- Pie chart placeholder -->
           <div class="flex items-center justify-center mb-6">
@@ -178,7 +175,7 @@
               </svg>
               <div class="absolute inset-0 flex items-center justify-center">
                 <div class="text-center">
-                  <p class="text-xs text-slate-500">Total</p>
+                  <p class="text-xs text-slate-600">Total</p>
                   <p class="text-sm font-bold text-slate-900">{{ formatIDR(summary.totalValue) }}</p>
                 </div>
               </div>
@@ -200,15 +197,15 @@
             </div>
           </div>
         </div>
-        <div v-else class="text-center py-8 text-slate-400 text-sm">Tidak ada data komposisi</div>
+        <div v-else class="text-center py-8 text-slate-500 text-sm">Tidak ada data komposisi</div>
       </div>
 
       <!-- Kinerja Tab -->
       <div v-else-if="activeTab === 'performance'" class="bg-white rounded-card border border-slate-100 shadow-card p-6">
-        <h3 class="font-display font-bold text-lg text-slate-900 mb-5">Kinerja Portofolio</h3>
+        <h3 class="font-display font-extrabold tracking-[-.025em] text-lg text-slate-900 mb-5">Kinerja Portofolio</h3>
         <div class="space-y-5">
           <div v-for="period in performancePeriods" :key="period.label" class="flex items-center gap-3">
-            <span class="text-sm text-slate-500 w-24">{{ period.label }}</span>
+            <span class="text-sm text-slate-600 w-24">{{ period.label }}</span>
             <div class="flex-1 flex items-center gap-2">
               <div class="flex-1 bg-slate-100 rounded-full h-2">
                 <div
@@ -217,7 +214,7 @@
                   :style="{ width: Math.abs(period.value) + '%' }"
                 ></div>
               </div>
-              <span class="text-sm font-semibold w-16 text-right" :class="period.value >= 0 ? 'text-green-600' : 'text-red-500'">
+              <span class="text-sm font-semibold w-16 text-right" :class="period.value >= 0 ? 'text-green-700' : 'text-red-600'">
                 {{ period.value >= 0 ? '+' : '' }}{{ period.value.toFixed(2) }}%
               </span>
             </div>

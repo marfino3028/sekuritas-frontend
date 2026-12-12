@@ -1,21 +1,10 @@
 <template>
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 lg:py-10">
-    <!-- Hero -->
-    <div class="relative overflow-hidden bg-brand-gradient rounded-card shadow-card p-6 lg:p-10 mb-8">
-      <div class="absolute -top-16 -right-10 w-56 h-56 rounded-full bg-accent-400/30 blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-20 -left-12 w-64 h-64 rounded-full bg-primary-400/30 blur-3xl pointer-events-none"></div>
-
-      <div class="relative max-w-2xl">
-        <h1 class="font-display font-bold tracking-brand text-3xl lg:text-4xl text-white">Reksa Dana</h1>
-        <p class="text-primary-100 text-sm lg:text-base mt-2">Temukan produk investasi yang tepat untuk Anda</p>
-
-        <div class="flex flex-wrap gap-2 mt-5">
-          <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-white/15 text-white text-xs font-semibold backdrop-blur">Mulai dari Rp10.000</span>
-          <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-white/15 text-white text-xs font-semibold backdrop-blur">Terdaftar &amp; Diawasi OJK</span>
-        </div>
-      </div>
-    </div>
-
+  <div>
+    <header class="kepala-halaman">
+      <h1>Reksa dana</h1>
+      <p>Empat produk demo, dari risiko rendah sampai menengah. Semuanya bisa dibeli mulai Rp100 ribu.</p>
+    </header>
+    <div class="px-[var(--tepi)] py-8 lg:py-12">
     <!-- Search -->
     <div class="relative mb-5 max-w-xl">
       <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -24,21 +13,21 @@
       <input
         v-model="searchQuery"
         type="text"
-        placeholder="Cari nama reksa dana..."
+        placeholder="Cari nama reksa dana"
         class="w-full pl-11 pr-4 py-3 border border-slate-100 ring-1 ring-primary-50 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 bg-white shadow-card"
       />
     </div>
 
     <!-- Fund type tabs (jenis -> type) -->
-    <div class="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide">
+    <div class="flex flex-wrap gap-2 mb-4">
       <button
         v-for="tab in fundTabs"
         :key="tab.key"
         @click="activeType = tab.key"
-        class="flex-shrink-0 px-5 py-2 text-sm font-semibold rounded-xl transition-all"
+        class="flex-shrink-0 px-5 min-h-[44px] text-base font-semibold rounded-[10px] transition-all"
         :class="activeType === tab.key
-          ? 'bg-accent-100 text-accent-700'
-          : 'text-slate-500 hover:text-primary-700 hover:bg-primary-50'"
+          ? 'bg-primary-900 text-white'
+          : 'bg-primary-50 text-primary-900 hover:bg-primary-100'"
       >
         {{ tab.label }}
       </button>
@@ -46,16 +35,17 @@
 
     <!-- Risk chips + sort -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
-      <!-- Risk profile chips (Rendah..Tinggi -> risk) -->
-      <div class="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+      <!-- Profil risiko -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-semibold text-slate-700 mr-1">Risiko</span>
         <button
           v-for="chip in riskChips"
           :key="chip.key"
           @click="activeRisk = activeRisk === chip.key ? null : chip.key"
-          class="flex-shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold border transition-all"
+          class="flex-shrink-0 px-4 min-h-[44px] rounded-[10px] text-sm font-semibold border transition-all"
           :class="activeRisk === chip.key
             ? 'bg-primary-600 border-primary-600 text-white shadow-card'
-            : 'bg-white border-slate-100 text-primary-700 hover:border-accent-400 hover:text-accent-600'"
+            : 'bg-white border-slate-100 text-primary-700 hover:border-accent-400 hover:text-accent-700'"
         >
           {{ chip.label }}
         </button>
@@ -104,7 +94,7 @@
         </svg>
       </div>
       <p class="text-slate-700 font-semibold">Gagal memuat produk</p>
-      <p class="text-slate-400 text-sm mt-1">Terjadi kesalahan saat mengambil data.</p>
+      <p class="text-slate-500 text-sm mt-1">Terjadi kesalahan saat mengambil data.</p>
       <button
         @click="fetchFunds"
         class="mt-4 inline-flex items-center px-5 py-2.5 rounded-xl bg-primary-600 text-white text-sm font-semibold shadow-soft hover:bg-primary-700 transition-all"
@@ -114,36 +104,35 @@
     </div>
 
     <!-- Fund cards -->
-    <div v-else-if="funds.length" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div v-else-if="funds.length" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-2">
       <button
         v-for="fund in funds"
         :key="fund.id"
         type="button"
         @click="navigateTo(`/produk/${fund.id}`)"
-        class="group relative text-left bg-white rounded-card border border-slate-100 ring-1 ring-primary-50 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-all overflow-hidden focus:outline-none focus:ring-2 focus:ring-primary-500"
+        class="group relative text-left bg-white rounded-card border border-slate-100 ring-1 ring-primary-50 shadow-card hover:shadow-card-hover transition-all overflow-hidden focus:outline-none focus:ring-2 focus:ring-primary-500"
       >
-        <div class="pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full bg-brand-soft opacity-70 blur-2xl"></div>
 
-        <div class="relative p-5">
+        <div class="relative p-5 lg:p-7">
           <!-- Header -->
           <div class="flex items-start gap-3 mb-4">
             <div
-              class="w-11 h-11 rounded-2xl flex items-center justify-center text-white font-bold text-base flex-shrink-0 shadow-soft"
-              :style="{ backgroundColor: avatarColor(fund.id) }"
+              class="w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-xs flex-shrink-0"
+              :style="warnaProduk(fund.id)"
             >
-              {{ fund.name?.charAt(0) }}
+              {{ fund.fund_code }}
             </div>
             <div class="flex-1 min-w-0">
-              <h3 class="font-display text-[15px] font-bold tracking-brand text-slate-900 leading-tight group-hover:text-primary-700 transition-colors line-clamp-2">
+              <h2 class="font-display text-2xl font-extrabold tracking-[-.03em] text-slate-900 leading-tight group-hover:text-primary-700 transition-colors line-clamp-2">
                 {{ fund.name }}
-              </h3>
-              <p class="text-xs text-slate-500 mt-1 truncate">{{ fund.investment_manager }}</p>
+              </h2>
+              <p class="text-xs text-slate-600 mt-1 truncate">{{ fund.investment_manager }}</p>
             </div>
           </div>
 
           <!-- Badges: jenis (fund_type_label) + profil risiko (risk_label) -->
           <div class="flex flex-wrap gap-1.5 mb-4">
-            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-accent-50 text-accent-700">
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-primary-50 text-primary-700">
               {{ fund.fund_type_label }}
             </span>
             <span class="px-2.5 py-1 rounded-full text-xs font-semibold" :class="riskBadgeClass(fund.risk_level)">
@@ -157,20 +146,20 @@
           <!-- Stats: performa 1 tahun + AUM -->
           <div class="grid grid-cols-2 gap-2.5 mb-4">
             <div class="bg-primary-50/60 rounded-2xl p-3">
-              <p class="text-[11px] font-medium text-slate-500 mb-1">Performa 1 Tahun</p>
-              <p class="text-base font-bold tracking-brand" :class="(fund.performance_1yr ?? 0) >= 0 ? 'text-green-600' : 'text-red-500'">
+              <p class="text-sm font-medium text-slate-700 mb-1">Kinerja 1 tahun</p>
+              <p class="text-2xl font-extrabold tracking-[-.03em]" :class="(fund.performance_1yr ?? 0) >= 0 ? 'text-green-700' : 'text-red-600'">
                 {{ formatPercent(fund.performance_1yr ?? 0) }}
               </p>
             </div>
-            <div class="bg-accent-50/60 rounded-2xl p-3">
-              <p class="text-[11px] font-medium text-slate-500 mb-1">Dana Kelolaan</p>
-              <p class="text-base font-bold tracking-brand text-slate-800">{{ formatAUM(fund.total_aum) }}</p>
+            <div class="bg-primary-50/60 rounded-2xl p-3">
+              <p class="text-sm font-medium text-slate-700 mb-1">Dana Kelolaan</p>
+              <p class="text-2xl font-extrabold tracking-[-.03em] text-slate-800">{{ formatAUM(fund.total_aum) }}</p>
             </div>
           </div>
 
           <!-- NAV per unit -->
-          <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
-            <span>NAV/unit: <strong class="text-slate-800 font-semibold">{{ formatIDR(fund.nav_per_unit) }}</strong></span>
+          <div class="flex items-center justify-between text-base text-slate-600 pt-1">
+            <span>NAB/unit: <strong class="text-slate-800 font-semibold">Rp{{ formatNab(Number(fund.nav_per_unit)) }}</strong></span>
             <span class="inline-flex items-center gap-1 text-primary-600 font-semibold group-hover:gap-1.5 transition-all">
               Detail
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -190,7 +179,8 @@
         </svg>
       </div>
       <p class="text-gray-600 font-medium">Tidak ada produk ditemukan</p>
-      <p class="text-gray-400 text-sm mt-1">Coba ubah filter pencarian Anda</p>
+      <p class="text-gray-500 text-sm mt-1">Coba ubah filter pencarian Anda</p>
+    </div>
     </div>
   </div>
 </template>
@@ -214,6 +204,7 @@ interface Fund {
 }
 
 const { get } = useApi()
+useHead({ title: 'Reksa dana | HamzTech Reksa Dana (Demo)' })
 
 const searchQuery = ref('')
 const activeType = ref<string | null>(null)
@@ -235,24 +226,25 @@ const fundTabs = [
 
 const riskChips = [
   { key: 1, label: 'Rendah' },
-  { key: 2, label: 'Konservatif' },
-  { key: 3, label: 'Moderat' },
-  { key: 4, label: 'Agresif' },
+  { key: 2, label: 'Menengah-rendah' },
+  { key: 3, label: 'Menengah' },
+  { key: 4, label: 'Menengah-tinggi' },
   { key: 5, label: 'Tinggi' },
 ]
 
 const sortOptions = [
-  { value: 'aum_desc', label: 'AUM Terbesar' },
-  { value: 'performance_desc', label: 'Performa Tertinggi' },
-  { value: 'performance_asc', label: 'Performa Terendah' },
-  { value: 'nav_desc', label: 'NAV Tertinggi' },
-  { value: 'nav_asc', label: 'NAV Terendah' },
+  { value: 'aum_desc', label: 'Dana kelolaan terbesar' },
+  { value: 'performance_desc', label: 'Kinerja tertinggi' },
+  { value: 'performance_asc', label: 'Kinerja terendah' },
+  { value: 'nav_desc', label: 'NAB Tertinggi' },
+  { value: 'nav_asc', label: 'NAB Terendah' },
   { value: 'name_asc', label: 'Nama (A-Z)' },
 ]
 
 // --- helpers ---
-const avatarColors = ['#1673FF', '#FF6A00', '#3F89FF', '#0F5FD9', '#E05D00', '#1673FF']
-const avatarColor = (id: number) => avatarColors[id % avatarColors.length]
+// Warna tetap per produk: latar dan teksnya lolos kontras AA
+const WARNA = [{ backgroundColor: '#1169F0', color: '#FFFFFF' }, { backgroundColor: '#FFB000', color: '#071A3D' }, { backgroundColor: '#071A3D', color: '#FFFFFF' }, { backgroundColor: '#BFE6CD', color: '#071A3D' }]
+const warnaProduk = (id: number) => WARNA[id % WARNA.length]
 
 const formatAUM = (aum: number) => {
   if (!aum) return '-'

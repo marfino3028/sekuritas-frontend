@@ -1,13 +1,10 @@
 <template>
   <div class="p-4 lg:p-8">
     <div class="max-w-3xl mx-auto">
-      <!-- Hero header: asimetris, rata-kiri, dengan orb gradient lembut -->
       <div class="relative overflow-hidden bg-brand-gradient rounded-card shadow-card p-6 lg:p-8 mb-6">
-        <div class="absolute -top-10 -right-8 w-44 h-44 rounded-full bg-accent-400/30 blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-12 left-1/3 w-40 h-40 rounded-full bg-primary-300/20 blur-3xl pointer-events-none"></div>
         <div class="relative">
-          <p class="text-xs font-medium uppercase tracking-widest text-white/70 mb-2">Aktivitas</p>
-          <h1 class="text-3xl lg:text-4xl font-display font-bold tracking-brand text-white">Transaksi</h1>
+          <p class="text-xs font-medium text-white/85 mb-2">Aktivitas</p>
+          <h1 class="text-3xl lg:text-4xl font-display font-extrabold tracking-[-.025em] text-white">Transaksi</h1>
         </div>
       </div>
 
@@ -34,8 +31,8 @@
           @click="activeTypeFilter = f.key"
           class="px-4 py-1.5 rounded-full text-xs font-medium border transition-colors"
           :class="activeTypeFilter === f.key
-            ? 'bg-accent-500 border-accent-500 text-white'
-            : 'bg-white border-slate-100 text-gray-600 hover:border-accent-300 hover:text-accent-600'"
+            ? 'bg-accent-500 border-accent-500 text-primary-900'
+            : 'bg-white border-slate-100 text-gray-600 hover:border-accent-300 hover:text-accent-700'"
         >
           {{ f.label }}
         </button>
@@ -59,7 +56,7 @@
         <div
           v-for="trx in filteredTransactions"
           :key="trx.id"
-          class="bg-white rounded-card border border-slate-100 shadow-card p-5 cursor-pointer hover:shadow-card-hover hover:-translate-y-0.5 transition-all"
+          class="bg-white rounded-card border border-slate-100 shadow-card p-5 cursor-pointer hover:shadow-card-hover transition-all"
           @click="selectedTrx = trx"
         >
           <div class="flex items-center gap-3">
@@ -68,7 +65,7 @@
               :class="{
                 'bg-primary-100 text-primary-700': trx.type === 'subscription',
                 'bg-red-100 text-red-600': trx.type === 'redemption',
-                'bg-accent-100 text-accent-600': trx.type === 'switching',
+                'bg-accent-100 text-accent-700': trx.type === 'switching',
               }"
             >
               {{ trx.type === 'subscription' ? '↓' : trx.type === 'redemption' ? '↑' : '⇄' }}
@@ -80,7 +77,7 @@
                   :class="{
                     'bg-primary-100 text-primary-700': trx.type === 'subscription',
                     'bg-red-100 text-red-700': trx.type === 'redemption',
-                    'bg-accent-100 text-accent-600': trx.type === 'switching',
+                    'bg-accent-100 text-accent-700': trx.type === 'switching',
                   }">
                   {{ typeLabel(trx.type) }}
                 </span>
@@ -116,7 +113,7 @@
           </svg>
         </div>
         <p class="text-gray-600 font-medium">Belum ada transaksi</p>
-        <p class="text-gray-400 text-sm mt-1">
+        <p class="text-gray-500 text-sm mt-1">
           {{ activeMainTab === 'orders' ? 'Tidak ada pesanan dalam proses' : 'Riwayat transaksi kosong' }}
         </p>
         <NuxtLink to="/produk" class="mt-4 inline-flex items-center px-5 py-2 rounded-xl bg-primary-600 text-white text-sm font-semibold hover:bg-primary-700 transition-colors">
@@ -130,7 +127,7 @@
       <div class="absolute inset-0 bg-black/50" @click="selectedTrx = null"></div>
       <div class="relative bg-white rounded-card shadow-card-hover ring-1 ring-primary-50 w-full max-w-md p-6 z-10">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="font-display font-bold tracking-brand text-gray-800">Detail Transaksi</h3>
+          <h3 class="font-display font-extrabold tracking-[-.025em] text-gray-800">Detail Transaksi</h3>
           <button @click="selectedTrx = null" class="p-1 rounded-lg hover:bg-primary-50">
             <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -147,11 +144,11 @@
           <div class="flex justify-between items-center"><span class="text-sm text-gray-500">Status</span><StatusBadge :status="selectedTrx.status" /></div>
           <!-- Pembelian belum dibayar: simulasi bayar (server demo belum tersambung payment gateway) -->
           <button v-if="selectedTrx.type === 'subscription' && selectedTrx.status === 'pending'" :disabled="paying"
-            class="w-full mt-2 py-3 rounded-xl bg-accent-500 text-white text-sm font-semibold hover:bg-accent-600 disabled:opacity-60"
+            class="w-full mt-2 py-3 rounded-xl bg-accent-500 text-primary-900 text-sm font-semibold hover:bg-accent-600 disabled:opacity-60"
             @click="simulatePay(selectedTrx)">
             {{ paying ? 'Memproses…' : 'Saya Sudah Bayar (Simulasi Demo)' }}
           </button>
-          <p v-if="selectedTrx.status === 'paid'" class="text-xs text-slate-500 bg-slate-50 rounded-lg p-3 mt-2">
+          <p v-if="selectedTrx.status === 'paid'" class="text-xs text-slate-600 bg-slate-50 rounded-lg p-3 mt-2">
             Menunggu tim Operasional mengirim order ke S-INVEST. Unit/dana diproses setelah itu.
           </p>
         </div>

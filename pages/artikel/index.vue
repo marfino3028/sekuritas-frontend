@@ -1,41 +1,17 @@
 <template>
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 lg:py-10">
-    <!-- Hero -->
-    <div class="relative overflow-hidden bg-brand-gradient rounded-card shadow-card p-6 lg:p-10 mb-8">
-      <div class="absolute -top-16 -right-10 w-56 h-56 rounded-full bg-accent-400/30 blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-20 -left-12 w-64 h-64 rounded-full bg-primary-400/30 blur-3xl pointer-events-none"></div>
-
-      <div class="relative max-w-2xl">
-        <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold tracking-wide uppercase backdrop-blur mb-4">
-          Wawasan Pasar Modal
-        </span>
-        <h1 class="font-display font-bold tracking-brand text-3xl lg:text-4xl text-white">Artikel &amp; Berita</h1>
-        <p class="text-primary-100 text-sm lg:text-base mt-2">
-          Edukasi, analisis, dan kabar terbaru seputar reksa dana &amp; investasi untuk membantu keputusan finansial Anda.
-        </p>
-
-        <!-- Search box (inside hero) -->
-        <div class="relative mt-6 max-w-md">
-          <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-primary-300 pointer-events-none">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
-            </svg>
-          </span>
-          <input
-            v-model="search"
-            type="text"
-            placeholder="Cari artikel atau berita..."
-            class="w-full pl-11 pr-4 py-3 rounded-xl bg-white/95 backdrop-blur border-0 text-sm text-slate-800 placeholder-slate-400 shadow-soft focus:ring-2 focus:ring-white/70 focus:outline-none"
-          />
-        </div>
-      </div>
-    </div>
-
+  <div>
+    <header class="kepala-halaman">
+      <h1>Artikel</h1>
+      <p>Penjelasan singkat tentang reksa dana, NAB, dan cara membuka rekening.</p>
+      <label class="sr-only" for="cari-artikel">Cari artikel</label>
+      <input id="cari-artikel" v-model="search" type="search" placeholder="Cari artikel" class="mt-7 w-full max-w-md h-14 rounded-[10px] border-0 px-5 text-base text-slate-900 placeholder-slate-500 focus:ring-4 focus:ring-accent-500" />
+    </header>
+    <div class="px-[var(--tepi)] py-8 lg:py-12">
     <!-- Category chips -->
     <div v-if="categories.length" class="flex flex-wrap gap-2 mb-7">
       <button
         @click="setCategory('')"
-        class="px-4 py-2 rounded-full text-sm font-semibold transition-all border"
+        class="px-5 min-h-[44px] rounded-[10px] text-base font-semibold transition-all border"
         :class="!activeCategory
           ? 'bg-primary-600 text-white border-primary-600 shadow-soft'
           : 'bg-white text-slate-600 border-slate-100 hover:border-primary-200 hover:text-primary-700'"
@@ -46,7 +22,7 @@
         v-for="cat in categories"
         :key="cat"
         @click="setCategory(cat)"
-        class="px-4 py-2 rounded-full text-sm font-semibold transition-all border"
+        class="px-5 min-h-[44px] rounded-[10px] text-base font-semibold transition-all border"
         :class="activeCategory === cat
           ? 'bg-primary-600 text-white border-primary-600 shadow-soft'
           : 'bg-white text-slate-600 border-slate-100 hover:border-primary-200 hover:text-primary-700'"
@@ -77,7 +53,7 @@
         </svg>
       </div>
       <p class="text-slate-700 font-semibold">Gagal memuat artikel</p>
-      <p class="text-slate-400 text-sm mt-1">Periksa koneksi Anda lalu coba lagi.</p>
+      <p class="text-slate-500 text-sm mt-1">Periksa koneksi Anda lalu coba lagi.</p>
       <button
         @click="fetchArticles"
         class="mt-5 inline-flex items-center px-5 py-2.5 bg-primary-600 text-white font-bold text-sm rounded-xl shadow-soft hover:bg-primary-700 transition-all"
@@ -96,7 +72,7 @@
       <p class="text-slate-600 font-medium">
         {{ search || activeCategory ? 'Tidak ada artikel yang cocok' : 'Belum ada artikel' }}
       </p>
-      <p class="text-slate-400 text-sm mt-1">
+      <p class="text-slate-500 text-sm mt-1">
         {{ search || activeCategory ? 'Coba ubah kata kunci atau kategori.' : 'Artikel & berita akan tampil di sini.' }}
       </p>
       <button
@@ -114,56 +90,45 @@
         v-for="article in articles"
         :key="article.id"
         @click="goToArticle(article.slug)"
-        class="group text-left bg-white rounded-card border border-slate-100 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-all overflow-hidden flex flex-col focus:outline-none focus:ring-2 focus:ring-primary-500"
+        class="group text-left bg-white rounded-card border border-slate-100 shadow-card hover:shadow-card-hover transition-all overflow-hidden flex flex-col focus:outline-none focus:ring-2 focus:ring-primary-500"
       >
         <!-- Cover -->
         <div
-          class="relative h-44 overflow-hidden"
+          class="relative aspect-[16/9] overflow-hidden"
           :class="article.image_url ? '' : catCover(article.category)"
         >
           <img
             v-if="article.image_url"
-            :src="article.image_url"
+            :src="gambarArtikel(article.image_url)"
             :alt="article.title"
             class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             @error="onImgError($event, article)"
           />
           <!-- Gradient overlay / motif -->
           <template v-else>
-            <div class="absolute -top-8 -right-6 w-32 h-32 rounded-full bg-white/15 blur-xl pointer-events-none"></div>
-            <div class="absolute -bottom-10 -left-8 w-36 h-36 rounded-full bg-black/10 blur-2xl pointer-events-none"></div>
             <svg class="absolute right-4 bottom-3 w-20 h-20 text-white/25" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3v18h18M7 14l3-3 3 3 5-6" />
             </svg>
           </template>
-
-          <!-- Category badge -->
-          <div class="absolute top-3 left-3 z-10">
-            <span
-              class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide backdrop-blur"
-              :class="article.image_url ? catBadgeOnImage : catBadge(article.category)"
-            >
-              {{ article.category }}
-            </span>
-          </div>
         </div>
 
         <!-- Body -->
         <div class="p-5 flex flex-col flex-1">
-          <h3 class="font-display text-base font-bold tracking-brand text-slate-900 leading-snug group-hover:text-primary-700 transition-colors line-clamp-2">
+          <h3 class="font-display text-xl font-extrabold tracking-[-.025em] text-slate-900 leading-snug group-hover:text-primary-700 transition-colors line-clamp-2">
             {{ article.title }}
           </h3>
-          <p class="text-sm text-slate-500 mt-2 leading-relaxed line-clamp-3 flex-1">
+          <p class="text-base text-slate-700 mt-2 leading-relaxed line-clamp-3 flex-1">
             {{ article.excerpt }}
           </p>
 
           <!-- Meta -->
           <div class="flex items-center justify-between gap-2 mt-4 pt-4 border-t border-slate-100">
-            <span class="text-xs text-slate-400">{{ formatDate(article.published_at) }}</span>
-            <span class="text-xs font-semibold text-slate-500 truncate max-w-[50%]">{{ article.author }}</span>
+            <span class="text-xs text-slate-500">{{ article.category }}, {{ formatDate(article.published_at) }}</span>
+            <span class="text-xs font-semibold text-slate-600 truncate max-w-[50%]">{{ article.author }}</span>
           </div>
         </div>
       </button>
+    </div>
     </div>
   </div>
 </template>
@@ -277,5 +242,5 @@ watch(activeCategory, fetchArticles)
 
 onMounted(fetchArticles)
 
-useHead({ title: 'Artikel & Berita — HamzTech Reksa Dana' })
+useHead({ title: 'Artikel & Berita | HamzTech Reksa Dana' })
 </script>

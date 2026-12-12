@@ -14,8 +14,9 @@ onMounted(async () => {
   if (authStore.token) {
     try {
       await authStore.fetchMe()
-    } catch {
-      authStore.logout()
+    } catch (e: any) {
+      // Hanya token yang ditolak server yang mengeluarkan pengguna; sambungan putus tidak.
+      if (e?.response?.status === 401 || e?.response?.status === 403) authStore.logout()
     }
   }
 })

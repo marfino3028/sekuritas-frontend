@@ -49,8 +49,8 @@ export default {
         secondary: htOrange,
         teal: htBlue, // alias pengaman kelas teal-* lama
         brand: { logo: '#0B3D91', navy: '#071A3D' },
-        ink: { DEFAULT: '#6B7280', desc: '#6B7280', muted: '#9CA3AF', nav: '#374151', strong: '#1F2937', article: '#333333' },
-        surface: { page: '#FFFFFF', soft: '#F9FAFB', muted: '#F3F4F6', hero: '#F9FAFB', result: '#E8F1FF' },
+        ink: { DEFAULT: '#3B475F', desc: '#3B475F', muted: '#5B6780', nav: '#1B2A4A', strong: '#071A3D', article: '#1B2A4A' },
+        surface: { page: '#FFFFFF', soft: '#F2F6FD', muted: '#E8EEF8', hero: '#F2F6FD', result: '#E8F1FF' },
         footer: '#071A3D',
         up: '#39A117',
         down: '#D21818',
@@ -62,14 +62,13 @@ export default {
         mist: '#E2E8F0',
       },
       fontFamily: {
-                sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        inter: ['"Plus Jakarta Sans"', 'sans-serif'],
+        sans: ['"Red Hat Text"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Red Hat Display"', '"Red Hat Text"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       letterSpacing: {
-        heading: '0.01em',
-        eyebrow: '0.025em',
-        brand: '0.025em',
+        heading: '-0.02em',
+        eyebrow: '0',
+        brand: '-0.01em',
       },
       maxWidth: {
         container: '1280px',
@@ -83,23 +82,22 @@ export default {
         panel: '16px',
         box: '16px',
       },
+      // Permukaan diam tidak berbayang; bayangan hanya untuk yang benar-benar mengambang (menu, dialog).
       boxShadow: {
-        // bayangan abu standar Tailwind
-        card: '0 1px 3px 0 rgba(0,0,0,.1), 0 1px 2px -1px rgba(0,0,0,.1)',
-        'card-hover': '0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -4px rgba(0,0,0,.1)',
-        soft: '0 1px 2px 0 rgba(0,0,0,.05)',
-        strip: '0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1)',
-        cta: '0 8px 18px rgba(255, 106, 0,0.25)',
-        input: '0 20px 25px -5px #A3C6FF, 0 8px 10px -6px #A3C6FF',
+        card: '0 0 0 1px rgba(7,26,61,.08)',
+        'card-hover': '0 0 0 1px rgba(17,105,240,.45)',
+        soft: 'none',
+        strip: 'none',
+        cta: 'none',
+        input: '0 0 0 1px rgba(7,26,61,.18)',
+        melayang: '0 18px 50px -12px rgba(7,26,61,.35)',
       },
+      // Nama lama dipertahankan agar kelas di halaman aplikasi ikut; isinya warna rata, bukan gradasi.
       backgroundImage: {
-        'brand-gradient': 'linear-gradient(135deg, #1673FF 0%, #0F5FD9 55%, #071A3D 100%)', // turunan
-        'brand-soft': 'linear-gradient(180deg, #FFFFFF 0%, #F9FAFB 100%)',
-        trust: 'linear-gradient(135deg, #0F5FD9 0%, #1673FF 100%)',
-        'bank-teal': 'linear-gradient(to right, #10B981, #0694A2, #22D3EE)', // kartu rekening bank (asli)
-        'bank-dark': 'linear-gradient(to right, #1F2937, #374151, #111827)',
-        'hero-fade': 'linear-gradient(0deg, rgba(0,0,0,.6), rgba(0,0,0,.6))', // overlay banner subhalaman
-        'hero-tint': 'linear-gradient(0deg, rgba(22, 115, 255,.3), rgba(22, 115, 255,.3)), linear-gradient(0deg, rgba(0,0,0,.3), rgba(0,0,0,.3))',
+        'brand-gradient': 'linear-gradient(#0B3D91, #0B3D91)',
+        'brand-soft': 'linear-gradient(#F2F6FD, #F2F6FD)',
+        'hero-fade': 'linear-gradient(#071A3D, #071A3D)',
+        'hero-tint': 'linear-gradient(#0B3D91, #0B3D91)',
       },
     },
   },

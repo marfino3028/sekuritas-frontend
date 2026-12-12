@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "HamzTech Reksa Dana (Demo)",
+  "short_name": "Demo Reksa",
+  "description": "Demo aplikasi reksa dana buatan HamzTech untuk manajer investasi. Nama, produk, dan angka fiktif.",
+  "lang": "id",
+  "start_url": "/?sumber=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#FFB000",
+  "background_color": "#FFFFFF",
+  "icons": [
+    { "src": "/ikon/192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/ikon/512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/ikon/512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -2,27 +2,25 @@
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 lg:py-10">
     <!-- Hero -->
     <div class="relative overflow-hidden bg-brand-gradient rounded-card shadow-card p-6 lg:p-10 mb-8">
-      <div class="absolute -top-16 -right-10 w-56 h-56 rounded-full bg-accent-400/30 blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-20 -left-12 w-64 h-64 rounded-full bg-primary-400/30 blur-3xl pointer-events-none"></div>
 
       <div class="relative max-w-2xl">
-        <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold tracking-wide uppercase backdrop-blur mb-4">
+        <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 text-white text-xs font-bold mb-4">
           Peringkat AUM
         </span>
-        <h1 class="font-display font-bold tracking-brand text-3xl lg:text-4xl text-white">Manajer Investasi</h1>
+        <h1 class="font-display font-extrabold tracking-[-.025em] text-3xl lg:text-4xl text-white">Manajer Investasi</h1>
         <p class="text-primary-100 text-sm lg:text-base mt-2">
           Daftar manajer investasi terkemuka, diurutkan berdasarkan total dana kelolaan (AUM).
         </p>
 
         <!-- Aggregate stat pills -->
         <div v-if="!loading && managers.length" class="flex flex-wrap gap-2 mt-5">
-          <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-white/15 text-white text-xs font-semibold backdrop-blur">
+          <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-white/15 text-white text-xs font-semibold ">
             {{ managers.length }} Manajer Investasi
           </span>
-          <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-white/15 text-white text-xs font-semibold backdrop-blur">
+          <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-white/15 text-white text-xs font-semibold ">
             Total AUM {{ formatAUMShort(totalAum) }}
           </span>
-          <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-white/15 text-white text-xs font-semibold backdrop-blur">
+          <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-white/15 text-white text-xs font-semibold ">
             {{ totalFunds }} Produk
           </span>
         </div>
@@ -55,7 +53,7 @@
         </svg>
       </div>
       <p class="text-slate-700 font-semibold">Gagal memuat data manajer investasi</p>
-      <p class="text-slate-400 text-sm mt-1">Periksa koneksi Anda lalu coba lagi.</p>
+      <p class="text-slate-500 text-sm mt-1">Periksa koneksi Anda lalu coba lagi.</p>
       <button
         @click="loadManagers"
         class="mt-5 inline-flex items-center px-5 py-2.5 bg-primary-600 text-white font-bold text-sm rounded-xl shadow-soft hover:bg-primary-700 transition-all"
@@ -72,7 +70,7 @@
         </svg>
       </div>
       <p class="text-slate-600 font-medium">Belum ada manajer investasi</p>
-      <p class="text-slate-400 text-sm mt-1">Data akan tampil setelah produk tersedia.</p>
+      <p class="text-slate-500 text-sm mt-1">Data akan tampil setelah produk tersedia.</p>
     </div>
 
     <!-- Manager cards -->
@@ -81,10 +79,8 @@
         v-for="(mi, idx) in managers"
         :key="mi.investment_manager"
         @click="goToCatalog(mi.investment_manager)"
-        class="group relative text-left bg-white rounded-card border border-slate-100 ring-1 ring-primary-50 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-all overflow-hidden focus:outline-none focus:ring-2 focus:ring-primary-500"
+        class="group relative text-left bg-white rounded-card border border-slate-100 ring-1 ring-primary-50 shadow-card hover:shadow-card-hover transition-all overflow-hidden focus:outline-none focus:ring-2 focus:ring-primary-500"
       >
-        <!-- soft orb -->
-        <div class="pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full bg-brand-soft opacity-70 blur-2xl"></div>
 
         <!-- Rank badge -->
         <div class="absolute top-4 right-4 z-10">
@@ -109,21 +105,21 @@
               <h3 class="font-display text-[15px] font-bold tracking-brand text-slate-900 leading-tight group-hover:text-primary-700 transition-colors line-clamp-2">
                 {{ mi.investment_manager }}
               </h3>
-              <p class="text-xs text-slate-500 mt-1">{{ mi.fund_count }} produk reksa dana</p>
+              <p class="text-xs text-slate-600 mt-1">{{ mi.fund_count }} produk reksa dana</p>
             </div>
           </div>
 
           <!-- Stats -->
           <div class="grid grid-cols-2 gap-2.5 mb-4">
             <div class="bg-primary-50/60 rounded-2xl p-3">
-              <p class="text-[11px] font-medium text-slate-500 mb-1">Total Dana Kelolaan</p>
+              <p class="text-xs font-medium text-slate-600 mb-1">Total Dana Kelolaan</p>
               <p class="text-base font-bold tracking-brand text-slate-800">{{ formatAUMShort(mi.total_aum) }}</p>
             </div>
             <div class="bg-accent-50/60 rounded-2xl p-3">
-              <p class="text-[11px] font-medium text-slate-500 mb-1">Rata-rata 1 Tahun</p>
+              <p class="text-xs font-medium text-slate-600 mb-1">Rata-rata 1 Tahun</p>
               <p
                 class="text-base font-bold tracking-brand"
-                :class="Number(mi.avg_performance_1yr) >= 0 ? 'text-green-600' : 'text-red-500'"
+                :class="Number(mi.avg_performance_1yr) >= 0 ? 'text-green-700' : 'text-red-600'"
               >
                 {{ formatPercent(Number(mi.avg_performance_1yr) || 0) }}
               </p>
@@ -132,7 +128,7 @@
 
           <!-- Risk profile range -->
           <div class="flex items-center justify-between pt-1">
-            <span class="text-xs text-slate-400">Profil Risiko</span>
+            <span class="text-xs text-slate-500">Profil Risiko</span>
             <span
               class="px-2.5 py-1 rounded-full text-xs font-semibold"
               :class="riskBadgeClass(mi.max_risk_level)"

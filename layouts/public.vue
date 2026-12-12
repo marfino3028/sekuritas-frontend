@@ -1,192 +1,153 @@
 <template>
-  <div class="min-h-screen bg-surface-page flex flex-col font-sans text-ink">
-    <!-- Header: baris kontak + navigasi putih -->
-    <header class="sticky top-0 z-40 bg-white shadow-strip">
-      <div class="hidden lg:block border-b border-primary-500">
-        <div class="max-w-container mx-auto px-6 h-12 flex items-center justify-between text-sm text-ink-strong">
-          <p class="text-xs font-semibold text-accent-600">Demo produk HamzTech · nama, produk, dan angka di situs ini fiktif</p>
-          <div class="flex items-center gap-8">
-            <span class="flex items-center gap-2">
-              <svg class="w-4 h-4 text-primary-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 110 20 10 10 0 010-20zm1 5h-2v6l5 3 1-1.7-4-2.3V7z" /></svg>
-              {{ BRAND.hours }}
-            </span>
-            <a :href="`mailto:${BRAND.email}`" class="flex items-center gap-2 hover:text-primary-500">
-              <svg class="w-4 h-4 text-primary-500" fill="currentColor" viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V6a1 1 0 011-1zm9 7.2L4.4 7H4v.9l8 5.5 8-5.5V7h-.4L12 12.2z" /></svg>
-              {{ BRAND.email }}
-            </a>
-            <a :href="BRAND.phoneTel" class="flex items-center gap-2 hover:text-primary-500">
-              <svg class="w-4 h-4 text-primary-500" fill="currentColor" viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1l-2.2 2.23z" /></svg>
-              {{ BRAND.phone }}
-            </a>
-          </div>
-        </div>
+  <div class="min-h-screen bg-surface-page flex flex-col font-sans">
+    <a href="#isi" class="lompat">Langsung ke isi</a>
+    <p class="penanda" role="note">Situs demo buatan HamzTech. Nama, produk, dan angka di sini fiktif dan bukan penawaran efek.</p>
+
+    <header class="kepala">
+      <NuxtLink to="/" class="logo"><img src="/logo.png" :alt="BRAND.name" width="672" height="192" /></NuxtLink>
+      <nav aria-label="Menu utama" class="tautan">
+        <NuxtLink v-for="i in MENU" :key="i.to" :to="i.to" :class="{ aktif: aktif(i.to) }">{{ i.label }}</NuxtLink>
+      </nav>
+      <div class="masuk">
+        <NuxtLink v-if="authStore.token" to="/dashboard" class="btn-cta">Portal investor</NuxtLink>
+        <template v-else>
+          <NuxtLink to="/login" class="teks">Masuk</NuxtLink>
+          <NuxtLink to="/register" class="btn-cta">Buka rekening</NuxtLink>
+        </template>
+        <button ref="tombolMenu" type="button" class="buka-menu" :aria-expanded="menu" aria-controls="menu-hp" @click="menu = !menu">
+          <span class="sr-only">{{ menu ? 'Tutup menu' : 'Buka menu' }}</span>
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path :d="menu ? 'M5 5l14 14M19 5L5 19' : 'M3 7h18M3 17h18'" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
+        </button>
       </div>
-
-      <div class="max-w-container mx-auto px-4 md:px-5 lg:px-6 h-[76px] lg:h-[88px] flex items-center justify-between gap-6">
-        <NuxtLink to="/" class="flex items-center shrink-0">
-          <img src="/logo.png" :alt="BRAND.name" class="h-11 lg:h-12 w-auto object-contain" />
-        </NuxtLink>
-
-        <nav class="hidden lg:flex items-center gap-1 xl:gap-2">
-          <template v-for="item in navItems" :key="item.to">
-            <!-- Produk: dropdown per kategori -->
-            <div v-if="item.dropdown" class="relative group">
-              <NuxtLink :to="item.to" class="flex items-center gap-1 px-3 py-2 text-base font-medium transition-colors"
-                :class="isActive(item.to) ? 'text-primary-500 font-bold' : 'text-ink-nav hover:text-accent-500'">
-                {{ item.label }}
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" /></svg>
-              </NuxtLink>
-              <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-opacity absolute left-1/2 -translate-x-1/2 top-full pt-3">
-                <div class="bg-black/90 rounded-card p-6 grid grid-cols-3 gap-8 w-[680px] shadow-card-hover">
-                  <div v-for="g in fundGroups" :key="g.label">
-                    <p class="text-white font-semibold mb-3">{{ g.label }}</p>
-                    <NuxtLink v-for="f in g.funds" :key="f.id" :to="`/produk/${f.id}`"
-                      class="block text-sm font-light uppercase text-gray-300 hover:text-accent-500 py-1">{{ f.name }}</NuxtLink>
-                  </div>
-                  <p v-if="!fundGroups.length" class="col-span-3 text-sm text-gray-300">Memuat produk…</p>
-                </div>
-              </div>
-            </div>
-            <NuxtLink v-else :to="item.to" class="px-3 py-2 text-base font-medium transition-colors"
-              :class="isActive(item.to) ? 'text-primary-500 font-bold' : 'text-ink-nav hover:text-accent-500'">
-              {{ item.label }}
-            </NuxtLink>
-          </template>
-        </nav>
-
-        <div class="flex items-center gap-2 sm:gap-3">
-          <template v-if="authStore.token">
-            <NuxtLink to="/dashboard" class="btn-cta">Portal Investor</NuxtLink>
-          </template>
-          <template v-else>
-            <NuxtLink to="/login" class="hidden sm:inline-flex px-3 py-2 text-base font-medium text-ink-nav hover:text-accent-500 transition-colors">
-              Masuk
-            </NuxtLink>
-            <NuxtLink to="/register" class="btn-cta">Buka Rekening</NuxtLink>
-          </template>
-        </div>
-      </div>
-
-      <!-- Menu mobile -->
-      <nav class="lg:hidden flex items-center gap-1.5 px-4 pb-3 overflow-x-auto">
-        <NuxtLink
-          v-for="item in navItems"
-          :key="item.to"
-          :to="item.to"
-          class="flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors"
-          :class="isActive(item.to) ? 'text-white bg-primary-500' : 'text-ink-nav bg-surface-soft border border-gray-200'"
-        >
-          {{ item.label }}
-        </NuxtLink>
+      <nav v-if="menu" id="menu-hp" aria-label="Menu" class="menu-hp">
+        <NuxtLink v-for="i in MENU" :key="i.to" :to="i.to" @click="menu = false">{{ i.label }}</NuxtLink>
+        <NuxtLink v-if="!authStore.token" to="/login" @click="menu = false">Masuk</NuxtLink>
       </nav>
     </header>
 
-    <main class="flex-1">
+    <main id="isi" class="flex-1" tabindex="-1">
       <slot />
     </main>
 
-    <!-- Footer navy -->
-    <footer class="bg-footer text-white">
-      <div class="max-w-container mx-auto px-4 md:px-5 lg:px-6">
-        <div class="py-8 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8 border-b border-gray-500/60 text-center">
-          <p class="tracking-brand">Hitung Dana Anda Saat Ini Dengan Simulasi Investasi</p>
-          <NuxtLink to="/#simulasi" class="inline-flex items-center gap-2 h-11 px-12 rounded-btn bg-white text-black text-sm font-semibold tracking-brand hover:bg-surface-soft">
-            GO
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M8 7h9v9" /></svg>
-          </NuxtLink>
+    <footer class="kaki">
+      <div class="atas">
+        <div>
+          <h2>Pakai platform ini untuk perusahaan Anda</h2>
+          <p>
+            Aplikasi investor, CMS operasional, dan verifikasi e-KTP di demo ini dibuat HamzTech untuk manajer investasi.
+            Logo, warna, produk, dan alurnya mengikuti perusahaan Anda.
+          </p>
         </div>
-
-        <div class="py-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
-          <div class="lg:col-span-2">
-            <img src="/logo-white.png" :alt="BRAND.name" class="h-14 w-auto" />
-          </div>
-          <div class="lg:col-span-2">
-            <h4 class="text-lg font-bold mb-4">Quick Link</h4>
-            <ul class="space-y-2.5 text-sm font-light">
-              <li v-for="l in quickLinks" :key="l.to"><NuxtLink :to="l.to" class="hover:text-accent-500 transition-colors">{{ l.label }}</NuxtLink></li>
-            </ul>
-          </div>
-          <div class="lg:col-span-2">
-            <h4 class="text-lg font-bold mb-4">Product &amp; Services</h4>
-            <ul class="space-y-2.5 text-sm font-light">
-              <li v-for="f in funds" :key="f.id"><NuxtLink :to="`/produk/${f.id}`" class="hover:text-accent-500 transition-colors">{{ shortName(f.name) }}</NuxtLink></li>
-            </ul>
-          </div>
-          <div class="lg:col-span-2">
-            <h4 class="text-lg font-bold mb-4">Layanan Online</h4>
-            <ul class="space-y-2.5 text-sm font-light">
-              <li><NuxtLink to="/register" class="hover:text-accent-500 transition-colors">Buka Rekening</NuxtLink></li>
-              <li><NuxtLink to="/login" class="hover:text-accent-500 transition-colors">Portal Investor</NuxtLink></li>
-              <li><NuxtLink to="/bandingkan" class="hover:text-accent-500 transition-colors">Bandingkan Produk</NuxtLink></li>
-              <li><NuxtLink to="/promo" class="hover:text-accent-500 transition-colors">Promo &amp; Event</NuxtLink></li>
-              <li><NuxtLink to="/hubungi-kami" class="hover:text-accent-500 transition-colors">Pengaduan Nasabah</NuxtLink></li>
-            </ul>
-          </div>
-          <div class="lg:col-span-4">
-            <h4 class="text-lg font-bold mb-4">{{ BRAND.legalName }}</h4>
-            <p class="text-sm font-light leading-relaxed mb-4">{{ BRAND.address }}</p>
-            <ul class="space-y-2 text-sm font-light">
-              <li><a :href="BRAND.phoneTel" class="hover:text-accent-500">{{ BRAND.phone }}</a></li>
-              <li><a :href="`mailto:${BRAND.email}`" class="hover:text-accent-500">{{ BRAND.email }}</a></li>
-              <li><a :href="BRAND.website" target="_blank" rel="noopener" class="hover:text-accent-500">{{ BRAND.emailMarketing }}</a></li>
-            </ul>
-          </div>
-        </div>
-        <p class="pb-8 text-xs font-light text-gray-300 leading-relaxed">
-          {{ BRAND.ojkStatement }} Pada produk nyata: investasi melalui reksa dana mengandung risiko, calon investor wajib membaca
-          prospektus, dan kinerja masa lalu tidak mencerminkan kinerja di masa mendatang.
-        </p>
+        <a :href="BRAND.website" target="_blank" rel="noopener" class="btn-cta">Bicara dengan HamzTech</a>
       </div>
-      <div class="bg-black">
-        <div class="max-w-container mx-auto px-4 md:px-5 lg:px-6 py-5 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p class="text-sm font-bold">&copy; {{ new Date().getFullYear() }} {{ BRAND.legalName }}. All Rights Reserved.</p>
-          <a :href="BRAND.website" target="_blank" rel="noopener" class="text-sm text-gray-300 hover:text-white">Dibuat oleh HamzTech · hamztech.my.id</a>
+
+      <div class="kolom">
+        <div>
+          <h3>Reksa dana</h3>
+          <NuxtLink v-for="d in dana" :key="d.id" :to="`/produk/${d.id}`">{{ namaDana(d.name) }}</NuxtLink>
+          <NuxtLink to="/bandingkan">Bandingkan produk</NuxtLink>
         </div>
+        <div>
+          <h3>Layanan</h3>
+          <NuxtLink to="/register">Buka rekening</NuxtLink>
+          <NuxtLink to="/login">Portal investor</NuxtLink>
+          <NuxtLink to="/#simulasi">Simulasi investasi</NuxtLink>
+          <NuxtLink to="/promo">Promo dan acara</NuxtLink>
+        </div>
+        <div>
+          <h3>Informasi</h3>
+          <NuxtLink to="/tentang-kami">Tentang demo ini</NuxtLink>
+          <NuxtLink to="/artikel">Artikel</NuxtLink>
+          <NuxtLink to="/hubungi-kami">Kontak dan pengaduan</NuxtLink>
+          <NuxtLink to="/syarat">Syarat dan privasi</NuxtLink>
+        </div>
+        <div>
+          <h3>Kontak contoh</h3>
+          <a :href="`mailto:${BRAND.email}`">{{ BRAND.email }}</a>
+          <p>{{ BRAND.hours }}</p>
+          <p>{{ BRAND.address }}</p>
+        </div>
+      </div>
+
+      <div class="bawah">
+        <img src="/logo-white.png" :alt="BRAND.name" width="672" height="192" loading="lazy" />
+        <p>
+          {{ BRAND.ojkStatement }} Pada produk nyata, investasi reksa dana mengandung risiko. Calon investor wajib membaca
+          prospektus, dan kinerja masa lalu tidak mencerminkan kinerja masa depan. &copy; {{ new Date().getFullYear() }} HamzTech.
+        </p>
       </div>
     </footer>
 
+    <AjakanPasang />
   </div>
 </template>
 
 <script setup lang="ts">
 const authStore = useAuthStore()
 const route = useRoute()
-const { funds, load } = useFunds()
+const { dana, load } = useFunds()
 onMounted(load)
 
-const navItems = [
-  { to: '/tentang-kami', label: 'Tentang Kami' },
-  { to: '/produk', label: 'Produk', dropdown: true },
+const MENU = [
+  { to: '/produk', label: 'Produk' },
+  { to: '/#simulasi', label: 'Simulasi' },
   { to: '/bandingkan', label: 'Bandingkan' },
-  { to: '/#simulasi', label: 'Simulasi Investasi' },
-  { to: '/artikel', label: 'Blog' },
-  { to: '/hubungi-kami', label: 'Hubungi Kami' },
+  { to: '/artikel', label: 'Artikel' },
+  { to: '/tentang-kami', label: 'Tentang' },
+  { to: '/hubungi-kami', label: 'Kontak' },
 ]
+const aktif = (path: string) => !path.includes('#') && route.path.startsWith(path)
 
-const quickLinks = [
-  { to: '/tentang-kami', label: 'Tentang Kami' },
-  { to: '/produk', label: 'Reksa Dana' },
-  { to: '/#simulasi', label: 'Simulasi Investasi' },
-  { to: '/artikel', label: 'Blog' },
-  { to: '/hubungi-kami', label: 'Hubungi Kami' },
-]
-
-
-
-
-// Kelompok mega-menu Produk
-const fundGroups = computed(() => {
-  const groups = [
-    { label: 'Reksa Dana Pendapatan Tetap', type: 'fixed_income' },
-    { label: 'Reksa Dana Campuran', type: 'balanced' },
-    { label: 'Reksa Dana Pasar Uang', type: 'money_market' },
-  ]
-  return groups
-    .map((g) => ({ label: g.label, funds: funds.value.filter((f) => f.fund_type === g.type) }))
-    .filter((g) => g.funds.length)
-})
-
-const shortName = (name: string) => name.replace(/^HamzTech\s+/i, '')
-
-const isActive = (path: string) => !path.includes('#') && route.path.startsWith(path)
+const menu = ref(false)
+const tombolMenu = ref<HTMLButtonElement | null>(null)
+const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && menu.value) { menu.value = false; tombolMenu.value?.focus() } }
+watch(() => route.fullPath, () => { menu.value = false })
+onMounted(() => addEventListener('keydown', esc))
+onBeforeUnmount(() => removeEventListener('keydown', esc))
 </script>
+
+<style scoped>
+.lompat { position: absolute; left: 12px; top: -60px; z-index: 60; background: var(--malam); color: #fff; padding: 12px 18px; border-radius: 10px; font-weight: 700; }
+.lompat:focus { top: 8px; }
+.penanda { background: var(--kuning); color: var(--malam); font-size: .875rem; font-weight: 600; line-height: 1.35; padding: 8px var(--tepi); }
+.kepala { position: sticky; top: 0; z-index: 40; background: #fff; height: 72px; padding: 0 var(--tepi); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 24px; }
+.logo img { height: 46px; width: auto; }
+.tautan { display: flex; justify-content: center; gap: clamp(4px, 1vw, 14px); }
+.tautan a, .teks { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; font-weight: 600; font-size: 1rem; color: var(--malam); border-radius: 8px; transition: background-color .18s; }
+.tautan a:hover, .teks:hover { background: var(--muda); }
+.tautan .aktif { color: #0f5fd9; font-weight: 700; }
+.masuk { display: flex; align-items: center; gap: 10px; }
+.buka-menu { display: none; width: 48px; height: 48px; place-items: center; border-radius: 10px; background: var(--muda); color: var(--malam); }
+.menu-hp { display: none; }
+.kaki { background: var(--malam); color: #fff; padding: clamp(56px, 7vw, 112px) var(--tepi) 40px; }
+.atas { display: grid; grid-template-columns: 1fr auto; gap: 28px 48px; align-items: end; }
+.atas h2 { font-weight: 900; font-size: var(--langkah-judul); line-height: 1; letter-spacing: -.04em; max-width: 14em; }
+.atas p { margin-top: 18px; font-size: var(--langkah-isi); line-height: 1.55; max-width: 40em; }
+.atas .btn-cta { min-height: 56px; }
+.kolom { display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px 24px; margin: clamp(48px, 6vw, 96px) 0; }
+.kolom h3 { font-weight: 800; font-size: 1.25rem; margin-bottom: 8px; }
+.kolom a, .kolom p { display: flex; align-items: center; min-height: 40px; font-size: 1rem; }
+.kolom a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.bawah { display: grid; grid-template-columns: auto 1fr; gap: 24px 48px; align-items: center; }
+.bawah img { height: 56px; width: auto; }
+.bawah p { font-size: .875rem; line-height: 1.55; max-width: 46em; }
+@media (max-width: 1099px) {
+  .tautan, .teks { display: none; }
+  .kepala { grid-template-columns: 1fr auto; }
+  .buka-menu { display: grid; }
+  .menu-hp { display: grid; position: absolute; top: 100%; left: 0; right: 0; background: #fff; padding: 8px var(--tepi) 24px; height: calc(100dvh - 72px); align-content: start; overflow-y: auto; }
+  .menu-hp a { font-family: 'Red Hat Display'; font-weight: 800; font-size: 2rem; letter-spacing: -.035em; min-height: 60px; display: flex; align-items: center; color: var(--malam); }
+}
+@media (max-width: 1099px) { .atas { grid-template-columns: 1fr; } .atas .btn-cta { justify-self: start; } }
+@media (max-width: 767px) {
+  .kepala { height: 64px; gap: 10px; }
+  .menu-hp { height: calc(100dvh - 64px); }
+  .logo img { height: 38px; }
+  .kepala .btn-cta { padding: 0 12px; font-size: 1rem; min-height: 46px; }
+  .penanda { font-size: .8125rem; }
+  .atas, .bawah { grid-template-columns: 1fr; }
+  .kolom { grid-template-columns: 1fr 1fr; }
+  .kolom > div:last-child { grid-column: 1 / -1; }
+  .kolom a, .kolom p { min-height: 44px; overflow-wrap: anywhere; }
+}
+</style>

@@ -1,7 +1,5 @@
 <template>
-  <div class="relative bg-white rounded-card border border-slate-100 ring-1 ring-primary-50 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-all overflow-hidden">
-    <!-- soft indigo orb accent -->
-    <div class="pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full bg-brand-soft opacity-70 blur-2xl"></div>
+  <div class="relative bg-white rounded-card border border-slate-100 ring-1 ring-primary-50 shadow-card hover:shadow-card-hover transition-all overflow-hidden">
 
     <div class="relative p-5">
       <!-- Fund header -->
@@ -18,7 +16,7 @@
               {{ fund.name }}
             </h3>
           </NuxtLink>
-          <p class="text-xs text-slate-500 mt-1 truncate">{{ fund.manager }}</p>
+          <p class="text-xs text-slate-600 mt-1 truncate">{{ fund.manager }}</p>
         </div>
       </div>
 
@@ -44,26 +42,26 @@
       <!-- Stats -->
       <div class="grid grid-cols-2 gap-2.5 mb-4">
         <div class="bg-primary-50/60 rounded-2xl p-3">
-          <p class="text-[11px] font-medium text-slate-500 mb-1">Return 1 Tahun</p>
-          <p class="text-base font-bold tracking-brand" :class="fund.return_1y >= 0 ? 'text-green-600' : 'text-red-500'">
+          <p class="text-xs font-medium text-slate-600 mb-1">Return 1 Tahun</p>
+          <p class="text-base font-bold tracking-brand" :class="fund.return_1y >= 0 ? 'text-green-700' : 'text-red-600'">
             {{ fund.return_1y >= 0 ? '+' : '' }}{{ fund.return_1y?.toFixed(2) }}%
           </p>
         </div>
         <div class="bg-accent-50/60 rounded-2xl p-3">
-          <p class="text-[11px] font-medium text-slate-500 mb-1">Dana Kelolaan</p>
+          <p class="text-xs font-medium text-slate-600 mb-1">Dana Kelolaan</p>
           <p class="text-base font-bold tracking-brand text-slate-800">{{ formatAUM(fund.aum) }}</p>
         </div>
       </div>
 
       <!-- NAV and min -->
-      <div class="flex items-center justify-between text-xs text-slate-500 mb-4 pt-1">
+      <div class="flex items-center justify-between text-xs text-slate-600 mb-4 pt-1">
         <span>NAV: <strong class="text-slate-800 font-semibold">{{ formatIDR(fund.nav) }}</strong></span>
         <span>Min: <strong class="text-slate-800 font-semibold">{{ formatIDR(fund.min_subscription) }}</strong></span>
       </div>
 
       <!-- Risk indicator -->
       <div class="flex items-center gap-2 mb-1">
-        <span class="text-xs text-slate-400">Risiko:</span>
+        <span class="text-xs text-slate-500">Risiko:</span>
         <div class="flex gap-0.5">
           <div
             v-for="i in 5"
@@ -80,7 +78,7 @@
     <div class="relative px-5 pb-5">
       <button
         @click="$emit('buy', fund)"
-        class="w-full py-3 bg-primary-600 text-white font-bold text-sm rounded-xl shadow-soft hover:bg-primary-700 active:bg-primary-800 transition-all hover:-translate-y-0.5"
+        class="w-full py-3 bg-primary-600 text-white font-bold text-sm rounded-xl shadow-soft hover:bg-primary-700 active:bg-primary-800 transition-all"
       >
         Beli Sekarang
       </button>
@@ -127,7 +125,7 @@ const typeColorClass = computed(() => {
   if (t.includes('Pasar Uang')) return 'bg-primary-100 text-primary-700'
   if (t.includes('Pendapatan Tetap')) return 'bg-accent-100 text-accent-700'
   if (t.includes('Campuran')) return 'bg-primary-50 text-primary-600'
-  if (t.includes('Saham')) return 'bg-accent-50 text-accent-600'
+  if (t.includes('Saham')) return 'bg-accent-50 text-accent-700'
   return 'bg-slate-100 text-slate-700'
 })
 
@@ -142,7 +140,7 @@ const riskColor = computed(() => {
 
 const riskTextColor = computed(() => {
   if (riskLevel.value <= 1) return 'text-primary-600'
-  if (riskLevel.value <= 2) return 'text-accent-600'
+  if (riskLevel.value <= 2) return 'text-accent-700'
   if (riskLevel.value <= 3) return 'text-amber-600'
   if (riskLevel.value <= 4) return 'text-orange-600'
   return 'text-red-600'

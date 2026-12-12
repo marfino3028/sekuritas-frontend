@@ -2,17 +2,14 @@
   <div class="p-4 lg:p-8 max-w-xl mx-auto">
     <!-- Profile header -->
     <div class="relative overflow-hidden bg-brand-gradient rounded-card p-6 lg:p-7 text-white mb-6 shadow-soft">
-      <!-- soft gradient orbs -->
-      <div class="pointer-events-none absolute -top-10 -right-8 w-40 h-40 rounded-full bg-accent-400/30 blur-3xl"></div>
-      <div class="pointer-events-none absolute -bottom-14 -left-10 w-44 h-44 rounded-full bg-primary-300/20 blur-3xl"></div>
 
       <div class="relative flex items-center gap-4">
-        <div class="w-16 h-16 bg-white/15 ring-2 ring-white/25 rounded-2xl flex items-center justify-center text-3xl font-display font-bold">
+        <div class="w-16 h-16 bg-white/15 ring-2 ring-white/25 rounded-2xl flex items-center justify-center text-3xl font-display font-extrabold tracking-[-.025em]">
           {{ userInitial }}
         </div>
         <div>
-          <h2 class="text-2xl font-display font-bold tracking-brand">{{ authStore.user?.name || 'Pengguna' }}</h2>
-          <p class="text-primary-100 text-sm">+62{{ authStore.user?.phone }}</p>
+          <h2 class="text-2xl font-display font-extrabold tracking-[-.025em]">{{ authStore.user?.name || 'Pengguna' }}</h2>
+          <p class="text-primary-100 text-sm">{{ authStore.user?.phone }}</p>
           <div class="mt-2">
             <StatusBadge :status="kycStatus" />
           </div>
@@ -37,21 +34,21 @@
 
     <!-- Account Info -->
     <div v-if="authStore.isKycApproved" class="bg-white rounded-card border border-slate-100 ring-1 ring-primary-50 shadow-card p-6 mb-6">
-      <h3 class="text-xs font-semibold text-primary-500 uppercase tracking-wider mb-4">Informasi Akun</h3>
+      <h3 class="text-xs font-semibold text-primary-600 mb-4">Informasi Akun</h3>
       <div class="space-y-3.5">
         <div class="flex justify-between">
-          <span class="text-sm text-slate-500">Nomor SID</span>
+          <span class="text-sm text-slate-600">Nomor SID</span>
           <span class="text-sm font-medium text-slate-800">{{ authStore.user?.sid_number || '-' }}</span>
         </div>
         <div class="flex justify-between">
-          <span class="text-sm text-slate-500">Nomor IFUA</span>
+          <span class="text-sm text-slate-600">Nomor IFUA</span>
           <span class="text-sm font-medium text-slate-800">{{ authStore.user?.ifua_number || '-' }}</span>
         </div>
         <div class="flex justify-between">
-          <span class="text-sm text-slate-500">Profil Risiko</span>
+          <span class="text-sm text-slate-600">Profil Risiko</span>
           <span class="text-sm font-medium" :class="{
             'text-primary-600': authStore.user?.risk_profile === 'Low',
-            'text-accent-500': authStore.user?.risk_profile === 'Moderate',
+            'text-accent-700': authStore.user?.risk_profile === 'Moderate',
             'text-red-600': authStore.user?.risk_profile === 'High',
           }">{{ riskProfileLabel }}</span>
         </div>
@@ -60,7 +57,7 @@
 
     <!-- Settings menu -->
     <div class="bg-white rounded-card border border-slate-100 ring-1 ring-primary-50 shadow-card overflow-hidden mb-6">
-      <h3 class="text-xs font-semibold text-primary-500 uppercase tracking-wider px-6 pt-5 pb-2">Pengaturan Akun</h3>
+      <h3 class="text-xs font-semibold text-primary-600 px-6 pt-5 pb-2">Pengaturan Akun</h3>
       <div class="divide-y divide-slate-100">
         <button
           v-for="item in accountSettings"
@@ -69,11 +66,11 @@
           class="w-full flex items-center gap-3 px-6 py-4 hover:bg-primary-50/60 transition-colors text-left group"
         >
           <div class="w-9 h-9 bg-primary-50 text-primary-600 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-primary-100 transition-colors">
-            <span class="text-base">{{ item.icon }}</span>
+            <Ikon :nama="item.icon" class="text-sm" />
           </div>
           <div class="flex-1">
             <p class="text-sm font-medium text-slate-800">{{ item.label }}</p>
-            <p v-if="item.desc" class="text-xs text-slate-400">{{ item.desc }}</p>
+            <p v-if="item.desc" class="text-xs text-slate-500">{{ item.desc }}</p>
           </div>
           <svg class="w-4 h-4 text-slate-300 group-hover:text-primary-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -82,9 +79,11 @@
       </div>
     </div>
 
+    <p v-if="info" role="status" class="mb-6 rounded-card bg-primary-50 text-primary-900 px-5 py-4 text-sm font-medium">{{ info }}</p>
+
     <!-- Support & Legal -->
     <div class="bg-white rounded-card border border-slate-100 ring-1 ring-primary-50 shadow-card overflow-hidden mb-6">
-      <h3 class="text-xs font-semibold text-primary-500 uppercase tracking-wider px-6 pt-5 pb-2">Bantuan & Legal</h3>
+      <h3 class="text-xs font-semibold text-primary-600 px-6 pt-5 pb-2">Bantuan & Legal</h3>
       <div class="divide-y divide-slate-100">
         <button
           v-for="item in supportItems"
@@ -93,7 +92,7 @@
           class="w-full flex items-center gap-3 px-6 py-4 hover:bg-primary-50/60 transition-colors text-left group"
         >
           <div class="w-9 h-9 bg-primary-50 text-primary-600 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-primary-100 transition-colors">
-            <span class="text-base">{{ item.icon }}</span>
+            <Ikon :nama="item.icon" class="text-sm" />
           </div>
           <span class="flex-1 text-sm font-medium text-slate-800">{{ item.label }}</span>
           <svg class="w-4 h-4 text-slate-300 group-hover:text-primary-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -115,19 +114,19 @@
     </button>
 
     <!-- App version -->
-    <p class="text-center text-xs text-slate-400 mt-8">HamzTech Reksa Dana v1.0.0 • Aplikasi demo</p>
+    <p class="text-center text-xs text-slate-500 mt-8">HamzTech Reksa Dana v1.0.0 • Aplikasi demo</p>
 
     <!-- Logout confirmation modal -->
     <div v-if="confirmLogout" class="fixed inset-0 z-50 flex items-center justify-center p-4" @click.self="confirmLogout = false">
-      <div class="absolute inset-0 bg-primary-950/50 backdrop-blur-sm" @click="confirmLogout = false"></div>
+      <div class="absolute inset-0 bg-primary-950/50 " @click="confirmLogout = false"></div>
       <div class="relative bg-white rounded-card shadow-soft w-full max-w-sm p-6 z-10 text-center">
         <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
           <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
           </svg>
         </div>
-        <h3 class="text-lg font-display font-bold tracking-brand text-slate-800 mb-2">Keluar dari Akun?</h3>
-        <p class="text-slate-500 text-sm mb-6">Anda harus masuk kembali untuk mengakses akun Anda.</p>
+        <h3 class="text-lg font-display font-extrabold tracking-[-.025em] text-slate-800 mb-2">Keluar dari Akun?</h3>
+        <p class="text-slate-600 text-sm mb-6">Anda harus masuk kembali untuk mengakses akun Anda.</p>
         <div class="flex gap-3">
           <button
             @click="confirmLogout = false"
@@ -175,31 +174,26 @@ const RISK_LABELS: Record<string, string> = {
 const riskProfileLabel = computed(() => RISK_LABELS[authStore.user?.risk_profile_result || ''] || '-')
 
 const accountSettings = [
-  { label: 'Ubah Email', desc: 'Perbarui alamat email Anda', icon: '📧', action: 'email' },
-  { label: 'Ubah Nomor HP', desc: 'Verifikasi nomor HP baru', icon: '📱', action: 'phone' },
-  { label: 'Ubah PIN', desc: 'Ganti PIN keamanan akun', icon: '🔒', action: 'pin' },
-  { label: 'Data Profil', desc: 'Lihat informasi KYC Anda', icon: '👤', action: 'profile' },
-  { label: 'Rekening Bank', desc: 'Kelola rekening bank terdaftar', icon: '🏦', action: 'bank' },
+  { label: 'Ubah Email', desc: 'Perbarui alamat email Anda', icon: 'surat', action: 'email' },
+  { label: 'Ubah Nomor HP', desc: 'Verifikasi nomor HP baru', icon: 'ponsel', action: 'phone' },
+  { label: 'Ubah PIN', desc: 'Ganti PIN keamanan akun', icon: 'kunci', action: 'pin' },
+  { label: 'Data Profil', desc: 'Lihat informasi KYC Anda', icon: 'profil', action: 'profile' },
+  { label: 'Rekening Bank', desc: 'Kelola rekening bank terdaftar', icon: 'bank', action: 'bank' },
 ]
 
 const supportItems = [
-  { label: 'Hubungi Kami', icon: '💬', action: 'contact' },
-  { label: 'Syarat & Ketentuan', icon: '📋', action: 'terms' },
-  { label: 'Kebijakan Privasi', icon: '🔐', action: 'privacy' },
-  { label: 'Pertanyaan Umum (FAQ)', icon: '❓', action: 'faq' },
+  { label: 'Hubungi Kami', icon: 'obrolan', action: 'contact' },
+  { label: 'Syarat dan ketentuan', icon: 'dokumen', action: 'terms' },
+  { label: 'Kebijakan Privasi', icon: 'kunci', action: 'privacy' },
+  { label: 'Panduan dan artikel', icon: 'tanya', action: 'faq' },
 ]
 
+const info = ref('')
 const handleMenuClick = (item: any) => {
-  if (item.action === 'terms') {
-    // open terms
-  } else if (item.action === 'privacy') {
-    // open privacy
-  } else if (item.action === 'contact') {
-    window.open('https://wa.me/6281234567890', '_blank')
-  } else {
-    // Navigate to sub-pages
-    // router.push(`/profil/${item.action}`)
-  }
+  const tujuan: Record<string, string> = { terms: '/syarat', privacy: '/syarat#privasi', contact: '/hubungi-kami', faq: '/artikel', profile: '/kyc' }
+  if (tujuan[item.action]) return navigateTo(tujuan[item.action])
+  // Email, nomor HP, PIN, dan rekening bank belum dibuka di demo: katakan apa adanya, jangan diam.
+  info.value = `${item.label} dimatikan di demo ini supaya akun contoh tetap bisa dipakai bersama.`
 }
 
 const doLogout = () => {

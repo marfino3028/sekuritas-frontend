@@ -1,8 +1,7 @@
 <template>
   <div class="min-h-screen bg-surface-page flex font-sans">
     <!-- Sidebar (desktop) -->
-    <aside class="hidden lg:flex flex-col w-64 fixed h-full z-30 bg-brand-gradient overflow-hidden">
-      <!-- Soft gradient orbs -->
+    <aside class="hidden lg:flex flex-col w-64 fixed h-full z-30 bg-primary-900 overflow-hidden">
 
       <!-- Logo -->
       <div class="relative flex items-center px-6 py-6 border-b border-white/10">
@@ -17,8 +16,8 @@
           :to="item.to"
           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150"
           :class="isActive(item.to)
-            ? 'text-white bg-white/10 ring-1 ring-white/15 border-l-[3px] border-accent-400'
-            : 'text-white/70 hover:text-white hover:bg-white/10'"
+            ? 'text-white bg-primary-600 font-bold'
+            : 'text-white hover:text-white hover:bg-white/10'"
         >
           <component :is="item.icon" class="w-5 h-5 flex-shrink-0" />
           {{ item.label }}
@@ -27,14 +26,15 @@
 
       <!-- User info at bottom -->
       <div class="relative px-4 py-4 border-t border-white/10">
-        <div class="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-white/10 transition-colors cursor-pointer">
+        <div class="flex items-center gap-3 px-2 py-2 rounded-xl ">
           <div class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold text-primary-700 bg-white flex-shrink-0 shadow-soft">
             {{ userInitial }}
           </div>
           <div class="flex-1 min-w-0">
             <p class="text-sm font-medium text-white truncate">{{ authStore.user?.name || 'Pengguna' }}</p>
-            <p class="text-xs truncate text-white/70">{{ authStore.user?.phone }}</p>
+            <p class="text-xs truncate text-white">{{ authStore.user?.phone }}</p>
           </div>
+          <button type="button" class="min-h-[44px] px-2 text-sm font-semibold text-white underline underline-offset-4 hover:text-accent-300" @click="handleLogout">Keluar</button>
         </div>
       </div>
     </aside>
@@ -42,12 +42,12 @@
     <!-- Main content area -->
     <div class="flex-1 min-w-0 lg:ml-64 flex flex-col min-h-screen">
       <!-- Top bar -->
-      <header class="bg-white/80 backdrop-blur-md border-b border-slate-100 sticky top-0 z-20 shadow-card">
+      <header class="bg-white border-b border-slate-100 sticky top-0 z-20 shadow-card">
         <div class="flex items-center justify-between px-4 lg:px-6 h-16">
           <!-- Mobile hamburger -->
           <button
             @click="mobileMenuOpen = true"
-            class="lg:hidden p-2 rounded-xl text-primary-600 hover:bg-primary-50 transition-colors"
+            aria-label="Buka menu" class="lg:hidden p-3 -ml-2 rounded-xl text-primary-600 hover:bg-primary-50 transition-colors"
           >
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -56,17 +56,12 @@
 
           <!-- Page title -->
           <div class="lg:block">
-            <h1 class="text-lg font-display font-bold tracking-brand text-slate-800">{{ pageTitle }}</h1>
+            <p class="text-lg font-display font-extrabold text-slate-900">{{ pageTitle }}</p>
           </div>
 
           <!-- Right side actions -->
           <div class="flex items-center gap-2">
-            <button class="relative p-2 rounded-xl text-primary-600 hover:bg-primary-50 transition-colors">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-              </svg>
-              <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full"></span>
-            </button>
+            <p class="hidden sm:block rounded-[8px] bg-accent-100 px-3 py-1.5 text-xs font-semibold text-primary-900">Aplikasi demo, data fiktif</p>
 
             <div class="hidden lg:flex items-center gap-2 pl-2 border-l border-slate-100">
               <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold bg-brand-gradient shadow-soft">
@@ -90,12 +85,12 @@
       class="fixed inset-0 z-40 lg:hidden"
       @click="mobileMenuOpen = false"
     >
-      <div class="absolute inset-0 bg-primary-900/60 backdrop-blur-sm"></div>
-      <aside class="absolute left-0 top-0 h-full w-72 flex flex-col bg-brand-gradient overflow-hidden">
+      <div class="absolute inset-0 bg-primary-900/60 "></div>
+      <aside class="absolute left-0 top-0 h-full w-72 flex flex-col bg-primary-900 overflow-hidden">
         <div class="relative flex items-center justify-between px-5 py-5 border-b border-white/10">
           <img src="/logo-white.png" :alt="BRAND.name" class="h-9 w-auto" />
           <button @click.stop="mobileMenuOpen = false"
-                  class="p-1.5 rounded-xl text-white/70 hover:text-white hover:bg-white/10 transition-colors">
+                  aria-label="Tutup menu" class="p-3 rounded-xl text-white hover:text-white hover:bg-white/10 transition-colors">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -108,7 +103,7 @@
             :to="item.to"
             @click="mobileMenuOpen = false"
             class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all"
-            :class="isActive(item.to) ? 'text-white bg-white/15 ring-1 ring-white/20 shadow-soft' : 'text-white/70 hover:text-white hover:bg-white/10'"
+            :class="isActive(item.to) ? 'text-white bg-primary-600 font-bold' : 'text-white hover:text-white hover:bg-white/10'"
           >
             <component :is="item.icon" class="w-5 h-5 flex-shrink-0" />
             {{ item.label }}
@@ -117,7 +112,7 @@
         <div class="relative px-4 py-4 border-t border-white/10">
           <button
             @click="handleLogout"
-            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/10 transition-all"
+            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-white hover:text-white hover:bg-white/10 transition-all"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -129,14 +124,14 @@
     </div>
 
     <!-- Bottom navigation (mobile) -->
-    <nav class="fixed bottom-0 left-0 right-0 z-20 lg:hidden bg-white/90 backdrop-blur-md border-t border-slate-100 shadow-card-hover">
+    <nav class="fixed bottom-0 left-0 right-0 z-20 lg:hidden bg-white border-t border-slate-100 shadow-card-hover">
       <div class="flex px-2 pt-2 pb-2">
         <NuxtLink
           v-for="item in bottomNavItems"
           :key="item.to"
           :to="item.to"
           class="flex-1 flex flex-col items-center gap-1 py-1.5 px-1 text-xs rounded-xl transition-all"
-          :class="isActive(item.to) ? 'text-primary-700 bg-primary-50 font-semibold' : 'text-slate-400'"
+          :class="isActive(item.to) ? 'text-primary-700 bg-primary-50 font-semibold' : 'text-slate-500'"
         >
           <component :is="item.icon" class="w-6 h-6" />
           <span class="truncate">{{ item.label }}</span>
@@ -166,6 +161,7 @@ const pageTitle = computed(() => {
     '/transaksi': 'Transaksi',
     '/profil': 'Profil',
     '/kyc': 'Verifikasi Akun',
+    '/transaksi/subscribe': 'Beli atau Jual',
     '/pembukaan-rekening/ekyc': 'Pembukaan Rekening',
     '/pembukaan-rekening/data': 'Lengkapi Data',
   }
@@ -214,7 +210,7 @@ const navItems = [
 const bottomNavItems = [
   { to: '/dashboard', label: 'Beranda', icon: IconHome },
   { to: '/portofolio', label: 'Portofolio', icon: IconChart },
-  { to: '/produk', label: 'Explore', icon: IconSearch },
+  { to: '/produk', label: 'Reksa Dana', icon: IconSearch },
   { to: '/transaksi', label: 'Transaksi', icon: IconList },
   { to: '/profil', label: 'Profil', icon: IconUser },
 ]
