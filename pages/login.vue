@@ -8,7 +8,7 @@
         <p v-if="error" class="salah" role="alert">{{ error }} <NuxtLink v-if="needActivation" to="/register" class="taut">Daftar ulang</NuxtLink></p>
 
         <form ref="formEl" novalidate @submit.prevent="submit">
-          <label><span>Email</span><input :value="emailAwal" name="email" type="email" autocomplete="username" required class="kolom-isian" /></label>
+          <label><span>Email</span><input name="email" type="email" autocomplete="username" required class="kolom-isian" /></label>
           <label>
             <span>Kata sandi</span>
             <span class="sandi">
@@ -35,6 +35,11 @@ const router = useRouter()
 // Isian tanpa v-model dan dibaca saat dikirim (lihat register.vue)
 const emailAwal = String(useRoute().query.email || '')
 const form = ref({ email: emailAwal, password: '' })
+// Diisi sekali lewat DOM: :value akan menghapus ketikan setiap kali halaman digambar ulang (mis. sandi salah)
+onMounted(() => {
+  const el = formEl.value?.elements.namedItem('email') as HTMLInputElement | null
+  if (el && emailAwal && !el.value) el.value = emailAwal
+})
 const formEl = ref<HTMLFormElement | null>(null)
 const show = ref(false)
 const error = ref('')
