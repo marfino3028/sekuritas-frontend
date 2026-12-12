@@ -19,6 +19,7 @@
           <button type="submit" class="tombol" :disabled="authStore.loading">{{ authStore.loading ? 'Memeriksa…' : 'Masuk' }}</button>
         </form>
 
+        <p class="lanjut"><NuxtLink :to="{ path: '/lupa-sandi', query: form.email ? { email: form.email } : {} }" class="taut">Lupa kata sandi?</NuxtLink></p>
         <p class="lanjut">Belum punya rekening? <NuxtLink to="/register" class="taut">Buka rekening</NuxtLink></p>
       </div>
     </NuxtLayout>
