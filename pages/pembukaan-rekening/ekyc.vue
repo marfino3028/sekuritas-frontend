@@ -62,8 +62,8 @@
           <div v-if="ktpPreview" class="border-2 border-primary-200 bg-primary-50/50 rounded-xl p-3 text-center">
             <img :src="ktpPreview" class="max-h-48 mx-auto rounded-lg" alt="e-KTP" />
             <div class="flex justify-center gap-4 mt-2 text-xs font-semibold">
-              <button class="text-primary-600" :disabled="ocrScanning" @click="ktpInput?.click()"><UiIkon nama="folder" class="inline-block w-4 h-4 mr-1 align-[-3px]" />Ganti foto</button>
-              <button class="text-primary-600" :disabled="ocrScanning" @click="openCamera('ktp', 'environment')"><UiIkon nama="kamera" class="inline-block w-4 h-4 mr-1 align-[-3px]" />Foto ulang</button>
+              <button class="text-primary-600" @click="ktpInput?.click()"><UiIkon nama="folder" class="inline-block w-4 h-4 mr-1 align-[-3px]" />Ganti foto</button>
+              <button class="text-primary-600" @click="openCamera('ktp', 'environment')"><UiIkon nama="kamera" class="inline-block w-4 h-4 mr-1 align-[-3px]" />Foto ulang</button>
             </div>
           </div>
           <div v-else class="grid grid-cols-2 gap-3">
@@ -72,19 +72,22 @@
           </div>
           <input ref="ktpInput" type="file" accept="image/*" class="hidden" @change="onPick($event, 'ktp')" />
 
-          <!-- Proses AI -->
-          <div v-if="ocrScanning" class="mt-4 rounded-xl border border-primary-100 bg-primary-50 p-4">
-            <p class="text-sm font-semibold text-primary-700 flex items-center gap-2">
-              <span class="inline-block w-3.5 h-3.5 border-2 border-primary-300 border-t-primary-600 rounded-full animate-spin"></span>
-              AI sedang membaca e-KTP… {{ ktpElapsed }} dtk
-            </p>
-            <div class="mt-2 h-1.5 bg-white rounded-full overflow-hidden"><div class="h-full bg-primary-500 transition-all duration-1000" :style="{ width: progress(ktpElapsed, 45) + '%' }"></div></div>
-            <p class="text-sm text-primary-700 mt-2">{{ ktpElapsed < 75 ? 'Biasanya 30–60 detik. Sambil menunggu, siapkan swafoto di bawah.' : 'Server AI sedang ramai, jadi lebih lama dari biasanya. Anda boleh tetap menunggu atau lanjut tanpa AI.' }}</p>
-            <button v-if="ktpElapsed >= 45" type="button" class="mt-2 min-h-[44px] text-sm font-semibold text-primary-700 underline underline-offset-4" @click="keManual">Lanjut dengan verifikasi manual</button>
+          <StatusAi v-if="ocrScanning" :ai="aiKtp" :detik="ktpElapsed" kerja="AI membaca e-KTP," @manual="keManual" />
+
+          <div v-if="bukanKtp" role="alert" class="mt-4 rounded-xl bg-red-50 p-4 text-red-800">
+            <p class="font-semibold">Foto ini tidak terbaca sebagai e-KTP</p>
+            <p class="mt-1 text-sm">NIK 16 digit tidak ditemukan. Foto ulang e-KTP asli dari dekat: seluruh kartu masuk bingkai, tulisan tajam, tanpa pantulan cahaya.</p>
+            <div class="mt-2 flex flex-wrap gap-x-5">
+              <button type="button" class="min-h-[44px] text-sm font-semibold underline underline-offset-4" @click="ktpInput?.click()">Ganti foto</button>
+              <button type="button" class="min-h-[44px] text-sm font-semibold underline underline-offset-4" @click="keManual">Pindah ke verifikasi manual</button>
+            </div>
           </div>
+          <p v-else-if="ocrResult && (ocrResult.is_blur || ocrResult.is_low_light)" role="alert" class="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+            Foto e-KTP {{ ocrResult.is_blur ? 'buram' : 'terlalu gelap' }}, jadi pengajuan tidak bisa disetujui otomatis. Ganti foto supaya hasilnya langsung keluar.
+          </p>
 
           <!-- Hasil baca AI -->
-          <div v-if="ocrResult" class="mt-4 rounded-xl border border-slate-200 overflow-hidden">
+          <div v-if="ocrResult && !bukanKtp" class="mt-4 rounded-xl border border-slate-200 overflow-hidden">
             <div class="flex items-center justify-between gap-3 px-4 py-3 bg-slate-50 border-b border-slate-200">
               <p class="text-sm font-semibold text-slate-800">Hasil baca AI</p>
               <ScoreBadge :score="ocrResult.ocr_confidence" :min="thr.ocr" label="Keterbacaan" />
@@ -99,11 +102,8 @@
               <Check v-if="dukcapil" :ok="!!dukcapil.verified" :text="dukcapil.verified ? 'NIK valid (Dukcapil)' : 'NIK belum tervalidasi Dukcapil'" />
             </div>
           </div>
-          <div v-if="ocrMasalah" role="alert" class="mt-3 p-3 bg-amber-50 border border-amber-200 text-amber-900 text-sm rounded-xl leading-relaxed">{{ ocrMasalah }}
-            <button type="button" class="block min-h-[44px] font-semibold underline underline-offset-4" @click="ktpInput?.click()">Ganti foto e-KTP</button>
-          </div>
           <p v-if="ktpError" class="mt-3 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl">{{ ktpError }}
-            <button v-if="ktpFile" class="ml-1 font-semibold underline" @click="runKtpOcr(ktpFile)">Coba lagi</button>
+            <span class="flex flex-wrap gap-x-5"><button v-if="ktpFile" type="button" class="min-h-[44px] font-semibold underline underline-offset-4" @click="runKtpOcr(ktpFile)">Coba lagi</button><button type="button" class="min-h-[44px] font-semibold underline underline-offset-4" @click="keManual">Pindah ke verifikasi manual</button></span>
           </p>
         </section>
 
@@ -120,8 +120,8 @@
           <div v-if="selfiePreview" class="border-2 border-primary-200 bg-primary-50/50 rounded-xl p-3 text-center">
             <img :src="selfiePreview" class="max-h-48 mx-auto rounded-lg" alt="Swafoto dengan e-KTP" />
             <div class="flex justify-center gap-4 mt-2 text-xs font-semibold">
-              <button class="text-primary-600" :disabled="selfieScanning" @click="selfieInput?.click()"><UiIkon nama="folder" class="inline-block w-4 h-4 mr-1 align-[-3px]" />Ganti foto</button>
-              <button class="text-primary-600" :disabled="selfieScanning" @click="openCamera('selfie', 'user')"><UiIkon nama="kamera" class="inline-block w-4 h-4 mr-1 align-[-3px]" />Foto ulang</button>
+              <button class="text-primary-600" @click="selfieInput?.click()"><UiIkon nama="folder" class="inline-block w-4 h-4 mr-1 align-[-3px]" />Ganti foto</button>
+              <button class="text-primary-600" @click="openCamera('selfie', 'user')"><UiIkon nama="kamera" class="inline-block w-4 h-4 mr-1 align-[-3px]" />Foto ulang</button>
             </div>
           </div>
           <div v-else class="grid grid-cols-2 gap-3">
@@ -131,15 +131,7 @@
           <input ref="selfieInput" type="file" accept="image/*" class="hidden" @change="onPick($event, 'selfie')" />
 
           <p v-if="selfieFile && selfieWaiting" class="mt-3 text-sm text-slate-500">Swafoto siap. Pemeriksaan wajah dimulai setelah AI selesai membaca e-KTP.</p>
-          <div v-if="selfieScanning" class="mt-4 rounded-xl border border-primary-100 bg-primary-50 p-4">
-            <p class="text-sm font-semibold text-primary-700 flex items-center gap-2">
-              <span class="inline-block w-3.5 h-3.5 border-2 border-primary-300 border-t-primary-600 rounded-full animate-spin"></span>
-              {{ selfieStage }} {{ selfieElapsed }} dtk
-            </p>
-            <div class="mt-2 h-1.5 bg-white rounded-full overflow-hidden"><div class="h-full bg-primary-500 transition-all duration-1000" :style="{ width: progress(selfieElapsed, 15) + '%' }"></div></div>
-            <p class="text-sm text-primary-700 mt-2">{{ selfieElapsed < 40 ? 'Biasanya kurang dari 15 detik.' : 'Server AI sedang ramai. Anda boleh tetap menunggu atau lanjut tanpa AI.' }}</p>
-            <button v-if="selfieElapsed >= 30" type="button" class="mt-2 min-h-[44px] text-sm font-semibold text-primary-700 underline underline-offset-4" @click="keManual">Lanjut dengan verifikasi manual</button>
-          </div>
+          <StatusAi v-if="selfieScanning" :ai="aiWajah" :detik="selfieElapsed" :kerja="selfieStage" @manual="keManual" />
 
           <div v-if="livenessResult" class="mt-4 rounded-xl border border-slate-200 overflow-hidden">
             <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2 justify-between">
@@ -159,7 +151,7 @@
             </div>
           </div>
           <p v-if="selfieError" class="mt-3 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl">{{ selfieError }}
-            <button v-if="selfieFile && ocrResult" class="ml-1 font-semibold underline" @click="runSelfie()">Coba lagi</button>
+            <span class="flex flex-wrap gap-x-5"><button v-if="selfieFile && ocrResult" type="button" class="min-h-[44px] font-semibold underline underline-offset-4" @click="runSelfie()">Coba lagi</button><button type="button" class="min-h-[44px] font-semibold underline underline-offset-4" @click="keManual">Pindah ke verifikasi manual</button></span>
           </p>
         </section>
 
@@ -177,10 +169,9 @@
           </div>
           <p class="text-[11px] opacity-70 mt-2">Bobot: keterbacaan KTP 20% · keaslian wajah 35% · kecocokan wajah 45%. Keputusan akhir dihitung saat pengajuan dikirim.</p>
         </section>
-        <div v-if="isAuto && aiFailed" class="rounded-xl bg-primary-50 p-4 text-sm text-primary-900 leading-relaxed">
-          AI belum berhasil memeriksa foto Anda. Coba lagi, atau lanjutkan dengan verifikasi manual: foto yang sama diperiksa tim Operasional, paling lama 1×24 jam kerja.
-          <button type="button" class="block min-h-[44px] font-semibold underline underline-offset-4" @click="keManual">Lanjut dengan verifikasi manual</button>
-        </div>
+        <p v-if="isAuto && aiFailed" class="text-xs text-slate-500">
+          AI belum berhasil memeriksa foto. Anda bisa coba lagi, atau tetap lanjut — pengajuan akan diperiksa manual oleh tim Operasional.
+        </p>
 
         <!-- 3. Data verifikasi (langkah #1 CGS): kewarganegaraan, kategori produk, sales, identitas, rekening tabungan -->
         <section v-show="!cameraFor" class="pt-5 border-t border-slate-100 space-y-4">
@@ -428,6 +419,8 @@
         </div>
       </div>
 
+      <p v-if="step < 5 && !stepValid && kurang.length" class="mt-6 text-sm text-slate-600">Belum lengkap: {{ kurang.join(', ') }}.</p>
+
       <!-- Actions -->
       <div v-if="step <= 5" class="mt-8 flex justify-between">
         <button v-if="step > 1" class="px-4 py-2.5 text-sm text-slate-500" :disabled="loading" @click="goBack">Kembali</button>
@@ -446,6 +439,7 @@
 <script setup lang="ts">
 import { ref, computed, h, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import ScoreBadge from '~/components/ui/ScoreBadge.vue'
+import { EkycBatal, type KeadaanAi } from '~/composables/useEkyc'
 
 const ekyc = useEkyc()
 const { post, postFormData } = useApi()
@@ -492,37 +486,22 @@ const selfieScanning = ref(false)
 const selfieStage = ref('')
 const selfieError = ref('')
 // Swafoto sudah dipilih tapi menunggu OCR KTP selesai (face match butuh foto KTP)
-const selfieWaiting = computed(() => isAuto.value && !!selfieFile.value && !livenessResult.value && !selfieScanning.value && !selfieError.value && !ktpError.value)
+const selfieWaiting = computed(() => isAuto.value && !!selfieFile.value && !livenessResult.value && !selfieScanning.value && !selfieError.value && !ktpError.value && !bukanKtp.value)
 const aiFailed = computed(() => !!ktpError.value || !!selfieError.value)
-// Foto terbaca AI tetapi isinya bermasalah: jelaskan apa yang harus diperbaiki
-const ocrMasalah = computed(() => {
-  const o = ocrResult.value
-  if (!o || ocrScanning.value) return ''
-  if (o.is_blur) return 'Foto e-KTP buram. Ambil ulang di tempat terang, tahan ponsel sampai tulisannya tajam.'
-  if (!o.nik) return 'NIK tidak ditemukan di foto ini. Pastikan yang difoto e-KTP, seluruh kartu masuk bingkai, dan tulisannya terbaca.'
-  if (o.is_low_light) return 'Foto e-KTP terlalu gelap. Ambil ulang di tempat yang lebih terang, tanpa pantulan lampu.'
-  if (o.is_screenshot) return 'Ini tampak seperti tangkapan layar. Foto langsung kartu e-KTP Anda.'
-  return ''
-})
-
-/** Jalan keluar saat AI gagal atau lama: foto dan isian tetap, hanya metodenya yang berganti. */
-let giliranAi = 0
-async function keManual() {
-  giliranAi++ // hasil AI yang datang belakangan diabaikan
-  ocrScanning.value = false; selfieScanning.value = false
-  ktpError.value = ''; selfieError.value = ''
-  await draft.clear()
-  await router.replace({ query: { ...route.query, metode: 'manual' } })
-}
 
 // Penghitung detik proses AI (server CPU: OCR ±30–60 dtk, pemeriksaan wajah ±2–15 dtk)
 const now = ref(Date.now())
-const ktpStartedAt = ref(0)
-const selfieStartedAt = ref(0)
+const aiKtp = ref<KeadaanAi | null>(null)
+const aiWajah = ref<KeadaanAi | null>(null)
+/** Waktu setempat saat keadaan AI terakhir diterima, supaya detiknya tetap berjalan di antara pemantauan. */
+const aiKtpPada = ref(0)
+const aiWajahPada = ref(0)
 let ticker: ReturnType<typeof setInterval> | undefined
-const ktpElapsed = computed(() => (ocrScanning.value ? Math.round((now.value - ktpStartedAt.value) / 1000) : 0))
-const selfieElapsed = computed(() => (selfieScanning.value ? Math.round((now.value - selfieStartedAt.value) / 1000) : 0))
-const progress = (sec: number, typical: number) => Math.min(95, Math.round((sec / typical) * 100))
+const lamaAi = (ai: KeadaanAi | null, pada: number) => (ai ? Math.max(0, Math.round(ai.berjalan + (now.value - pada) / 1000)) : 0)
+const ktpElapsed = computed(() => lamaAi(aiKtp.value, aiKtpPada.value))
+const selfieElapsed = computed(() => lamaAi(aiWajah.value, aiWajahPada.value))
+/** AI tidak menemukan NIK: bukan e-KTP, terpotong, atau tidak terbaca. */
+const bukanKtp = computed(() => isAuto.value && !!ocrResult.value && !ocrResult.value.nik)
 
 // Data
 const f = ref({ nik: '', mother_maiden_name: '', birth_date: '', gender: '', marital_status: '', education: '', address: '', province: '', city: '', postal_code: '', occupation: '', source_of_fund: '', income_level: '' })
@@ -604,17 +583,19 @@ onMounted(async () => {
   syncStepFromQuery()
   if (!isAuto.value) return
   ticker = setInterval(() => (now.value = Date.now()), 1000)
-  if (!sessionId.value) {
+  const sesiLama = !!sessionId.value
+  if (!sesiLama) {
     try { await startSession() }
     catch (e: any) {
       if ((e?.response?.status || e?.statusCode) === 401) { router.push('/login'); return }
-      error.value = `Gagal memulai sesi eKYC: ${e?.data?.message || e?.message || 'error'}`
+      error.value = 'Sesi verifikasi belum bisa dibuat. Periksa sambungan internet, lalu muat ulang halaman.'
       return
     }
   }
-  // Lanjutkan pemeriksaan AI yang terputus (mis. tab dimuat ulang saat AI masih membaca)
-  if (ktpFile.value && !ocrResult.value) runKtpOcr(ktpFile.value)
-  else if (selfieFile.value && ocrResult.value && !livenessResult.value) runSelfie()
+  // Lanjutkan pemeriksaan AI yang terputus (mis. tab dimuat ulang saat AI masih membaca).
+  // Sesi yang sama masih diperiksa di server, jadi cukup dipantau, foto tidak diunggah ulang.
+  if (ktpFile.value && !ocrResult.value) runKtpOcr(ktpFile.value, sesiLama)
+  else if (selfieFile.value && ocrResult.value?.nik && !faceResult.value) runSelfie(sesiLama)
 })
 
 async function restoreDraft() {
@@ -649,7 +630,7 @@ async function restoreDraft() {
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined
-watch([step, sessionId, ktpFile, selfieFile, ocrResult, dukcapil, livenessResult, faceResult, f, emp, add, acc, pri, thr], () => {
+watch([isAuto, step, sessionId, ktpFile, selfieFile, ocrResult, dukcapil, livenessResult, faceResult, f, emp, add, acc, pri, thr], () => {
   if (restoring.value || step.value > 5) return
   clearTimeout(saveTimer)
   saveTimer = setTimeout(() => draft.save({
@@ -707,7 +688,8 @@ async function setImage(raw: File, type: 'ktp' | 'selfie') {
     selfieFile.value = file; selfiePreview.value = url
     if (!isAuto.value) return
     livenessResult.value = null; faceResult.value = null; selfieError.value = ''
-    if (ocrResult.value && !ocrScanning.value) runSelfie()
+    nomorWajah++
+    if (ocrResult.value?.nik && !ocrScanning.value) runSelfie()
   }
 }
 
@@ -728,52 +710,91 @@ function normalizeOcr(o: any) {
   }
 }
 
+// Nomor pemeriksaan: foto diganti atau pindah ke manual → pemeriksaan lama berhenti dipantau
+let nomorKtp = 0
+let nomorWajah = 0
+const kode = (e: any) => e?.response?.status || e?.statusCode
+const pesanAi = (e: any, bawaan: string) => e?.data?.message || (kode(e) ? bawaan : 'Foto belum terkirim. Periksa sambungan internet, lalu coba lagi.')
+
 /** OCR e-KTP oleh AI (sekuritas-ai). Jalan begitu foto dipilih/diambil kamera. */
-async function runKtpOcr(file: File) {
-  if (ocrScanning.value) return
-  // Sesi di server berumur 60 menit: foto yang diganti setelah lama dibiarkan memakai sesi baru
-  if (!sessionId.value || Date.now() - sessionAt.value > SESSION_REUSE_MS) {
-    try { await startSession() }
-    catch { ktpError.value = 'Sesi eKYC belum siap. Muat ulang halaman.'; return }
-  }
-  ktpError.value = ''; ocrScanning.value = true; ktpStartedAt.value = Date.now()
+async function runKtpOcr(file: File, lanjutkan = false) {
+  const nomor = ++nomorKtp
+  const batal = () => nomor !== nomorKtp || !isAuto.value
+  const onAi = (ai: KeadaanAi) => { aiKtp.value = ai; aiKtpPada.value = Date.now() }
+  ktpError.value = ''; ocrScanning.value = true; aiKtp.value = null
   ocrResult.value = null; localOcr.value = null; dukcapil.value = null
-  const giliran = ++giliranAi
   try {
-    const res = await ekyc.ocr(sessionId.value, file)
-    if (giliran !== giliranAi) return
-    ocrResult.value = res.ocr
-    localOcr.value = normalizeOcr(res.ocr)
-    if (ocrResult.value?.nik) { try { dukcapil.value = (await ekyc.verifyNik(sessionId.value)).dukcapil } catch {} }
-    autofill()
+    if (!sessionId.value) await startSession()
+    let doc: any
+    try {
+      doc = lanjutkan ? (await ekyc.pantau(sessionId.value, 'ocr', onAi, batal)).document : await ekyc.ocr(sessionId.value, file, onAi, batal)
+    } catch (e: any) {
+      // Sesi habis (60 menit) atau pemeriksaan lama tidak ditemukan → kirim ulang sekali
+      const habis = kode(e) === 409 || kode(e) === 404
+      if (e instanceof EkycBatal || !(habis || (lanjutkan && e?.data?.code === 'hilang'))) throw e
+      if (habis) await startSession()
+      doc = await ekyc.ocr(sessionId.value, file, onAi, batal)
+    }
+    if (batal()) return
+    ocrResult.value = doc
+    localOcr.value = normalizeOcr(doc)
+    if (doc?.nik) {
+      try { dukcapil.value = (await ekyc.verifyNik(sessionId.value)).dukcapil } catch {}
+      autofill()
+    }
   } catch (e: any) {
-    if (giliran !== giliranAi) return
-    ktpError.value = e?.data?.message || 'Gagal membaca e-KTP. Coba lagi atau gunakan foto yang lebih jelas.'
-  } finally { if (giliran === giliranAi) ocrScanning.value = false }
+    if (!(e instanceof EkycBatal)) ktpError.value = pesanAi(e, 'e-KTP belum bisa dibaca. Coba lagi atau gunakan foto yang lebih jelas.')
+  } finally { if (nomor === nomorKtp) ocrScanning.value = false }
   // Swafoto yang sudah dipilih langsung diperiksa setelah KTP terbaca
-  if (ocrResult.value && selfieFile.value && !livenessResult.value) runSelfie()
+  if (!batal() && ocrResult.value?.nik && selfieFile.value && !livenessResult.value) runSelfie()
 }
 
 /** Pemeriksaan swafoto oleh AI: liveness (+ NIK di KTP yang dipegang), lalu kecocokan wajah dengan foto e-KTP. */
-async function runSelfie() {
-  if (selfieScanning.value || !selfieFile.value || !ocrResult.value) return
-  if (ktpFile.value && Date.now() - sessionAt.value > SESSION_REUSE_MS) { livenessResult.value = null; runKtpOcr(ktpFile.value); return }
-  selfieError.value = ''; selfieScanning.value = true; selfieStartedAt.value = Date.now()
-  livenessResult.value = null; faceResult.value = null
-  const giliran = giliranAi
+async function runSelfie(lanjutkan = false) {
+  if (!selfieFile.value || !ocrResult.value) return
+  const nomor = ++nomorWajah
+  const batal = () => nomor !== nomorWajah || !isAuto.value
+  const onAi = (ai: KeadaanAi) => { aiWajah.value = ai; aiWajahPada.value = Date.now() }
+  selfieError.value = ''; selfieScanning.value = true; aiWajah.value = null
+  const sudahLiveness = lanjutkan && !!livenessResult.value
+  if (!sudahLiveness) livenessResult.value = null
+  faceResult.value = null
   try {
-    selfieStage.value = 'AI memeriksa keaslian wajah…'
-    const l = (await ekyc.liveness(sessionId.value, selfieFile.value)).liveness
-    if (giliran !== giliranAi) return
-    livenessResult.value = l
-    selfieStage.value = 'AI mencocokkan wajah dengan foto e-KTP…'
-    const m = (await ekyc.faceMatch(sessionId.value)).face_match
-    if (giliran !== giliranAi) return
-    faceResult.value = m
+    if (!sudahLiveness) {
+      selfieStage.value = 'AI memeriksa keaslian wajah,'
+      let hasil: any
+      try {
+        hasil = lanjutkan ? (await ekyc.pantau(sessionId.value, 'liveness', onAi, batal)).selfie : await ekyc.liveness(sessionId.value, selfieFile.value, onAi, batal)
+      } catch (e: any) {
+        if (!lanjutkan || e?.data?.code !== 'hilang') throw e
+        hasil = await ekyc.liveness(sessionId.value, selfieFile.value, onAi, batal)
+      }
+      if (batal()) return
+      livenessResult.value = hasil
+    }
+    selfieStage.value = 'AI mencocokkan wajah dengan e-KTP,'
+    const cocok = await ekyc.faceMatch(sessionId.value, onAi, batal)
+    if (batal()) return
+    faceResult.value = cocok
   } catch (e: any) {
-    if (giliran !== giliranAi) return
-    selfieError.value = e?.data?.message || 'Gagal memeriksa swafoto. Coba lagi atau ambil ulang foto.'
-  } finally { if (giliran === giliranAi) selfieScanning.value = false }
+    if (e instanceof EkycBatal) return
+    if (kode(e) === 409) {
+      // Sesi habis: mulai sesi baru dari pembacaan e-KTP; swafoto menyusul otomatis
+      sessionId.value = ''; livenessResult.value = null
+      if (ktpFile.value) runKtpOcr(ktpFile.value)
+      return
+    }
+    if (e?.data?.code === 'face_not_found') livenessResult.value = null
+    selfieError.value = pesanAi(e, 'Swafoto belum bisa diperiksa. Coba lagi atau ambil ulang foto.')
+  } finally { if (nomor === nomorWajah) selfieScanning.value = false }
+}
+
+/** Jalan keluar saat AI gagal, penuh, atau terlalu lama: foto yang sudah ada ikut dibawa. */
+function keManual() {
+  nomorKtp++; nomorWajah++
+  ocrScanning.value = false; selfieScanning.value = false
+  ktpError.value = ''; selfieError.value = ''
+  router.replace({ query: { metode: 'manual' } })
 }
 
 // Baris hasil baca AI (field utama + detail dari raw_ocr)
@@ -825,14 +846,34 @@ function autofill() {
 }
 
 const stepValid = computed(() => {
-  if (step.value === 1) return !!ktpFile.value && !!selfieFile.value && !ocrScanning.value && !selfieScanning.value && !selfieWaiting.value
-    && !!acc.value.full_name && f.value.nik.length === 16 && !!f.value.mother_maiden_name && !!f.value.gender && !!f.value.birth_date && !!acc.value.birth_place
+  if (step.value === 1) return !!ktpFile.value && !!selfieFile.value && !ocrScanning.value && !selfieScanning.value && !selfieWaiting.value && !bukanKtp.value
+    && !!acc.value.full_name && /^\d{16}$/.test(f.value.nik) && !!f.value.mother_maiden_name && !!f.value.gender && !!f.value.birth_date && !!acc.value.birth_place
     && !!acc.value.bank && !!acc.value.bank_number && !!acc.value.bank_holder && (acc.value.bank !== 'Bank lainnya' || !!acc.value.bank_other)
   if (step.value === 2) return !!f.value.marital_status && !!f.value.education && !!pri.value.religion && !!f.value.address && !!f.value.province && !!f.value.city && pri.value.phone.length >= 9
     && (pri.value.npwp_has === 'tidak' || pri.value.npwp.length >= 15) && (pri.value.same_address || (!!pri.value.curr_address && !!pri.value.curr_city))
   if (step.value === 3) return f.value.occupation && f.value.source_of_fund && f.value.income_level && emp.value.company_name
   if (step.value === 4) return !!add.value.investment_objective && !!add.value.investment_experience && !!add.value.know_from
   return true
+})
+/** Isian wajib yang masih kosong, supaya tombol yang belum aktif ada penjelasannya. */
+const kurang = computed(() => {
+  const k: string[] = []
+  const wajib = (ada: unknown, nama: string) => { if (!ada) k.push(nama) }
+  if (step.value === 1) {
+    wajib(ktpFile.value && !bukanKtp.value, 'foto e-KTP'); wajib(selfieFile.value, 'swafoto')
+    wajib(acc.value.full_name, 'nama lengkap'); wajib(/^\d{16}$/.test(f.value.nik), 'NIK 16 digit'); wajib(f.value.mother_maiden_name, 'nama ibu kandung')
+    wajib(f.value.gender, 'jenis kelamin'); wajib(acc.value.birth_place, 'tempat lahir'); wajib(f.value.birth_date, 'tanggal lahir')
+    wajib(acc.value.bank && (acc.value.bank !== 'Bank lainnya' || acc.value.bank_other), 'bank'); wajib(acc.value.bank_number, 'nomor rekening'); wajib(acc.value.bank_holder, 'nama pemilik rekening')
+  } else if (step.value === 2) {
+    wajib(pri.value.religion, 'agama'); wajib(pri.value.npwp_has === 'tidak' || pri.value.npwp.length >= 15, 'nomor NPWP'); wajib(f.value.marital_status, 'status perkawinan'); wajib(f.value.education, 'pendidikan')
+    wajib(f.value.address, 'alamat'); wajib(f.value.province, 'provinsi'); wajib(f.value.city, 'kota')
+    wajib(pri.value.same_address || (pri.value.curr_address && pri.value.curr_city), 'alamat terkini'); wajib(pri.value.phone.length >= 9, 'nomor handphone')
+  } else if (step.value === 3) {
+    wajib(f.value.occupation, 'pekerjaan'); wajib(f.value.source_of_fund, 'sumber dana'); wajib(emp.value.company_name, 'nama perusahaan'); wajib(f.value.income_level, 'pendapatan per tahun')
+  } else if (step.value === 4) {
+    wajib(add.value.investment_objective, 'tujuan investasi'); wajib(add.value.investment_experience, 'pengalaman investasi'); wajib(add.value.know_from, 'dari mana mengetahui Lotus')
+  }
+  return k
 })
 const label = (opts: Record<string, string>, v: string) => opts[v] || v
 const reviewRows = computed(() => [
@@ -852,7 +893,6 @@ const canSubmit = computed(() => agreeTnc.value && agreeRdn.value && hasSig.valu
 
 async function nextStep() {
   error.value = ''
-  if (step.value === 1) autofill()
   goStep(step.value + 1)
 }
 
@@ -888,7 +928,10 @@ async function submit() {
     clearTimeout(saveTimer)
     await draft.clear()
   } catch (e: any) {
-    error.value = e?.data?.message || (e?.data?.errors ? Object.values(e.data.errors)[0]?.[0] : '') || 'Gagal submit.'
+    reviewing.value = false
+    const rinci = e?.data?.errors ? (Object.values(e.data.errors) as string[][])[0]?.[0] : ''
+    error.value = rinci || e?.data?.message || 'Pengajuan belum terkirim. Periksa sambungan internet, lalu kirim lagi; isian Anda tetap tersimpan.'
+    window.scrollTo({ top: 0 })
   } finally { loading.value = false }
 }
 const verifyResult = ref<any>(null)
