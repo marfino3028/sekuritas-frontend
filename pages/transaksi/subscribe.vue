@@ -47,7 +47,7 @@
 
         <!-- Server demo belum tersambung payment gateway: pembayaran disimulasikan -->
         <div v-if="!paid" class="pt-2">
-          <button :disabled="paying" class="w-full py-3 rounded-xl bg-accent-500 text-white text-sm font-semibold hover:bg-accent-600 disabled:opacity-60" @click="simulatePay">
+          <button :disabled="paying" class="w-full py-3 rounded-xl bg-accent-400 text-primary-900 text-sm font-semibold hover:bg-accent-300 disabled:opacity-60" @click="simulatePay">
             {{ paying ? 'Memproses…' : 'Saya Sudah Bayar (Simulasi Demo)' }}
           </button>
           <p class="text-[11px] text-slate-400 mt-2 text-center">Di produksi, status berubah otomatis dari payment gateway setelah transfer diterima.</p>

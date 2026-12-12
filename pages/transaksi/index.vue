@@ -32,7 +32,7 @@
           @click="activeTypeFilter = f.key"
           class="px-4 py-1.5 rounded-full text-xs font-medium border transition-colors"
           :class="activeTypeFilter === f.key
-            ? 'bg-accent-500 border-accent-500 text-white'
+            ? 'bg-accent-400 border-accent-400 text-primary-900'
             : 'bg-white border-slate-100 text-gray-600 hover:border-accent-300 hover:text-accent-600'"
         >
           {{ f.label }}
@@ -145,7 +145,7 @@
           <div class="flex justify-between items-center"><span class="text-sm text-gray-500">Status</span><StatusBadge :status="selectedTrx.status" /></div>
           <!-- Pembelian belum dibayar: simulasi bayar (server demo belum tersambung payment gateway) -->
           <button v-if="selectedTrx.type === 'subscription' && selectedTrx.status === 'pending'" :disabled="paying"
-            class="w-full mt-2 py-3 rounded-xl bg-accent-500 text-white text-sm font-semibold hover:bg-accent-600 disabled:opacity-60"
+            class="w-full mt-2 py-3 rounded-xl bg-accent-400 text-primary-900 text-sm font-semibold hover:bg-accent-300 disabled:opacity-60"
             @click="simulatePay(selectedTrx)">
             {{ paying ? 'Memproses…' : 'Saya Sudah Bayar (Simulasi Demo)' }}
           </button>
