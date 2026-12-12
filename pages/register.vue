@@ -62,7 +62,7 @@
               <div class="rounded-xl border border-slate-200 p-3.5">
                 <div class="flex items-center justify-between gap-3">
                   <p class="text-sm font-semibold text-slate-700">Kecocokan Perangkat</p>
-                  <button type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-primary-50 text-primary-700 hover:bg-primary-100" :disabled="checking" @click="deviceCheck">{{ checking ? 'Memeriksa…' : deviceOk ? 'Periksa ulang' : 'Device Check' }}</button>
+                  <button type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-primary-50 text-primary-700 hover:bg-primary-100" :disabled="checking" @click="deviceCheck">{{ checking ? 'Memeriksa…' : deviceOk ? 'Periksa ulang' : 'Periksa perangkat' }}</button>
                 </div>
                 <div v-if="checks.length" class="mt-3 grid grid-cols-2 gap-2">
                   <div v-for="c in checks" :key="c.key" class="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-semibold" :class="c.ok === null ? 'bg-slate-50 text-slate-400' : c.ok ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'">
@@ -145,7 +145,8 @@ const submit = async () => {
   if (form.value.password.length < 8) { error.value = 'Password minimal 8 karakter.'; return }
   if (form.value.password !== form.value.confirm) { error.value = 'Konfirmasi password tidak cocok.'; return }
   if (!(formEl.value && new FormData(formEl.value).get('agree'))) { error.value = 'Centang persetujuan Syarat & Ketentuan terlebih dahulu.'; return }
-  if (!deviceOk.value) { error.value = 'Periksa dulu kecocokan perangkat, lalu pastikan keempatnya hijau.'; return }
+  if (!deviceOk.value) await deviceCheck() // belum diperiksa: periksa sekarang, pengguna tidak perlu menekan tombol lain
+  if (!deviceOk.value) { error.value = `Perangkat belum siap: ${checks.value.filter((c) => !c.ok).map((c) => c.label.toLowerCase()).join(', ')}. Izinkan akses kamera di peramban, lalu coba lagi.`; return }
   try {
     const res: any = await authStore.registerEmail(form.value.email, form.value.password)
     autoActivated.value = !!res?.data?.auto_activated
