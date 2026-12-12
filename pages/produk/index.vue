@@ -55,7 +55,7 @@
       <div class="relative flex-shrink-0">
         <select
           v-model="sort"
-          class="appearance-none pl-4 pr-9 py-2 text-sm font-semibold text-primary-700 bg-white border border-slate-100 ring-1 ring-primary-50 rounded-xl shadow-card focus:outline-none focus:ring-2 focus:ring-primary-500 cursor-pointer"
+          class="appearance-none bg-none pl-4 pr-9 py-2 text-sm font-semibold text-primary-700 bg-white border border-slate-100 ring-1 ring-primary-50 rounded-xl shadow-card focus:outline-none focus:ring-2 focus:ring-primary-500 cursor-pointer"
         >
           <option v-for="opt in sortOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
         </select>

@@ -20,7 +20,7 @@
 
     <div v-else class="grid lg:grid-cols-3 gap-6">
       <!-- Picker -->
-      <div class="lg:col-span-1">
+      <div class="lg:col-span-1 min-w-0">
         <input v-model="search" type="text" aria-label="Cari produk" placeholder="Cari produk"
           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-primary-200" />
         <div class="space-y-1.5 max-h-[28rem] overflow-y-auto pr-1">
@@ -39,7 +39,7 @@
       </div>
 
       <!-- Comparison -->
-      <div class="lg:col-span-2">
+      <div class="lg:col-span-2 min-w-0">
         <div v-if="!selected.length" class="h-full flex items-center justify-center text-center text-slate-500 border-2 border-dashed border-slate-200 rounded-card p-10">
           Pilih produk untuk mulai membandingkan.
         </div>

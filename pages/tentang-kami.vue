@@ -1,7 +1,7 @@
 <template>
   <div ref="akar">
     <header class="kepala-halaman">
-      <h1>Platform reksa dana untuk manajer investasi</h1>
+      <h1>Platform untuk manajer investasi</h1>
       <p>
         HamzTech Reksa Dana adalah contoh. Perusahaan, produk, dan angkanya fiktif, tetapi aplikasi, CMS, dan verifikasinya
         berjalan sungguhan dan siap memakai merek Anda.

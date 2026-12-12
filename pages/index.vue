@@ -196,7 +196,7 @@ h1 { grid-column: 1 / -1; font-size: min(8.1vw, 15.5svh, 8.5rem); line-height: .
 .panggung > * { position: absolute; will-change: transform; }
 .muka { top: 0; left: 2.2em; z-index: 1; animation: naik .9s var(--lentur) both; }
 .belakang { left: 26.2em; top: 2.6em; transform: translateY(calc(var(--geser) * -70px)); animation: naik 1.1s .12s var(--lentur) backwards; }
-@keyframes naik { from { transform: translateY(90px); opacity: 0; } }
+@keyframes naik { from { transform: translateY(110px); } }
 
 /* ---------- Kop bagian ---------- */
 .kop { display: grid; gap: 16px clamp(24px, 5vw, 80px); padding: 0 var(--tepi); }

@@ -8,7 +8,7 @@
       <p class="hasil">{{ '+' + formatRp(total - modal) }} <span>{{ formatPersen(persen) }} dari modal</span></p>
       <svg viewBox="0 0 340 92" preserveAspectRatio="none" aria-hidden="true">
         <path :d="jalur + ' L340,92 L0,92 Z'" fill="currentColor" opacity=".16" />
-        <path class="garis" :d="jalur" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke" pathLength="1" />
+        <path class="garis" :d="jalur" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
       </svg>
       <div class="bulan"><span>Des 2025</span><span>Jun 2026</span><span>Des 2026</span></div>
     </div>
@@ -70,8 +70,8 @@ onMounted(() => {
 .nilai .hasil { font-weight: 700; }
 .nilai .hasil span { font-weight: 500; }
 .nilai svg { display: block; width: calc(100% + 2.3em); margin: .5em -1.15em 0; height: 5.4em; }
-.garis { stroke-dasharray: 1; animation: tarik 1.6s var(--lentur) both; }
-@keyframes tarik { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.nilai svg { animation: tarik 1.5s var(--lentur) both; }
+@keyframes tarik { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .bulan { display: flex; justify-content: space-between; font-size: .84em; margin-top: .55em; }
 .aksi { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5em; margin: .8em 0 1.1em; }
 .aksi span { text-align: center; padding: .7em 0; border-radius: .7em; background: var(--merek-muda); color: var(--merek-putih); font-weight: 700; font-size: .95em; }
