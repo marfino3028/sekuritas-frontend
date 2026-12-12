@@ -180,7 +180,7 @@
         <button v-if="step > 1" class="px-4 py-2.5 text-sm text-slate-600" :disabled="loading" @click="step--">Kembali</button>
         <span v-else></span>
         <button v-if="step < 4" class="px-6 py-2.5 bg-brand-gradient text-white text-sm font-semibold rounded-xl shadow-card disabled:opacity-50" :disabled="!stepValid" @click="step++">Berikutnya</button>
-        <button v-else class="px-6 py-2.5 bg-brand-gradient text-white text-sm font-semibold rounded-xl shadow-card disabled:opacity-50" :disabled="loading || !agreeTnc || !hasSig || !hasParaf" @click="submit">{{ loading ? 'Mengirim…' : 'Submit' }}</button>
+        <button v-else class="px-6 py-2.5 bg-brand-gradient text-white text-sm font-semibold rounded-xl shadow-card disabled:opacity-50" :disabled="loading || !agreeTnc || !hasSig || !hasParaf" @click="submit">{{ loading ? 'Mengirim…' : 'Kirim pengajuan' }}</button>
       </div>
     </div>
   </div>

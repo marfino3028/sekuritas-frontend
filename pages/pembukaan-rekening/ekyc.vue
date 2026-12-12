@@ -179,6 +179,7 @@
         <h2 class="text-lg font-display font-extrabold tracking-[-.025em] text-slate-800">Data Pribadi</h2>
         <p class="text-xs text-slate-500 -mt-2">{{ localOcr ? 'Sebagian terisi otomatis dari e-KTP — periksa & lengkapi.' : 'Isi sesuai data di e-KTP Anda.' }}</p>
         <F label="NIK (16 digit)"><input v-model="f.nik" inputmode="numeric" maxlength="16" class="fld" /></F>
+        <F label="Nama sesuai e-KTP"><input v-model="f.name" maxlength="120" autocomplete="name" class="fld" /></F>
         <F label="Nama Ibu Kandung"><input v-model="f.mother_maiden_name" class="fld" /></F>
         <div class="grid grid-cols-2 gap-3">
           <F label="Tanggal Lahir"><input v-model="f.birth_date" type="date" class="fld" /></F>
@@ -413,7 +414,7 @@ const selfieElapsed = computed(() => lamaAi(aiWajah.value, aiWajahPada.value))
 const bukanKtp = computed(() => isAuto.value && !!ocrResult.value && !ocrResult.value.nik)
 
 // Data
-const f = ref({ nik: '', mother_maiden_name: '', birth_date: '', gender: '', marital_status: '', education: '', address: '', province: '', city: '', postal_code: '', occupation: '', source_of_fund: '', income_level: '' })
+const f = ref({ name: '', nik: '', mother_maiden_name: '', birth_date: '', gender: '', marital_status: '', education: '', address: '', province: '', city: '', postal_code: '', occupation: '', source_of_fund: '', income_level: '' })
 const emp = ref({ acting_as: 'diri_sendiri', company_name: '', position: '', business_field: '', work_years: 0, work_months: 0, office: { country: 'Indonesia', postal_code: '', province: '', city: '', address: '', phone: '', email: '' } })
 const add = ref({ investment_objective: '', investment_experience: '', questions: Array(7).fill(false), know_from: '', fatca: Array(4).fill(false), tax_other: false })
 
@@ -721,6 +722,7 @@ function autofill() {
   const o = localOcr.value || {}
   const d = dukcapil.value?.data || {}
   if (o.nik) f.value.nik = o.nik
+  if (o.name) f.value.name = o.name
   if (o.birth_date || d.tgl_lahir) f.value.birth_date = o.birth_date || d.tgl_lahir
   if (o.gender || d.kelamin) f.value.gender = o.gender || (String(d.kelamin).toUpperCase().includes('PEREMPUAN') ? 'F' : 'M')
   if (o.marital_status) f.value.marital_status = o.marital_status
@@ -733,7 +735,7 @@ function autofill() {
 
 const stepValid = computed(() => {
   if (step.value === 1) return !!ktpFile.value && !!selfieFile.value && !ocrScanning.value && !selfieScanning.value && !selfieWaiting.value && !bukanKtp.value
-  if (step.value === 2) return /^\d{16}$/.test(f.value.nik) && f.value.mother_maiden_name && f.value.birth_date && f.value.gender && f.value.marital_status && f.value.education && f.value.address && f.value.province && f.value.city
+  if (step.value === 2) return /^\d{16}$/.test(f.value.nik) && f.value.name.trim().length > 1 && f.value.mother_maiden_name && f.value.birth_date && f.value.gender && f.value.marital_status && f.value.education && f.value.address && f.value.province && f.value.city
   if (step.value === 3) return f.value.occupation && f.value.source_of_fund && f.value.income_level && emp.value.company_name
   if (step.value === 4) return !!add.value.investment_objective && !!add.value.investment_experience && !!add.value.know_from
   return true

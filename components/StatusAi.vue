@@ -18,7 +18,7 @@ import type { KeadaanAi } from '~/composables/useEkyc'
 const props = defineProps<{ ai: KeadaanAi | null; detik: number; kerja: string }>()
 defineEmits<{ manual: [] }>()
 
-const lama = (s: number) => (s < 60 ? `${s} detik` : `${Math.floor(s / 60)} menit ${s % 60} detik`)
+const lama = (s: number) => (s < 60 ? `${s} detik` : `${Math.floor(s / 60)} menit${s % 60 ? ` ${s % 60} detik` : ''}`)
 const judul = computed(() => {
   if (!props.ai) return 'Mengirim foto…'
   if (props.ai.status === 'antre') return props.ai.posisi ? `Menunggu giliran, ${props.ai.posisi} foto di depan Anda` : 'Menunggu giliran'
