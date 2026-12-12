@@ -23,21 +23,6 @@
         </button>
       </div>
 
-      <!-- Filter: Reksa Dana / Saham -->
-      <div class="flex gap-2 mb-6">
-        <button
-          v-for="f in typeFilters"
-          :key="f.key"
-          @click="activeTypeFilter = f.key"
-          class="px-4 py-1.5 rounded-full text-xs font-medium border transition-colors"
-          :class="activeTypeFilter === f.key
-            ? 'bg-accent-500 border-accent-500 text-primary-900'
-            : 'bg-white border-slate-100 text-gray-600 hover:border-accent-300 hover:text-accent-700'"
-        >
-          {{ f.label }}
-        </button>
-      </div>
-
       <!-- Loading -->
       <div v-if="loading" class="space-y-4">
         <div v-for="i in 4" :key="i" class="bg-white rounded-card p-5 border border-slate-100 shadow-card animate-pulse">
@@ -138,7 +123,7 @@
           <div class="flex justify-between"><span class="text-sm text-gray-500">Reksa Dana</span><span class="text-sm font-medium text-gray-800 text-right">{{ selectedTrx.fund?.name }}</span></div>
           <div class="flex justify-between"><span class="text-sm text-gray-500">Jenis</span><span class="text-sm font-medium text-gray-800">{{ typeLabel(selectedTrx.type) }}</span></div>
           <div class="flex justify-between"><span class="text-sm text-gray-500">Nominal</span><span class="text-sm font-bold text-gray-800">{{ formatIDR(selectedTrx.amount) }}</span></div>
-          <div class="flex justify-between"><span class="text-sm text-gray-500">Unit</span><span class="text-sm font-medium text-gray-800">{{ selectedTrx.units?.toFixed(4) || '-' }} unit</span></div>
+          <div class="flex justify-between"><span class="text-sm text-gray-500">Unit</span><span class="text-sm font-medium text-gray-800">{{ Number(selectedTrx.units) ? `${Number(selectedTrx.units).toFixed(4)} unit` : 'Dihitung setelah diproses' }}</span></div>
           <div class="flex justify-between"><span class="text-sm text-gray-500">Tanggal</span><span class="text-sm font-medium text-gray-800">{{ new Date(selectedTrx.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) }}</span></div>
           <div class="flex justify-between"><span class="text-sm text-gray-500">Nomor Order</span><span class="text-sm font-medium text-gray-800">{{ selectedTrx.order_number }}</span></div>
           <div class="flex justify-between items-center"><span class="text-sm text-gray-500">Status</span><StatusBadge :status="selectedTrx.status" /></div>
@@ -179,7 +164,6 @@ const simulatePay = async (trx: any) => {
 }
 
 const activeMainTab = ref('orders')
-const activeTypeFilter = ref('all')
 const loading = ref(false)
 const transactions = ref<any[]>([])
 const selectedTrx = ref<any>(null)
@@ -187,12 +171,6 @@ const selectedTrx = ref<any>(null)
 const mainTabs = [
   { key: 'orders', label: 'Pesanan' },
   { key: 'history', label: 'Riwayat' },
-]
-
-const typeFilters = [
-  { key: 'all', label: 'Semua' },
-  { key: 'reksa_dana', label: 'Reksa Dana' },
-  { key: 'saham', label: 'Saham' },
 ]
 
 const TYPE_LABELS: Record<string, string> = {
