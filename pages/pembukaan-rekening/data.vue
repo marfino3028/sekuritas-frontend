@@ -2,7 +2,6 @@
   <div class="p-4 lg:p-8 max-w-3xl mx-auto">
     <!-- Hero -->
     <div class="relative overflow-hidden bg-brand-gradient rounded-card shadow-card p-6 lg:p-8 mb-6 text-white">
-      <div class="absolute -top-10 -right-10 w-44 h-44 rounded-full bg-white/10 blur-2xl"></div>
       <div class="relative">
         <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide mb-4">Pembukaan Rekening</span>
         <h1 class="text-2xl lg:text-3xl font-display font-extrabold tracking-tight">Lengkapi Data Nasabah</h1>
@@ -146,7 +145,7 @@
         </div>
         <label class="flex items-start gap-3 text-sm text-slate-600">
           <input type="checkbox" v-model="agreeTnc" class="mt-0.5 rounded text-primary-600" />
-          <span>Saya telah membaca, memahami, dan menyetujui seluruh <a href="#" class="text-primary-600 font-semibold">Syarat &amp; Ketentuan</a> yang berlaku.</span>
+          <span>Saya telah membaca, memahami, dan menyetujui seluruh <a href="https://lotussekuritas.com/services/securities/trading?code=5" target="_blank" rel="noopener" class="text-primary-600 font-semibold underline">Syarat &amp; Ketentuan</a> yang berlaku.</span>
         </label>
 
         <div class="pt-2 border-t border-slate-100">

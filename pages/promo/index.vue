@@ -1,9 +1,7 @@
 <template>
-  <div class="max-w-6xl mx-auto px-4 py-8 lg:py-12">
-    <div class="mb-8">
-      <h1 class="text-3xl lg:text-4xl font-display font-extrabold tracking-tight text-slate-800">Promo & Event</h1>
-      <p class="text-slate-500 mt-2">Ikuti event Lotus dan dapatkan reward khusus melalui link undangan.</p>
-    </div>
+  <div>
+    <UiKepalaHalaman judul="Promo dan acara" teks="Roadshow, seminar, dan webinar contoh untuk demo. Daftar lewat tautan undangan tiap acara." />
+  <div class="px-[var(--tepi)] py-8 lg:py-12">
 
     <!-- Loading -->
     <div v-if="loading" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -28,14 +26,15 @@
         class="group bg-white rounded-card border border-slate-100 shadow-card overflow-hidden hover:-translate-y-1 transition">
         <div class="h-32 bg-brand-gradient relative flex items-end p-4">
           <img v-if="e.banner_url" :src="e.banner_url" class="absolute inset-0 w-full h-full object-cover" :alt="e.name" />
-          <span class="relative inline-flex items-center rounded-full bg-white/20 text-white px-2.5 py-1 text-xs font-semibold backdrop-blur">{{ e.event_type_label }}</span>
+          <UiSampulKelopak v-else :benih="e.id" />
+          <span class="relative inline-flex items-center rounded-full bg-white text-primary-800 px-2.5 py-1 text-xs font-semibold">{{ e.event_type_label }}</span>
         </div>
         <div class="p-5">
           <div class="flex items-center gap-2 mb-2">
             <span v-if="e.is_ongoing" class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Berlangsung
             </span>
-            <span v-if="e.is_reward_available" class="text-xs font-semibold text-primary-600">🎁 Reward tersedia</span>
+            <span v-if="e.is_reward_available" class="text-xs font-semibold text-primary-600">Reward tersedia</span>
           </div>
           <h3 class="font-display font-bold text-slate-800 leading-snug line-clamp-2">{{ e.name }}</h3>
           <p class="text-sm text-slate-500 mt-1.5 line-clamp-2">{{ e.reward_description || e.description }}</p>
@@ -43,6 +42,7 @@
         </div>
       </NuxtLink>
     </div>
+  </div>
   </div>
 </template>
 

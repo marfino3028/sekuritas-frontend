@@ -3,8 +3,6 @@
     <div class="max-w-3xl mx-auto">
       <!-- Hero header: asimetris, rata-kiri, dengan orb gradient lembut -->
       <div class="relative overflow-hidden bg-brand-gradient rounded-card shadow-card p-6 lg:p-8 mb-6">
-        <div class="absolute -top-10 -right-8 w-44 h-44 rounded-full bg-accent-400/30 blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-12 left-1/3 w-40 h-40 rounded-full bg-primary-300/20 blur-3xl pointer-events-none"></div>
         <div class="relative">
           <p class="text-xs font-medium uppercase tracking-widest text-white/70 mb-2">Aktivitas</p>
           <h1 class="text-3xl lg:text-4xl font-display font-extrabold tracking-tight text-white">Transaksi</h1>

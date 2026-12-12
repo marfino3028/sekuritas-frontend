@@ -2,7 +2,6 @@
   <div>
     <NuxtLayout name="auth">
       <div class="relative bg-white rounded-card shadow-card ring-1 ring-primary-50 border border-slate-100 p-7 overflow-hidden">
-        <div class="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full bg-brand-soft opacity-70 blur-2xl"></div>
 
         <div class="relative">
           <!-- Sukses: cek email -->
@@ -27,7 +26,6 @@
 
           <!-- Form daftar -->
           <template v-else>
-            <span class="inline-flex items-center rounded-full bg-accent-100 text-accent-600 text-[11px] font-bold uppercase tracking-wider px-3 py-1 mb-3">Daftar</span>
             <h1 class="font-display text-3xl font-extrabold tracking-tight text-slate-900 mb-1.5">Buat Akun</h1>
             <p class="text-slate-500 text-sm mb-4">Daftar dengan email untuk mendapatkan User ID Anda.</p>
             <div class="mb-5 rounded-xl bg-primary-50 border border-primary-100 p-3.5 text-xs text-primary-800 leading-relaxed">
@@ -57,7 +55,7 @@
 
               <label class="flex items-start gap-3 text-sm text-slate-600">
                 <input v-model="agree" type="checkbox" class="mt-0.5 rounded border-slate-300 text-primary-600 focus:ring-primary-500" />
-                <span>Saya menyetujui <a href="#" class="text-primary-600 font-semibold">Syarat &amp; Ketentuan</a> dan <a href="#" class="text-primary-600 font-semibold">Kebijakan Privasi</a> PT Lotus Andalan Sekuritas.</span>
+                <span>Saya menyetujui <a href="https://lotussekuritas.com/services/securities/trading?code=5" target="_blank" rel="noopener" class="text-primary-600 font-semibold underline">Syarat &amp; Ketentuan</a> dan <a href="https://lotussekuritas.com/about/privacy-policy" target="_blank" rel="noopener" class="text-primary-600 font-semibold underline">Kebijakan Privasi</a> PT Lotus Andalan Sekuritas.</span>
               </label>
 
               <!-- Device check (seperti CGS): browser, koneksi, kamera, audio harus hijau sebelum daftar -->

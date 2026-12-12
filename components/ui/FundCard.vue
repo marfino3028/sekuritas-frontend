@@ -1,7 +1,6 @@
 <template>
   <div class="relative bg-white rounded-card border border-slate-100 ring-1 ring-primary-50 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-all overflow-hidden">
     <!-- soft indigo orb accent -->
-    <div class="pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full bg-brand-soft opacity-70 blur-2xl"></div>
 
     <div class="relative p-5">
       <!-- Fund header -->

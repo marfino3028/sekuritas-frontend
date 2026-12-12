@@ -16,8 +16,9 @@
     <div v-else class="bg-white rounded-card border border-slate-100 shadow-card overflow-hidden">
       <div class="h-44 bg-brand-gradient relative flex items-end p-6">
         <img v-if="event.banner_url" :src="event.banner_url" class="absolute inset-0 w-full h-full object-cover" :alt="event.name" />
-        <div class="relative">
-          <span class="inline-flex items-center rounded-full bg-white/20 text-white px-2.5 py-1 text-xs font-semibold backdrop-blur mb-2">{{ event.event_type_label }}</span>
+        <div v-else class="absolute inset-y-0 right-0 w-1/2 hidden sm:block"><UiSampulKelopak benih="1" /></div>
+        <div class="relative sm:max-w-[50%]">
+          <span class="inline-flex items-center rounded-full bg-white/20 text-white px-2.5 py-1 text-xs font-semibold mb-2">{{ event.event_type_label }}</span>
           <h1 class="text-2xl lg:text-3xl font-display font-extrabold text-white leading-tight">{{ event.name }}</h1>
         </div>
       </div>
@@ -25,15 +26,15 @@
       <div class="p-6 lg:p-8">
         <div class="flex flex-wrap gap-3 mb-5 text-sm">
           <span v-if="event.is_ongoing" class="inline-flex items-center gap-1.5 text-emerald-600 font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Sedang berlangsung</span>
-          <span class="text-slate-500">📅 {{ event.start_at }} — {{ event.end_at }}</span>
-          <span v-if="event.location" class="text-slate-500">📍 {{ event.location }}</span>
+          <span class="text-slate-500"><UiIkon nama="kalender" class="inline-block w-4 h-4 mr-1 align-[-3px]" />{{ event.start_at }} — {{ event.end_at }}</span>
+          <span v-if="event.location" class="text-slate-500"><UiIkon nama="lokasi" class="inline-block w-4 h-4 mr-1 align-[-3px]" />{{ event.location }}</span>
         </div>
 
         <p class="text-slate-600 leading-relaxed mb-6">{{ event.description }}</p>
 
         <!-- Reward -->
         <div v-if="event.reward_description" class="rounded-xl bg-primary-50 border border-primary-100 p-5 mb-6">
-          <p class="text-sm font-bold text-primary-800 flex items-center gap-2">🎁 Benefit Khusus via Link Ini</p>
+          <p class="text-sm font-bold text-primary-800 flex items-center gap-2"><UiIkon nama="hadiah" class="w-5 h-5" />Benefit Khusus via Link Ini</p>
           <p class="text-sm text-primary-700 mt-1.5">{{ event.reward_description }}</p>
           <p v-if="event.reward_quota" class="text-xs text-primary-500 mt-2">
             Kuota reward: {{ event.reward_slots_remaining }} / {{ event.reward_quota }} tersisa

@@ -1,42 +1,29 @@
 <template>
-  <div class="min-h-screen bg-white flex flex-col font-sans text-[#4D4D4D]">
-    <!-- Penanda demo: situs ini prototipe untuk Lotus Andalan Sekuritas, bukan situs resmi -->
-    <div class="bg-primary-900 text-white text-[11px] sm:text-xs text-center px-4 py-1.5">
-      Demo pembukaan rekening online untuk PT Lotus Andalan Sekuritas oleh HamzTech — bukan situs resmi. Situs resmi:
-      <a href="https://lotussekuritas.com" target="_blank" rel="noopener" class="underline underline-offset-2 font-semibold">lotussekuritas.com</a>
-    </div>
+  <div class="min-h-screen bg-white flex flex-col font-sans text-[#3D4466]">
+    <UiPenandaDemo />
 
-    <header class="sticky top-0 z-40 bg-white shadow-[0_2px_16px_rgba(37,43,97,0.06)]">
-      <div class="max-w-[1200px] mx-auto px-4 sm:px-6 h-[72px] lg:h-[96px] flex items-center justify-between gap-6">
-        <NuxtLink to="/" class="flex items-center shrink-0" aria-label="Lotus Andalan Sekuritas">
-          <img src="/logo.png" alt="Lotus Andalan Sekuritas" class="h-10 lg:h-[54px] w-auto object-contain" />
+    <header class="kepala" @keydown.esc="open = false">
+      <div class="baris">
+        <NuxtLink to="/" class="logo" aria-label="Lotus Andalan Sekuritas, ke beranda" @click="open = false">
+          <img src="/images/lotus/logo.svg" alt="Lotus Andalan Sekuritas" width="190" height="64" />
         </NuxtLink>
 
-        <nav class="hidden lg:flex items-center gap-6 text-[15px] text-[#1A1A1A]">
-          <NuxtLink to="/" aria-label="Beranda" class="hover:text-accent-600 transition-colors" :class="route.path === '/' ? 'text-primary-800' : ''">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3L12 3z"/></svg>
-          </NuxtLink>
-          <NuxtLink v-for="item in navItems" :key="item.label" :to="item.to" class="hover:text-accent-600 transition-colors" :class="isActive(item.to) ? 'text-accent-600 font-semibold' : ''">
-            {{ item.label }}
-          </NuxtLink>
+        <nav class="menu" aria-label="Menu utama">
+          <NuxtLink v-for="item in navItems" :key="item.label" :to="item.to" :class="{ kini: isActive(item.to) }">{{ item.label }}</NuxtLink>
         </nav>
 
-        <div class="flex items-center gap-2 sm:gap-3">
-          <template v-if="authStore.token">
-            <NuxtLink to="/dashboard" class="px-5 py-2.5 rounded-full bg-primary-800 text-white text-sm font-semibold hover:bg-primary-700 transition-colors">Portal Nasabah</NuxtLink>
-          </template>
+        <div class="aksi">
+          <NuxtLink v-if="authStore.token" to="/dashboard" class="tombol utama">Portal nasabah</NuxtLink>
           <template v-else>
-            <NuxtLink to="/login" class="hidden sm:inline-flex px-5 py-2.5 rounded-full bg-primary-800 text-white text-sm font-semibold hover:bg-primary-700 transition-colors">User Login</NuxtLink>
-            <NuxtLink to="/register" class="px-5 py-2.5 rounded-full bg-accent-500 text-white text-sm font-semibold hover:bg-accent-600 transition-colors">Open Account</NuxtLink>
+            <NuxtLink to="/login" class="masuk">Masuk</NuxtLink>
+            <NuxtLink to="/register" class="tombol utama">Buka rekening</NuxtLink>
           </template>
-          <button class="lg:hidden p-2 -mr-2 text-primary-800" :aria-expanded="open" aria-label="Menu" @click="open = !open">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" :d="open ? 'M6 6l12 12M18 6 6 18' : 'M4 7h16M4 12h16M4 17h16'"/></svg>
-          </button>
+          <button class="buka-menu" :aria-expanded="open" aria-controls="menu-hp" @click="open = !open">{{ open ? 'Tutup' : 'Menu' }}</button>
         </div>
       </div>
-      <nav v-if="open" class="lg:hidden border-t border-slate-100 px-4 py-2 flex flex-col">
-        <NuxtLink v-for="item in [{ to: '/', label: 'Home' }, ...navItems]" :key="item.label" :to="item.to" class="py-3 border-b border-slate-100 text-[15px] text-[#1A1A1A]" @click="open = false">{{ item.label }}</NuxtLink>
-        <NuxtLink v-if="!authStore.token" to="/login" class="py-3 text-[15px] font-semibold text-primary-800" @click="open = false">User Login</NuxtLink>
+      <nav v-if="open" id="menu-hp" class="menu-hp" aria-label="Menu">
+        <NuxtLink v-for="item in navItems" :key="item.label" :to="item.to" class="poster" @click="open = false">{{ item.label }}</NuxtLink>
+        <NuxtLink v-if="!authStore.token" to="/login" class="poster" @click="open = false">Masuk</NuxtLink>
       </nav>
     </header>
 
@@ -44,47 +31,41 @@
       <slot />
     </main>
 
-    <footer class="bg-[#F5F7FB] mt-20">
-      <div class="max-w-[1200px] mx-auto px-4 sm:px-6 pt-12">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-8 border-b border-slate-200">
-          <img src="/logo.png" alt="Lotus Andalan Sekuritas" class="h-12 w-auto self-start" />
-          <a href="tel:+622123951010" class="flex items-center gap-3 text-primary-800 font-bold text-lg">
-            <span class="w-12 h-12 rounded-full bg-white grid place-items-center shadow-sm">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 13v-1a8 8 0 0116 0v1M4 13a2 2 0 012-2h1v6H6a2 2 0 01-2-2v-2zm16 0a2 2 0 00-2-2h-1v6h1a2 2 0 002-2v-2z"/></svg>
-            </span>
-            +6221 2395 1010
-          </a>
+    <footer class="kaki">
+      <div class="kolom">
+        <div>
+          <h2>Kantor pusat</h2>
+          <p>The City Tower lantai 7<br>Jalan M.H. Thamrin 81<br>Jakarta Pusat 10310</p>
+          <a href="https://lotussekuritas.com/contact" target="_blank" rel="noopener">Alamat kantor cabang</a>
         </div>
-        <div class="grid gap-10 md:grid-cols-12 py-10 text-[15px]">
-          <div class="md:col-span-4 leading-relaxed">
-            <p>The City Tower Lantai 7. Jl. MH. Thamrin No. 81. Jakarta Pusat 10310</p>
-            <p>+6221 2395 1000</p>
-            <p class="mt-4">Customer Service</p>
-            <p>cs@lotussekuritas.com</p>
-          </div>
-          <ul class="md:col-span-3 space-y-4 font-semibold text-primary-900">
-            <li><NuxtLink to="/artikel" class="hover:text-accent-600">FAQ</NuxtLink></li>
-            <li><NuxtLink to="/promo" class="hover:text-accent-600">Pengumuman</NuxtLink></li>
-            <li><a href="#" class="hover:text-accent-600">Term and Condition</a></li>
-            <li><a href="#" class="hover:text-accent-600">Contact</a></li>
-          </ul>
-          <div class="md:col-span-5">
-            <p class="font-semibold text-primary-900 mb-4">Berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK)</p>
-            <div class="flex flex-wrap gap-2 text-[11px] font-bold">
-              <span v-for="o in ['IDX', 'KSEI', 'KPEI / IDClear', 'SIPF', 'LAPS SJK']" :key="o" class="px-3 py-2 rounded-lg bg-white border border-slate-200 text-primary-800">{{ o }}</span>
-            </div>
-          </div>
+        <div>
+          <h2>Layanan nasabah</h2>
+          <a href="tel:+622123951010">021 2395 1010</a>
+          <a href="mailto:cs@lotussekuritas.com">cs@lotussekuritas.com</a>
+          <a href="https://lotussekuritas.com/about/announcement" target="_blank" rel="noopener">Pengumuman</a>
+          <a href="https://lotussekuritas.com/about/faq" target="_blank" rel="noopener">Tanya jawab</a>
+          <a href="https://lotussekuritas.com/services/securities/trading?code=5" target="_blank" rel="noopener">Syarat dan ketentuan</a>
         </div>
-        <div class="flex flex-wrap gap-x-8 gap-y-4 pb-8 text-sm">
-          <span v-for="s in socials" :key="s.label" class="flex items-center gap-2.5">
-            <span class="w-10 h-10 rounded-full bg-primary-800 text-white grid place-items-center text-xs font-bold">{{ s.icon }}</span>{{ s.label }}
-          </span>
+        <div>
+          <h2>Di portal ini</h2>
+          <NuxtLink v-for="l in portal" :key="l.to" :to="l.to">{{ l.label }}</NuxtLink>
         </div>
-        <p class="text-center text-xs text-slate-500 border-t border-slate-200 py-6">
-          ©{{ new Date().getFullYear() }} PT LOTUS ANDALAN SEKURITAS · Demo oleh HamzTech
-        </p>
+        <div>
+          <h2>Ikuti Lotus</h2>
+          <a v-for="s in sosial" :key="s.ke" :href="s.ke" target="_blank" rel="noopener">{{ s.label }}</a>
+        </div>
       </div>
+
+      <p class="izin">Lotus berizin dan diawasi Otoritas Jasa Keuangan. Lembaga terkait:
+        <a v-for="(r, i) in regulator" :key="r.ke" :href="r.ke" target="_blank" rel="noopener">{{ r.label }}{{ i < regulator.length - 1 ? ', ' : '.' }}</a>
+      </p>
+
+      <img class="nama" src="/images/lotus/logo-kaki.svg" alt="Lotus Andalan Sekuritas" width="1400" height="392" loading="lazy" />
+
+      <p class="hak">© {{ new Date().getFullYear() }} PT Lotus Andalan Sekuritas. Demo ini dibuat HamzTech; foto, berita, dan harga saham diambil dari lotussekuritas.com.</p>
     </footer>
+
+    <UiPasangAplikasi />
   </div>
 </template>
 
@@ -93,21 +74,56 @@ const authStore = useAuthStore()
 const route = useRoute()
 const open = ref(false)
 
-// Menu mengikuti lotussekuritas.com; halaman demo yang tersedia dipetakan ke masing-masing menu
 const navItems = [
-  { to: '/#tentang', label: 'Tentang Kami' },
-  { to: '/produk', label: 'Layanan' },
-  { to: '/artikel', label: 'Research' },
-  { to: '/promo', label: 'Aktivitas' },
-  { to: '/bandingkan', label: 'Edukasi' },
-  { to: '/#platform', label: 'Download' },
+  { to: '/#saham', label: 'Saham' },
+  { to: '/artikel', label: 'Riset' },
+  { to: '/#edukasi', label: 'Edukasi' },
+  { to: '/produk', label: 'Reksa dana' },
+  { to: '/#platform', label: 'LOTS' },
+  { to: '/#tentang', label: 'Tentang' },
 ]
-const socials = [
-  { icon: 'IG', label: '@lotus_sekuritas' },
-  { icon: 'f', label: 'Lotus Andalan Sekuritas' },
-  { icon: 'X', label: '@lotus_sekuritas' },
-  { icon: 'YT', label: 'Lotus Andalan Sekuritas' },
-  { icon: 'in', label: 'Lotus Andalan Sekuritas' },
+const portal = [
+  { to: '/artikel', label: 'Artikel dan riset' },
+  { to: '/promo', label: 'Promo dan acara' },
+  { to: '/produk', label: 'Reksa dana' },
+  { to: '/bandingkan', label: 'Bandingkan produk' },
+  { to: '/manajer-investasi', label: 'Manajer investasi' },
+]
+const sosial = [
+  { label: 'Instagram', ke: 'https://www.instagram.com/lotus_sekuritas/' },
+  { label: 'YouTube', ke: 'https://www.youtube.com/@Lotussekuritas' },
+  { label: 'Facebook', ke: 'https://www.facebook.com/profile.php?id=100066979584345' },
+  { label: 'X', ke: 'https://twitter.com/lotus_sekuritas' },
+  { label: 'LinkedIn', ke: 'https://www.linkedin.com/company/lotussekuritas/' },
+]
+const regulator = [
+  { label: 'Bursa Efek Indonesia', ke: 'https://idx.co.id/id/anggota-bursa-dan-partisipan/profil-anggota-bursa/YJ' },
+  { label: 'KSEI', ke: 'https://www.ksei.co.id/' },
+  { label: 'IDClear', ke: 'https://www.idclear.co.id/' },
+  { label: 'Indonesia SIPF', ke: 'https://www.indonesiasipf.co.id/' },
+  { label: 'LAPS SJK', ke: 'https://lapssjk.id/' },
 ]
 const isActive = (path: string) => !path.includes('#') && route.path.startsWith(path)
 </script>
+
+<style scoped>
+.kepala { position: sticky; top: 0; z-index: 40; background: #fff; color: #1c2150; }
+.baris { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: 72px; padding-inline: var(--tepi); }
+.logo { display: flex; align-items: center; min-height: 44px; } .logo img { height: 52px; width: auto; margin-top: -8px; }
+.menu { display: none; gap: 0.25rem; font-weight: 600; } .menu a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 0.85rem; transition: background-color 0.2s; } .menu a:hover { background: #e9f5d0; } .menu a.kini { background: #252b61; color: #fff; }
+.aksi { display: flex; align-items: center; gap: 0.5rem; } .masuk, .buka-menu { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 0.75rem; font-weight: 600; } .masuk { display: none; } .masuk:hover, .buka-menu:hover { text-decoration: underline; text-underline-offset: 4px; }
+.utama { min-height: 44px; padding-inline: 1.25rem; font-size: 1rem; background: #252b61; color: #fff; } .utama:hover { background: #9bca41; color: #1c2150; }
+.menu-hp { background: #9bca41; padding: 0.75rem var(--tepi) 1.5rem; display: grid; animation: turun 0.35s cubic-bezier(0.16, 1, 0.3, 1); } .menu-hp a { font-size: 3rem; padding: 0.3rem 0; min-height: 48px; }
+@keyframes turun { from { opacity: 0; transform: translateY(-12px); } }
+@media (min-width: 1024px) { .menu { display: flex; } .masuk { display: inline-flex; } .buka-menu, .menu-hp { display: none; } }
+
+.kaki { background: #252b61; color: #dadeef; padding: clamp(3rem, 6vw, 5rem) var(--tepi) 1.5rem; line-height: 1.5; }
+.kolom { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem var(--sela); }
+.kaki h2 { font-size: 1.125rem; font-weight: 600; color: #fff; margin-bottom: 0.35rem; }
+.kolom a { display: flex; align-items: center; width: fit-content; max-width: 100%; min-height: 36px; overflow-wrap: anywhere; transition: color 0.2s; } .kolom a:hover { color: #9bca41; }
+.izin { margin-top: 2.5rem; max-width: 46rem; } .izin a:hover { color: #9bca41; }
+.nama { display: block; width: 100%; height: auto; margin: clamp(2.5rem, 6vw, 5rem) 0 1.5rem; }
+.hak { font-size: 0.9375rem; }
+@media (max-width: 767px) { .kolom { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kolom a { min-height: 44px; } .logo img { height: 46px; } .utama { padding-inline: 0.9rem; font-size: 0.9375rem; } .aksi { gap: 0.15rem; } .baris { gap: 0.5rem; height: 64px; } .kolom p { font-size: 0.9375rem; } .kolom { font-size: 0.9375rem; } }
+@media (prefers-reduced-motion: reduce) { .menu-hp { animation: none; } }
+</style>

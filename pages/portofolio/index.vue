@@ -7,8 +7,6 @@
       <div class="mb-8">
         <div class="relative overflow-hidden bg-brand-gradient rounded-card p-6 lg:p-8 text-white shadow-soft">
           <!-- soft gradient orbs -->
-          <div class="pointer-events-none absolute -top-16 -right-12 w-52 h-52 rounded-full bg-white/10 blur-2xl"></div>
-          <div class="pointer-events-none absolute -bottom-20 -left-10 w-44 h-44 rounded-full bg-accent-400/20 blur-2xl"></div>
 
           <div class="relative">
             <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white/90 mb-4">

@@ -44,26 +44,16 @@
       <div class="relative overflow-hidden rounded-card shadow-card aspect-[16/9] sm:aspect-[2/1]">
         <!-- Real image when available -->
         <img
-          v-if="article.image_url && !imgError"
+          v-if="gambarArtikel(article.image_url) && !imgError"
           :src="article.image_url"
           :alt="article.title"
           class="absolute inset-0 w-full h-full object-cover"
           @error="imgError = true"
         />
-        <!-- Branded gradient cover (default / fallback) -->
-        <div v-else class="absolute inset-0 bg-brand-gradient">
-          <div class="absolute -top-10 -right-10 w-48 h-48 rounded-full bg-white/10 blur-2xl"></div>
-          <div class="absolute -bottom-16 -left-10 w-56 h-56 rounded-full bg-accent-400/30 blur-3xl"></div>
-          <!-- Chart motif -->
-          <svg class="absolute right-6 bottom-6 w-28 h-28 text-white/15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3v18h18M7 14l3-3 3 3 5-6" />
-          </svg>
-        </div>
-        <!-- Gradient scrim for readable badge -->
-        <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
+        <UiSampulKelopak v-else :benih="article.id" />
         <!-- Category badge -->
         <div class="absolute top-4 left-4">
-          <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold shadow-soft" :class="categoryBadgeClass(article.category)">
+          <span class="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-primary-800">
             {{ article.category || 'Artikel' }}
           </span>
         </div>
@@ -95,21 +85,16 @@
             Sumber: {{ article.source }}
           </span>
         </div>
-        <p v-if="article.excerpt" class="mt-5 text-lg text-slate-600 leading-relaxed border-l-4 border-primary-200 pl-4">
+        <p v-if="article.excerpt" class="mt-5 text-lg text-slate-600 leading-relaxed">
           {{ article.excerpt }}
         </p>
       </header>
 
       <!-- Body content: render per paragraph -->
       <div class="max-w-prose">
-        <p
-          v-for="(para, i) in paragraphs"
-          :key="i"
-          class="text-slate-700 text-[1.0625rem] leading-8 mb-6 last:mb-0 whitespace-pre-line"
-        >
-          {{ para }}
-        </p>
-        <p v-if="!paragraphs.length" class="text-slate-400 italic">Konten belum tersedia.</p>
+        <component :is="b.jenis === 'h' ? 'h2' : 'p'" v-for="(b, i) in blok" :key="i" class="whitespace-pre-line"
+          :class="b.jenis === 'h' ? 'text-2xl font-bold text-slate-900 mt-8 mb-3' : b.jenis === 'li' ? 'text-slate-800 text-[1.125rem] leading-7 mb-3 pl-5 relative before:absolute before:left-0 before:top-[.55em] before:w-2 before:h-2 before:bg-accent-400' : 'text-slate-800 text-[1.125rem] leading-8 mb-6'">{{ b.teks }}</component>
+        <p v-if="!blok.length" class="text-slate-400 italic">Konten belum tersedia.</p>
       </div>
 
       <!-- Related articles -->
@@ -125,18 +110,13 @@
             <!-- Mini cover -->
             <div class="relative h-28 overflow-hidden">
               <img
-                v-if="rel.image_url"
+                v-if="gambarArtikel(rel.image_url)"
                 :src="rel.image_url"
                 :alt="rel.title"
                 class="absolute inset-0 w-full h-full object-cover"
               />
-              <div v-else class="absolute inset-0 bg-brand-gradient">
-                <div class="absolute -bottom-6 -right-4 w-24 h-24 rounded-full bg-white/10 blur-xl"></div>
-                <svg class="absolute right-3 bottom-2 w-12 h-12 text-white/20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3v18h18M7 14l3-3 3 3 5-6" />
-                </svg>
-              </div>
-              <span class="absolute top-2.5 left-2.5 inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold shadow-soft" :class="categoryBadgeClass(rel.category)">
+              <UiSampulKelopak v-else :benih="rel.id" />
+              <span class="absolute top-2.5 left-2.5 inline-flex px-2.5 py-1 rounded-full text-[13px] font-semibold bg-white text-primary-800">
                 {{ rel.category || 'Artikel' }}
               </span>
             </div>
@@ -218,30 +198,13 @@ const article = ref<Article | null>(null)
 const related = ref<RelatedArticle[]>([])
 const imgError = ref(false)
 
-// Pisah konten per paragraf (newline ganda) -> tiap blok jadi <p>
-const paragraphs = computed(() => {
-  const raw = article.value?.content || ''
-  return raw
-    .split(/\n\s*\n/)
-    .map((p) => p.trim())
-    .filter((p) => p.length > 0)
-})
+const blok = computed(() => blokArtikel(article.value?.content || ''))
 
 const formatDateLong = (d?: string | null) => {
   if (!d) return ''
   const date = new Date(d)
   if (isNaN(date.getTime())) return d
   return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
-}
-
-// Badge warna per kategori
-const categoryBadgeClass = (category?: string | null) => {
-  const c = (category || '').toLowerCase()
-  if (c.includes('berita') || c.includes('pasar')) return 'bg-primary-100 text-primary-700'
-  if (c.includes('edukasi')) return 'bg-accent-100 text-accent-700'
-  if (c.includes('tips')) return 'bg-emerald-100 text-emerald-700'
-  if (c.includes('analisis')) return 'bg-amber-100 text-amber-700'
-  return 'bg-slate-100 text-slate-700'
 }
 
 const loadArticle = async () => {

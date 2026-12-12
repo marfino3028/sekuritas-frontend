@@ -1,9 +1,7 @@
 <template>
-  <div class="max-w-6xl mx-auto px-4 py-8 lg:py-12">
-    <div class="mb-6">
-      <h1 class="text-3xl lg:text-4xl font-display font-extrabold tracking-tight text-slate-800">Bandingkan</h1>
-      <p class="text-slate-500 mt-2">Pilih hingga 3 untuk membandingkan performa dan karakteristiknya.</p>
-    </div>
+  <div>
+    <UiKepalaHalaman judul="Bandingkan produk" teks="Pilih sampai tiga produk, lalu lihat kinerja dan biayanya berdampingan." />
+  <div class="px-[var(--tepi)] py-8 lg:py-12">
 
     <!-- Tabs -->
     <div class="inline-flex rounded-xl bg-slate-100 p-1 mb-6">
@@ -73,6 +71,7 @@
         </div>
       </div>
     </div>
+  </div>
   </div>
 </template>
 

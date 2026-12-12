@@ -2,8 +2,7 @@ import type { Config } from 'tailwindcss'
 
 // ============================================================
 // Design System — Lotus Andalan Sekuritas (demo)
-// Warna dari logo lotussekuritas.com: navy #252B61, hijau #9BCA41, font Inter.
-// Sumber: CSS asli danapathi.co.id (lihat sekuritas-infra/DESIGN_DANAPATHI.md).
+// Warna dari logo lotussekuritas.com: navy #252B61, hijau #9BCA41, huruf Big Shoulders (judul) + Public Sans.
 // Navy = semua teks/judul/tombol utama, hijau = aksen kecil (CTA, angka naik).
 // Nama token `primary`(navy) & `accent`(hijau) dipertahankan agar kelas lama ikut.
 // ============================================================
@@ -62,9 +61,8 @@ export default {
         mist: '#E2E8F0',
       },
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['Inter', 'sans-serif'],
-        inter: ['Inter', 'sans-serif'],
+        sans: ['"Public Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Public Sans"', 'sans-serif'],
       },
       letterSpacing: {
         heading: '-0.04em',
@@ -77,7 +75,7 @@ export default {
         btnsm: '12px',
         btn: '18px',
         input: '16px',
-        card: '22px',
+        card: '10px',
         strip: '28px',
         panel: '30px',
         box: '34px',
@@ -93,9 +91,9 @@ export default {
         cta: '0 8px 18px rgba(25,135,84,0.25)',
       },
       backgroundImage: {
-        'brand-gradient': 'linear-gradient(160deg, #14365F 0%, #0F2F55 100%)',
-        'brand-soft': 'linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%)',
-        trust: 'linear-gradient(135deg, #0F3D75 0%, #1F4F87 100%)',
+        'brand-gradient': 'linear-gradient(#252B61, #252B61)',
+        'brand-soft': 'linear-gradient(#EEF0F8, #EEF0F8)',
+        trust: 'linear-gradient(#2D3577, #2D3577)',
         'hero-fade': 'linear-gradient(90deg, rgba(248,249,251,.97) 0%, rgba(248,249,251,.9) 35%, rgba(248,249,251,.62) 55%, rgba(248,249,251,.2) 75%, rgba(248,249,251,0) 100%)',
       },
     },

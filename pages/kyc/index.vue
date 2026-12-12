@@ -2,13 +2,11 @@
   <div class="p-4 lg:p-8 max-w-3xl mx-auto">
     <!-- Hero -->
     <div class="relative overflow-hidden bg-brand-gradient rounded-card shadow-card p-6 lg:p-8 mb-6 text-white">
-      <div class="absolute -top-10 -right-10 w-44 h-44 rounded-full bg-white/10 blur-2xl"></div>
-      <div class="absolute -bottom-12 -left-6 w-36 h-36 rounded-full bg-accent-300/20 blur-2xl"></div>
       <div class="relative">
         <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide mb-4">Pembukaan Rekening</span>
         <h1 class="text-3xl lg:text-4xl font-display font-extrabold tracking-tight">{{ showChoice ? 'Pilih Metode Verifikasi' : 'Status Verifikasi' }}</h1>
         <p class="text-white/80 text-sm mt-2 max-w-md">
-          {{ showChoice ? 'Verifikasi identitas sekali untuk mulai berinvestasi reksa dana di Lotus.' : 'Pantau proses pembukaan rekening reksa dana Anda.' }}
+          {{ showChoice ? 'Verifikasi identitas sekali untuk mulai bertransaksi di Lotus.' : 'Pantau proses pembukaan rekening Anda.' }}
         </p>
       </div>
     </div>
@@ -52,7 +50,7 @@
       <div class="mt-5 rounded-card bg-slate-50 border border-slate-100 p-4 text-xs text-slate-500 leading-relaxed">
         <p class="font-semibold text-slate-700 mb-1">Siapkan sebelum mulai</p>
         e-KTP asli, NPWP (bila ada), dan buku tabungan / tangkapan layar m-banking atas nama sendiri.
-        Data Anda hanya dipakai untuk pembukaan rekening reksa dana dan pendaftaran SID ke KSEI sesuai ketentuan OJK.
+        Data Anda hanya dipakai untuk pembukaan rekening efek dan pendaftaran SID ke KSEI sesuai ketentuan OJK.
       </div>
     </template>
 
@@ -148,7 +146,7 @@ const timeline = computed(() => {
       ? { title: 'Identitas terverifikasi', desc: k.auto_approved ? `Lolos verifikasi otomatis (eKYC) · ${fmtDate(k.reviewed_at)}` : `Disetujui tim Operasional · ${fmtDate(k.reviewed_at)}`, state: 'done' }
       : { title: 'Verifikasi identitas', desc: 'Sedang diperiksa tim Operasional, maksimal 1×24 jam kerja.', state: 'current' },
     sidActive
-      ? { title: 'SID & rekening reksa dana aktif', desc: `SID ${k.sid_number}`, state: 'done' }
+      ? { title: 'SID & rekening efek aktif', desc: `SID ${k.sid_number}`, state: 'done' }
       : { title: 'Pendaftaran SID ke KSEI', desc: 'Tim Operasional mendaftarkan data Anda ke KSEI (S-INVEST) untuk penerbitan SID & IFUA.', state: approved ? 'current' : 'todo' },
     { title: 'Siap berinvestasi', desc: sidActive ? 'Rekening siap dipakai membeli reksa dana.' : 'Anda akan menerima email saat rekening siap.', state: sidActive ? 'done' : 'todo' },
   ]

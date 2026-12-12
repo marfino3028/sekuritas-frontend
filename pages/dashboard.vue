@@ -44,24 +44,15 @@
     <div class="mb-6 flex items-start justify-between gap-4">
       <div>
         <h2 class="font-display text-2xl lg:text-3xl font-extrabold tracking-tight text-slate-900">
-          Selamat Datang, {{ firstName }}!
+          Halo, {{ firstName }}
         </h2>
         <p class="text-slate-400 text-xs mt-1">{{ todayDate }}</p>
       </div>
-      <!-- Market pulse chip -->
-      <div class="hidden sm:flex items-center gap-1.5 bg-green-50 border border-green-100 rounded-full px-3 py-1.5">
-        <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
-        <span class="text-xs font-medium text-green-700">Pasar Aktif</span>
-      </div>
+      <p class="hidden sm:block text-right text-sm text-slate-600"><b class="block text-primary-800">{{ bursa.judul }}</b>{{ bursa.ket }}</p>
     </div>
 
     <!-- Portfolio Hero Card -->
     <div class="relative overflow-hidden rounded-card mb-6 text-white bg-brand-gradient shadow-soft">
-      <!-- Decorative orbs -->
-      <div class="absolute -top-20 -right-16 w-64 h-64 rounded-full opacity-25 blur-2xl"
-           style="background: radial-gradient(circle, #9FD6BB, transparent 70%)"></div>
-      <div class="absolute -bottom-16 -left-12 w-48 h-48 rounded-full opacity-20 blur-2xl"
-           style="background: radial-gradient(circle, #8AA5C6, transparent 70%)"></div>
 
       <div class="relative p-6 lg:p-7">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
@@ -107,10 +98,7 @@
         :to="action.to"
         class="bg-white rounded-card p-4 border border-slate-100 shadow-card flex flex-col items-center gap-2.5 hover:shadow-card-hover hover:-translate-y-0.5 transition-all text-center"
       >
-        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xl"
-             :style="`background: ${action.bg}`">
-          {{ action.icon }}
-        </div>
+        <UiIkon :nama="action.icon" class="w-7 h-7 text-primary-600" />
         <span class="text-xs font-semibold text-slate-600 leading-tight">{{ action.label }}</span>
       </NuxtLink>
     </div>
@@ -209,6 +197,8 @@ import { formatIDR } from '~/composables/useApi'
 definePageMeta({ middleware: 'auth' })
 
 const authStore = useAuthStore()
+const kini = waktuJakarta()
+const bursa = statusBursa(kini.hari, kini.menit)
 
 const firstName = computed(() => {
   return authStore.user?.name?.split(' ')[0] || 'Investor'
@@ -254,11 +244,35 @@ const checklist = computed(() => [
 ])
 
 const quickActions = [
-  { label: 'Beli', icon: '📈', to: '/produk', bg: 'linear-gradient(135deg, #D9E3EF, #CDEBDC)' },
-  { label: 'Portofolio', icon: '💼', to: '/portofolio', bg: 'linear-gradient(135deg, #EEF3F9, #D9E3EF)' },
-  { label: 'Transaksi', icon: '📋', to: '/transaksi', bg: 'linear-gradient(135deg, #E9F5EF, #CDEBDC)' },
-  { label: 'Profil', icon: '⚙️', to: '/profil', bg: 'linear-gradient(135deg, #F8FAFC, #EEF3F9)' },
+  { label: 'Beli', icon: 'naik', to: '/produk' },
+  { label: 'Portofolio', icon: 'tas', to: '/portofolio' },
+  { label: 'Transaksi', icon: 'daftar', to: '/transaksi' },
+  { label: 'Profil', icon: 'orang', to: '/profil' },
 ]
 
-const recentTransactions: any[] = []
+// Ringkasan portofolio dan 5 transaksi terakhir dari API (sebelumnya angka statis 0)
+const recentTransactions = ref<any[]>([])
+const { get } = useApi()
+onMounted(async () => {
+  try {
+    const res = await get<{ data: any }>('/portfolio/summary')
+    const d = res?.data ?? {}
+    portfolioData.totalValue = Number(d.total_current_value) || 0
+    portfolioData.totalInvested = Number(d.total_invested) || 0
+    portfolioData.returnAmount = Number(d.total_unrealized_gain) || 0
+    portfolioData.returnPercent = Number(d.overall_roi_percent) || 0
+  } catch { /* belum KYC / belum punya portofolio */ }
+  try {
+    const res = await get<{ data: any }>('/transactions', { per_page: 5 })
+    const list = Array.isArray(res?.data) ? res.data : (res?.data?.data ?? [])
+    recentTransactions.value = list.slice(0, 5).map((t: any) => ({
+      id: t.id,
+      type: t.type,
+      status: t.status,
+      amount: Number(t.amount) || 0,
+      fund_name: t.fund?.name ?? '-',
+      date: t.created_at ? new Date(t.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '',
+    }))
+  } catch { recentTransactions.value = [] }
+})
 </script>

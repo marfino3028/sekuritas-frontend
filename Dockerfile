@@ -38,6 +38,13 @@ server {
     gzip_min_length 1024;
     gzip_types text/plain text/css text/javascript application/javascript application/json image/svg+xml;
 
+    # Service worker, manifes, dan halaman cadangan selalu dicek ulang
+    location ~* ^/(sw\.js|manifest\.webmanifest|offline\.html|index\.html)$ {
+        default_type application/manifest+json;
+        types { application/javascript js; text/html html; application/manifest+json webmanifest; }
+        add_header Cache-Control "no-cache";
+    }
+
     # Cache static assets
     location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
         expires 1y;

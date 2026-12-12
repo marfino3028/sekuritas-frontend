@@ -45,8 +45,6 @@
     <div v-else-if="fund" class="space-y-5">
       <!-- Fund hero card (indigo gradient) -->
       <div class="relative overflow-hidden rounded-card bg-brand-gradient shadow-card p-6 text-white">
-        <div class="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
-        <div class="absolute -bottom-16 -left-8 w-44 h-44 rounded-full bg-accent-400/30 blur-3xl pointer-events-none"></div>
 
         <div class="relative flex items-start gap-4">
           <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-primary-700 bg-white font-display font-extrabold text-2xl flex-shrink-0 shadow-lg">
@@ -56,10 +54,10 @@
             <h1 class="font-display font-extrabold tracking-tight text-2xl leading-tight">{{ fund.name }}</h1>
             <p class="text-sm text-white/70 mt-0.5">{{ fund.fund_code }} • {{ fund.investment_manager }}</p>
             <div class="flex flex-wrap items-center gap-2 mt-3">
-              <span v-if="fund.fund_type_label" class="px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white backdrop-blur">
+              <span v-if="fund.fund_type_label" class="px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white">
                 {{ fund.fund_type_label }}
               </span>
-              <span class="px-3 py-1 rounded-full text-xs font-semibold backdrop-blur bg-white/15 text-white">
+              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white">
                 {{ fund.risk_label }}
               </span>
               <span v-if="fund.is_syariah" class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">
@@ -71,18 +69,18 @@
 
         <!-- NAV pill stats -->
         <div class="relative mt-6 grid grid-cols-3 gap-3">
-          <div class="rounded-2xl bg-white/10 backdrop-blur p-4">
+          <div class="rounded-2xl bg-white/10 p-4">
             <p class="text-xs text-white/60 mb-1">NAV/unit</p>
             <p class="text-lg font-bold">{{ formatIDR(fund.nav_per_unit) }}</p>
             <p v-if="fund.nav_date" class="text-[10px] text-white/50 mt-0.5">{{ formatDate(fund.nav_date) }}</p>
           </div>
-          <div class="rounded-2xl bg-white/10 backdrop-blur p-4">
+          <div class="rounded-2xl bg-white/10 p-4">
             <p class="text-xs text-white/60 mb-1">Performa 1 Thn</p>
             <p class="text-lg font-bold" :class="(fund.performance_1yr ?? 0) >= 0 ? 'text-green-300' : 'text-red-300'">
               {{ formatPercent(fund.performance_1yr ?? 0) }}
             </p>
           </div>
-          <div class="rounded-2xl bg-white/10 backdrop-blur p-4">
+          <div class="rounded-2xl bg-white/10 p-4">
             <p class="text-xs text-white/60 mb-1">Dana Kelolaan</p>
             <p class="text-lg font-bold">{{ formatAUM(fund.total_aum) }}</p>
           </div>
@@ -210,7 +208,7 @@
       </div>
 
       <!-- Action: Buy (public-aware) -->
-      <div class="sticky bottom-4 bg-white/90 backdrop-blur rounded-card p-3 border border-slate-100 shadow-card-hover">
+      <div class="sticky bottom-4 bg-white/90 rounded-card p-3 border border-slate-100 shadow-card-hover">
         <button
           @click="handleBuy"
           class="w-full py-3.5 rounded-xl font-bold text-sm bg-primary-600 text-white hover:bg-primary-700 hover:-translate-y-0.5 transition-all shadow-card"

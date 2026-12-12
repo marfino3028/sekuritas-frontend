@@ -5,7 +5,7 @@
   "scripts": {
     "build": "nuxt build",
     "dev": "TMPDIR=/tmp nuxt dev",
-    "generate": "nuxt generate",
+    "generate": "nuxt generate && node scripts/versi-sw.mjs",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare"
   },

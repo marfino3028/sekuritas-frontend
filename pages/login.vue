@@ -2,9 +2,7 @@
   <div>
     <NuxtLayout name="auth">
       <div class="relative bg-white rounded-card shadow-card ring-1 ring-primary-50 border border-slate-100 p-7 overflow-hidden">
-        <div class="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full bg-brand-soft opacity-70 blur-2xl"></div>
         <div class="relative">
-          <span class="inline-flex items-center rounded-full bg-accent-100 text-accent-600 text-[11px] font-bold uppercase tracking-wider px-3 py-1 mb-3">Masuk</span>
           <h1 class="font-display text-3xl font-extrabold tracking-tight text-slate-900 mb-1.5">Selamat Datang</h1>
           <p class="text-slate-500 text-sm mb-6">Masuk ke akun Lotus Anda.</p>
 

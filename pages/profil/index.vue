@@ -3,8 +3,6 @@
     <!-- Profile header -->
     <div class="relative overflow-hidden bg-brand-gradient rounded-card p-6 lg:p-7 text-white mb-6 shadow-soft">
       <!-- soft gradient orbs -->
-      <div class="pointer-events-none absolute -top-10 -right-8 w-40 h-40 rounded-full bg-accent-400/30 blur-3xl"></div>
-      <div class="pointer-events-none absolute -bottom-14 -left-10 w-44 h-44 rounded-full bg-primary-300/20 blur-3xl"></div>
 
       <div class="relative flex items-center gap-4">
         <div class="w-16 h-16 bg-white/15 ring-2 ring-white/25 rounded-2xl flex items-center justify-center text-3xl font-display font-extrabold">
@@ -69,7 +67,7 @@
           class="w-full flex items-center gap-3 px-6 py-4 hover:bg-primary-50/60 transition-colors text-left group"
         >
           <div class="w-9 h-9 bg-primary-50 text-primary-600 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-primary-100 transition-colors">
-            <span class="text-base">{{ item.icon }}</span>
+            <UiIkon :nama="item.icon" class="w-5 h-5 text-primary-600" />
           </div>
           <div class="flex-1">
             <p class="text-sm font-medium text-slate-800">{{ item.label }}</p>
@@ -93,7 +91,7 @@
           class="w-full flex items-center gap-3 px-6 py-4 hover:bg-primary-50/60 transition-colors text-left group"
         >
           <div class="w-9 h-9 bg-primary-50 text-primary-600 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-primary-100 transition-colors">
-            <span class="text-base">{{ item.icon }}</span>
+            <UiIkon :nama="item.icon" class="w-5 h-5 text-primary-600" />
           </div>
           <span class="flex-1 text-sm font-medium text-slate-800">{{ item.label }}</span>
           <svg class="w-4 h-4 text-slate-300 group-hover:text-primary-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -175,18 +173,18 @@ const RISK_LABELS: Record<string, string> = {
 const riskProfileLabel = computed(() => RISK_LABELS[authStore.user?.risk_profile_result || ''] || '-')
 
 const accountSettings = [
-  { label: 'Ubah Email', desc: 'Perbarui alamat email Anda', icon: '📧', action: 'email' },
-  { label: 'Ubah Nomor HP', desc: 'Verifikasi nomor HP baru', icon: '📱', action: 'phone' },
-  { label: 'Ubah PIN', desc: 'Ganti PIN keamanan akun', icon: '🔒', action: 'pin' },
-  { label: 'Data Profil', desc: 'Lihat informasi KYC Anda', icon: '👤', action: 'profile' },
-  { label: 'Rekening Bank', desc: 'Kelola rekening bank terdaftar', icon: '🏦', action: 'bank' },
+  { label: 'Ubah Email', desc: 'Perbarui alamat email Anda', icon: 'surat', action: 'email' },
+  { label: 'Ubah Nomor HP', desc: 'Verifikasi nomor HP baru', icon: 'ponsel', action: 'phone' },
+  { label: 'Ubah PIN', desc: 'Ganti PIN keamanan akun', icon: 'kunci', action: 'pin' },
+  { label: 'Data Profil', desc: 'Lihat informasi KYC Anda', icon: 'orang', action: 'profile' },
+  { label: 'Rekening Bank', desc: 'Kelola rekening bank terdaftar', icon: 'bank', action: 'bank' },
 ]
 
 const supportItems = [
-  { label: 'Hubungi Kami', icon: '💬', action: 'contact' },
-  { label: 'Syarat & Ketentuan', icon: '📋', action: 'terms' },
-  { label: 'Kebijakan Privasi', icon: '🔐', action: 'privacy' },
-  { label: 'Pertanyaan Umum (FAQ)', icon: '❓', action: 'faq' },
+  { label: 'Hubungi Kami', icon: 'pesan', action: 'contact' },
+  { label: 'Syarat & Ketentuan', icon: 'dokumen', action: 'terms' },
+  { label: 'Kebijakan Privasi', icon: 'perisai', action: 'privacy' },
+  { label: 'Pertanyaan Umum (FAQ)', icon: 'tanya', action: 'faq' },
 ]
 
 const handleMenuClick = (item: any) => {

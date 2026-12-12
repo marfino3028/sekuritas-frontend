@@ -1,35 +1,9 @@
 <template>
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 lg:py-10">
-    <!-- Hero -->
-    <div class="relative overflow-hidden bg-brand-gradient rounded-card shadow-card p-6 lg:p-10 mb-8">
-      <div class="absolute -top-16 -right-10 w-56 h-56 rounded-full bg-accent-400/30 blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-20 -left-12 w-64 h-64 rounded-full bg-primary-400/30 blur-3xl pointer-events-none"></div>
-
-      <div class="relative max-w-2xl">
-        <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold tracking-wide uppercase backdrop-blur mb-4">
-          Wawasan Pasar Modal
-        </span>
-        <h1 class="font-display font-extrabold tracking-tight text-3xl lg:text-4xl text-white">Artikel &amp; Berita</h1>
-        <p class="text-primary-100 text-sm lg:text-base mt-2">
-          Edukasi, analisis, dan kabar terbaru seputar reksa dana &amp; investasi untuk membantu keputusan finansial Anda.
-        </p>
-
-        <!-- Search box (inside hero) -->
-        <div class="relative mt-6 max-w-md">
-          <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-primary-300 pointer-events-none">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
-            </svg>
-          </span>
-          <input
-            v-model="search"
-            type="text"
-            placeholder="Cari artikel atau berita..."
-            class="w-full pl-11 pr-4 py-3 rounded-xl bg-white/95 backdrop-blur border-0 text-sm text-slate-800 placeholder-slate-400 shadow-soft focus:ring-2 focus:ring-white/70 focus:outline-none"
-          />
-        </div>
-      </div>
-    </div>
+  <div>
+    <UiKepalaHalaman judul="Riset dan artikel" teks="Kabar pasar, analisis, dan pelajaran investasi dari redaksi portal. Isinya dikelola lewat CMS.">
+      <input v-model="search" type="search" aria-label="Cari artikel" placeholder="Cari artikel atau berita" class="mt-6 w-full max-w-md px-4 py-3 bg-white border-0 text-base text-slate-900 placeholder-slate-500" />
+    </UiKepalaHalaman>
+  <div class="px-[var(--tepi)] py-8 lg:py-12">
 
     <!-- Category chips -->
     <div v-if="categories.length" class="flex flex-wrap gap-2 mb-7">
@@ -119,7 +93,7 @@
         <!-- Cover -->
         <div
           class="relative h-44 overflow-hidden"
-          :class="article.image_url ? '' : catCover(article.category)"
+          
         >
           <img
             v-if="article.image_url"
@@ -128,20 +102,13 @@
             class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             @error="onImgError($event, article)"
           />
-          <!-- Gradient overlay / motif -->
-          <template v-else>
-            <div class="absolute -top-8 -right-6 w-32 h-32 rounded-full bg-white/15 blur-xl pointer-events-none"></div>
-            <div class="absolute -bottom-10 -left-8 w-36 h-36 rounded-full bg-black/10 blur-2xl pointer-events-none"></div>
-            <svg class="absolute right-4 bottom-3 w-20 h-20 text-white/25" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3v18h18M7 14l3-3 3 3 5-6" />
-            </svg>
-          </template>
+          <UiSampulKelopak v-else :benih="article.id" />
 
           <!-- Category badge -->
           <div class="absolute top-3 left-3 z-10">
             <span
-              class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide backdrop-blur"
-              :class="article.image_url ? catBadgeOnImage : catBadge(article.category)"
+              class="inline-flex items-center px-2.5 py-1 rounded-full text-[13px] font-semibold bg-white text-primary-800"
+              
             >
               {{ article.category }}
             </span>
@@ -165,6 +132,7 @@
         </div>
       </button>
     </div>
+  </div>
   </div>
 </template>
 
@@ -202,27 +170,6 @@ const formatDate = (date: string): string => {
   return new Date(date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
-// Category -> branded gradient cover
-const catCover = (category: string): string => {
-  const c = (category || '').toLowerCase()
-  if (c.includes('edukasi')) return 'bg-gradient-to-br from-primary-600 to-accent-500'
-  if (c.includes('tips')) return 'bg-gradient-to-br from-emerald-600 to-teal-500'
-  if (c.includes('analisis')) return 'bg-gradient-to-br from-amber-500 to-orange-500'
-  // Berita Pasar & default
-  return 'bg-brand-gradient'
-}
-
-// Category -> badge color (on gradient covers)
-const catBadge = (category: string): string => {
-  const c = (category || '').toLowerCase()
-  if (c.includes('edukasi')) return 'bg-white/20 text-white'
-  if (c.includes('tips')) return 'bg-white/20 text-white'
-  if (c.includes('analisis')) return 'bg-white/25 text-white'
-  return 'bg-white/20 text-white'
-}
-
-const catBadgeOnImage = 'bg-white/90 text-primary-700'
-
 const onImgError = (e: Event, article: Article) => {
   // Hilangkan <img> rusak -> fallback ke gradient cover
   article.image_url = null
@@ -258,7 +205,7 @@ const fetchArticles = async () => {
       meta: any
     }>('/articles', params)
 
-    articles.value = res.data || []
+    articles.value = (res.data || []).map((a: Article) => ({ ...a, image_url: gambarArtikel(a.image_url) }))
     if (res.categories?.length) categories.value = res.categories
   } catch {
     error.value = true

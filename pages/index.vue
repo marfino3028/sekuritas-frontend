@@ -1,145 +1,87 @@
 <template>
-  <div>
-    <!-- ================= HERO: carousel banner seperti lotussekuritas.com ================= -->
-    <section class="relative bg-[#EEF1F8]">
-      <div class="relative overflow-hidden">
-        <div class="flex transition-transform duration-700 ease-out" :style="{ transform: `translateX(-${slide * 100}%)` }">
-          <img v-for="(b, i) in banners" :key="b" :src="b" :alt="`Banner ${i + 1}`" class="w-full shrink-0 aspect-[1200/502] object-cover" />
-        </div>
-        <div class="absolute bottom-24 sm:bottom-28 left-1/2 -translate-x-1/2 lg:left-[11%] lg:translate-x-0 flex gap-2">
-          <button v-for="(b, i) in banners" :key="b" :aria-label="`Banner ${i + 1}`" class="w-2.5 h-2.5 rounded-full transition-colors" :class="i === slide ? 'bg-accent-500' : 'bg-white/80 ring-1 ring-slate-300'" @click="slide = i" />
-        </div>
-      </div>
+  <div ref="akar" class="beranda">
+    <HomeHeroBursa />
+    <HomePapanSaham />
+    <HomeLangkahRekening />
 
-      <!-- Get Quotes -->
-      <div class="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 -mt-16 sm:-mt-20">
-        <div class="bg-white rounded-[28px] shadow-[0_12px_40px_rgba(37,43,97,0.10)] px-6 py-6 lg:px-12 lg:py-8 flex flex-col lg:flex-row lg:items-center gap-5">
-          <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 shrink-0">
-            <h2 class="text-[22px] lg:text-[26px] font-bold text-primary-800">Get Quotes</h2>
-            <p class="text-[15px] text-[#4D4D4D]">Untuk melihat company profile, laporan keuangan dan berita emiten</p>
-          </div>
-          <form class="flex flex-1 rounded-full border border-primary-800/70 overflow-hidden" @submit.prevent="quote">
-            <input v-model="code" class="flex-1 min-w-0 px-6 py-3 outline-none italic placeholder:text-slate-400 uppercase placeholder:normal-case" placeholder="Masukkan Kode Saham" aria-label="Kode saham" maxlength="6" />
-            <button class="px-6 bg-primary-800 text-white font-semibold flex items-center gap-2 hover:bg-primary-700">
-              Search
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
-            </button>
-          </form>
-        </div>
+    <section id="berita" class="berita">
+      <div class="kepala">
+        <h2 class="poster" data-masuk>Kabar emiten terbaru</h2>
       </div>
-    </section>
-
-    <!-- ================= MARKET UPDATE ================= -->
-    <section class="max-w-[1200px] mx-auto px-4 sm:px-6 pt-20 lg:pt-24">
-      <p class="eyebrow-lotus">Market Update</p>
-      <h2 class="h-lotus">Berita <b>Terkini</b></h2>
-
-      <div class="grid lg:grid-cols-2 gap-x-12 gap-y-10 mt-10">
-        <div class="space-y-10">
-          <div v-for="col in leftCols" :key="col.title">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-6">
-              <h3 class="font-bold tracking-wide text-primary-800 uppercase">{{ col.title }}</h3>
-              <NuxtLink to="/artikel" class="text-sm font-semibold text-primary-800 flex items-center gap-1.5 hover:text-accent-600">Lihat Semua <span aria-hidden="true">→</span></NuxtLink>
-            </div>
-            <NuxtLink v-for="n in col.items" :key="n.title" to="/artikel" class="grid sm:grid-cols-[230px_1fr] gap-6 group" :class="col.items.length > 1 ? 'mb-6' : ''">
-              <img v-if="n.img" :src="n.img" alt="" class="w-full aspect-[4/3] object-cover rounded-[24px]" loading="lazy" />
-              <div :class="n.img ? '' : 'sm:col-span-2'">
-                <p class="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">{{ n.date }}</p>
-                <p class="mt-2 text-[18px] leading-snug text-[#1A1A1A] group-hover:text-primary-800">{{ n.title }}</p>
-                <p v-if="n.excerpt" class="mt-3 text-[15px] leading-relaxed">{{ n.excerpt }}</p>
-              </div>
-            </NuxtLink>
-          </div>
-        </div>
-        <div>
-          <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-6">
-            <h3 class="font-bold tracking-wide text-primary-800 uppercase">Berita Emiten</h3>
-            <NuxtLink to="/artikel" class="text-sm font-semibold text-primary-800 flex items-center gap-1.5 hover:text-accent-600">Lihat Semua <span aria-hidden="true">→</span></NuxtLink>
-          </div>
-          <img :src="'/images/lotus/dailyviews.png'" alt="Daily Views" class="w-full rounded-[24px] mb-6" loading="lazy" />
-          <NuxtLink v-for="n in emiten" :key="n.title" to="/artikel" class="block py-4 border-b border-slate-200 group">
-            <p class="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">{{ n.date }}</p>
-            <p class="mt-1.5 text-[17px] leading-snug text-[#1A1A1A] group-hover:text-primary-800">{{ n.title }}</p>
-          </NuxtLink>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= ACTIVITIES ================= -->
-    <section class="max-w-[1200px] mx-auto px-4 sm:px-6 pt-24">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
-        <div>
-          <p class="eyebrow-lotus">Activities</p>
-          <h2 class="h-lotus">Update Pengetahuan &amp; Informasi <b>Pasar Terkini</b></h2>
-        </div>
-        <NuxtLink to="/promo" class="self-start sm:self-auto shrink-0 px-5 py-2.5 rounded-full border border-primary-800 text-primary-800 text-sm font-semibold hover:bg-primary-800 hover:text-white transition-colors">Lihat Semua →</NuxtLink>
-      </div>
-      <div class="grid md:grid-cols-3 gap-6 mt-10">
-        <NuxtLink v-for="a in activities" :key="a.title" to="/promo" class="group">
-          <img :src="a.img" alt="" class="w-full aspect-[37/25] object-cover rounded-[24px]" loading="lazy" />
-          <p class="mt-5 text-xs uppercase tracking-wide">{{ a.kind }}</p>
-          <div class="mt-2 flex items-start justify-between gap-4">
-            <p class="text-[18px] leading-snug text-[#1A1A1A] group-hover:text-primary-800">{{ a.title }}</p>
-            <span class="w-12 h-12 shrink-0 rounded-full border border-primary-800 grid place-items-center text-primary-800 group-hover:bg-primary-800 group-hover:text-white transition-colors" aria-hidden="true">→</span>
-          </div>
-        </NuxtLink>
-      </div>
-    </section>
-
-    <!-- ================= ACCOUNT ONLINE ================= -->
-    <section id="tentang" class="max-w-[1200px] mx-auto px-4 sm:px-6 pt-28 grid lg:grid-cols-2 gap-12 items-center scroll-mt-28">
-      <img :src="'/images/lotus/account.png'" alt="Platform LOTS di laptop dan tablet" class="w-full max-w-[646px]" loading="lazy" />
-      <div>
-        <p class="eyebrow-lotus">Account Online</p>
-        <h2 class="h-lotus">Buka rekening online<br><b>mudah, ga pake ribet</b></h2>
-        <p class="mt-5 text-[15px] leading-relaxed max-w-md">
-          Siapkan e-KTP, NPWP (jika ada), dan rekening tabungan atas nama sendiri. Daftar dengan email, ikuti 5 langkah pengisian data, lalu
-          tanda tangan digital. Semua dari ponsel atau laptop.
-        </p>
-        <ol class="mt-6 grid sm:grid-cols-2 gap-3 text-sm">
-          <li v-for="(s, i) in steps" :key="s" class="flex items-center gap-3 rounded-2xl bg-[#F5F7FB] px-4 py-3">
-            <span class="w-7 h-7 rounded-full bg-primary-800 text-white grid place-items-center text-xs font-bold shrink-0">{{ i + 1 }}</span>{{ s }}
-          </li>
-        </ol>
-        <div class="mt-8 flex flex-wrap items-center gap-4">
-          <NuxtLink to="/register" class="px-6 py-3 rounded-full bg-primary-800 text-white font-semibold hover:bg-primary-700">Registrasi Sekarang →</NuxtLink>
-          <a href="https://www.youtube.com/@Lotussekuritas" target="_blank" rel="noopener" class="flex items-center gap-3 text-sm font-semibold text-primary-800">
-            <img :src="'/images/lotus/ytthumb.jpg'" alt="" class="w-28 rounded-xl" />Tutorial
+      <div class="dua">
+        <div class="sisi">
+          <a v-for="b in utama" :key="b.ke" :href="b.ke" target="_blank" rel="noopener" class="utama" data-masuk>
+            <span class="bingkai"><img :src="b.gambar" alt="" width="280" height="210" loading="lazy" /></span>
+            <h3>{{ b.judul }}</h3>
+            <p>{{ b.ringkas }}</p>
+            <p class="tgl">{{ b.tanggal }}</p>
           </a>
         </div>
+        <ul class="daftar">
+          <li v-for="b in emiten" :key="b.kode" data-masuk>
+            <a :href="b.ke" target="_blank" rel="noopener"><span class="poster">{{ b.kode }}</span><span class="judul">{{ b.judul }}</span></a>
+          </li>
+          <li class="sumber"><span>Berita 11 Desember 2026, dibuka di lotussekuritas.com.</span><NuxtLink to="/artikel" class="tautan">Artikel dan riset di portal ini</NuxtLink></li>
+        </ul>
       </div>
     </section>
 
-    <!-- ================= PLATFORM ================= -->
-    <section id="platform" class="max-w-[1200px] mx-auto px-4 sm:px-6 pt-28 grid lg:grid-cols-2 gap-12 items-center scroll-mt-28">
-      <div>
-        <p class="eyebrow-lotus">Platform Lotus</p>
-        <h2 class="h-lotus">Online trading dimanapun,<br><b>selalu terkoneksi</b></h2>
-        <p class="mt-6 text-[15px] text-[#1A1A1A]">Akses cepat langsung dari website</p>
-        <a href="https://trade.lots.co.id/" target="_blank" rel="noopener" class="inline-block mt-2"><img :src="'/images/lotus/Web-Based.png'" alt="LOTS Web Based" class="h-[50px]" /></a>
-        <p class="mt-5 text-[15px] text-[#1A1A1A]">Unduh di berbagai platform yang kalian sukai</p>
-        <div class="mt-2 grid grid-cols-2 gap-3 max-w-[340px]">
-          <a v-for="d in downloads" :key="d.img" :href="d.href" target="_blank" rel="noopener"><img :src="d.img" :alt="d.alt" class="h-[50px]" /></a>
+    <section id="edukasi" class="edukasi">
+      <h2 class="poster" data-masuk>Belajar sebelum bel berbunyi</h2>
+      <div class="kelas">
+        <a class="pagi" href="https://www.instagram.com/lotus_sekuritas/" target="_blank" rel="noopener" data-masuk>
+          <span class="jam poster">08.00</span>
+          <span class="teks"><b class="poster">Get To Know Stocks Now</b>Siaran langsung di Instagram setiap hari bursa, satu jam sebelum Sesi I dibuka.</span>
+          <img src="/images/lotus/foto/act2.webp" alt="Poster siaran Get To Know Stocks Now bersama tim riset Lotus" width="370" height="250" loading="lazy" />
+        </a>
+        <figure class="seminar" data-masuk>
+          <span class="bingkai"><img src="/images/lotus/foto/seminar-go-public.webp" alt="Panel narasumber di panggung seminar The Gateway to Growth: Go Public Now" width="768" height="452" loading="lazy" /></span>
+          <figcaption>Lotus menjadi narasumber sosialisasi go public bersama OJK, IDX, KSEI, dan KPEI, 22 Agustus 2024.</figcaption>
+        </figure>
+        <a class="kecil" href="https://lotussekuritas.com/activities/spm/2/Sekolah-Pasar-Modal-Level-1---Universitas-Pamulang" target="_blank" rel="noopener" data-masuk>
+          <img src="/images/lotus/foto/act3.webp" alt="Mahasiswa mengikuti Sekolah Pasar Modal di ruang kuliah" width="370" height="250" loading="lazy" />
+          <span class="teks"><b>Sekolah Pasar Modal</b>Level 1, bersama Universitas Pamulang.</span>
+        </a>
+        <a class="kecil" href="https://lotussekuritas.com/activities/webinar/10/Kekhawatiran-Resesi-Global-Mulai-Mereda,-Haruskah-Tetap-Waspada?" target="_blank" rel="noopener" data-masuk>
+          <img src="/images/lotus/foto/act1.webp" alt="Poster webinar Bedah Saham Trending" width="370" height="250" loading="lazy" />
+          <span class="teks"><b>Bedah Saham Trending</b>Webinar bersama analis Lotus dan narasumber tamu.</span>
+        </a>
+      </div>
+      <NuxtLink to="/promo" class="tombol" data-masuk>Lihat acara di portal</NuxtLink>
+    </section>
+
+    <section id="platform" class="lots">
+      <div class="kata">
+        <h2 class="poster" data-masuk>LOTS di layar mana saja</h2>
+        <p class="jelas" data-masuk>Lotus Online Trading System dipakai untuk jual beli saham, memantau portofolio, dan melihat pergerakan harga.</p>
+        <ul data-masuk>
+          <li v-for="u in unduhan" :key="u.nama"><a :href="u.ke" target="_blank" rel="noopener" class="poster">{{ u.nama }}</a></li>
+        </ul>
+      </div>
+      <div class="rupa">
+        <img class="alat-lots" src="/images/lotus/foto/platform.webp" alt="Aplikasi LOTS di ponsel dan tablet" width="621" height="389" loading="lazy" data-masuk />
+        <div class="kutipan" data-masuk>
+          <img src="/images/lotus/foto/p-sarah.webp" alt="" width="240" height="240" loading="lazy" />
+          <div>
+            <blockquote>“Pakai LOTS Trading pas hunting saham emang paling oke. Apps nya anti nge lag, dan user friendly banget.”</blockquote>
+            <p class="asal">Sarah, Marcomm Sahamology. Dikutip dari lotussekuritas.com.</p>
+          </div>
         </div>
       </div>
-      <img :src="'/images/lotus/platform.png'" alt="Aplikasi LOTS di ponsel dan tablet" class="w-full max-w-[621px] justify-self-end" loading="lazy" />
     </section>
 
-    <!-- ================= TESTIMONIAL ================= -->
-    <section class="max-w-[1200px] mx-auto px-4 sm:px-6 pt-28 grid lg:grid-cols-2 gap-12 items-center">
-      <div class="relative mx-auto w-[300px] h-[300px] sm:w-[380px] sm:h-[380px]">
-        <div class="absolute inset-0 rounded-full border-2 border-dashed border-accent-300"></div>
-        <img :src="testimonials[t].img" :alt="testimonials[t].name" class="absolute inset-8 w-[calc(100%-4rem)] h-[calc(100%-4rem)] rounded-full object-cover ring-[10px] ring-white shadow-xl" />
-      </div>
-      <div>
-        <p class="eyebrow-lotus">Testimonial</p>
-        <h2 class="h-lotus">Pesan <b>testimonial</b></h2>
-        <blockquote class="mt-6 text-[16px] leading-[1.9] min-h-[150px]">“{{ testimonials[t].quote }}”</blockquote>
-        <p class="mt-6 font-semibold text-[#1A1A1A]">{{ testimonials[t].name }}</p>
-        <p class="text-sm">{{ testimonials[t].role }}</p>
-        <div class="mt-8 flex gap-3">
-          <button aria-label="Sebelumnya" class="w-12 h-12 rounded-full border border-primary-800 text-primary-800 hover:bg-primary-800 hover:text-white" @click="t = (t + testimonials.length - 1) % testimonials.length">‹</button>
-          <button aria-label="Berikutnya" class="w-12 h-12 rounded-full border border-primary-800 text-primary-800 hover:bg-primary-800 hover:text-white" @click="t = (t + 1) % testimonials.length">›</button>
+    <section id="tentang" class="tentang">
+      <figure class="foto"><img src="/images/lotus/foto/tim-lotus.webp" srcset="/images/lotus/foto/tim-lotus-900.webp 900w, /images/lotus/foto/tim-lotus.webp 2000w" sizes="100vw" alt="Puluhan karyawan Lotus berfoto bersama di sebuah ruang jamuan" width="2000" height="1333" loading="lazy" /></figure>
+      <div class="cerita">
+        <h2 class="poster" data-masuk>Di bursa sejak 1990</h2>
+        <div class="kolom">
+          <p data-masuk>Perusahaan ini berdiri tahun 1990 sebagai PT Lautandhana Securindo dan memakai nama <mark>PT Lotus Andalan Sekuritas</mark> sejak 18 April 2017. Di Bursa Efek Indonesia kode brokernya <mark>YJ</mark>.</p>
+          <p data-masuk>Lotus berizin sebagai <mark>perantara pedagang efek</mark> (KEP-14/PM/1992) dan <mark>penjamin emisi efek</mark> (KEP-03/PM/PEE/2005), serta diawasi Otoritas Jasa Keuangan.</p>
+          <p data-masuk>Kantor pusatnya di <mark>The City Tower lantai 7</mark>, Jalan M.H. Thamrin 81, Jakarta. Cabangnya ada di Puri, Tangerang, Bandung, Surabaya, dan Medan.</p>
+        </div>
+        <div class="penutup" data-masuk>
+          <NuxtLink to="/register" class="tombol">Buka rekening</NuxtLink>
+          <a href="tel:+622123951010" class="tautan">Telepon 021 2395 1010</a>
         </div>
       </div>
     </section>
@@ -147,53 +89,102 @@
 </template>
 
 <script setup lang="ts">
+import { utama, emiten } from '~/data/berita'
+
 definePageMeta({ layout: 'public' })
-useHead({ title: 'Lotus Andalan Sekuritas — Online Trading Saham (Demo)' })
+useHead({ title: 'Lotus Andalan Sekuritas: broker saham YJ sejak 1990 (demo)' })
 
-const banners = ['/images/lotus/banner1.png', '/images/lotus/banner2.png', '/images/lotus/banner3.png', '/images/lotus/banner4.png']
-const slide = ref(0)
-let timer: ReturnType<typeof setInterval> | undefined
-onMounted(() => { timer = setInterval(() => (slide.value = (slide.value + 1) % banners.length), 5000) })
-onBeforeUnmount(() => clearInterval(timer))
+const unduhan = [
+  { nama: 'Web', ke: 'https://trade.lots.co.id/' },
+  { nama: 'Android', ke: 'https://play.google.com/store/apps/details?id=id.co.lots.mobile' },
+  { nama: 'iPhone', ke: 'https://apps.apple.com/id/app/lots-lotus-online-trading/id1612377684' },
+  { nama: 'Windows', ke: 'https://update.lots.co.id/api/downloads/latest/windows/x86_64' },
+  { nama: 'macOS', ke: 'https://update.lots.co.id/api/downloads/latest/darwin/universal' },
+]
 
-const code = ref('')
-const quote = () => navigateTo({ path: '/produk', query: code.value ? { q: code.value.toUpperCase() } : {} })
-
-// Konten contoh mengikuti susunan lotussekuritas.com (demo)
-const leftCols = [
-  { title: 'Hot Topic', items: [{ img: '/images/lotus/news1.png', date: '25 November 2026', title: 'MSCI Bantah Pelunakan Sikap, Bursa Saham Kembali Kelam', excerpt: 'MSCI bantah akan mempertimbangkan alternatif untuk menghindari penurunan status pasar modal Indonesia menjadi Standalone Market.' }] },
-  { title: 'Market Rumor', items: [{ img: '/images/lotus/news2.jpg', date: '06 November 2026', title: 'Jelang Review MSCI, Tiga Saham Berisiko Terdepak dari Indeks', excerpt: 'Tiga saham konstituen MSCI Indonesia Standard Index, yakni UNTR, BRPT dan BRMS, disebut berpotensi dikeluarkan dari indeks.' }] },
-  { title: 'Pengumuman', items: [{ img: '', date: '25 November 2026', title: 'Pemberitahuan Gangguan Layanan WhatsApp Customer Service', excerpt: '' }] },
-]
-const emiten = [
-  { date: '26 November 2026', title: 'Kurangi Porsi, MB Investment Kini Kuasai 26,1% Saham ITSEC Asia (CYBR)' },
-  { date: '26 November 2026', title: 'Akuisisi 100% Saham EDOTCO, Tower Bersama (TBIG) Pastikan Ini' },
-  { date: '26 November 2026', title: 'Terima Undur Diri Direkturnya, Digital Mediatama (DMMX) Segera RUPS' },
-  { date: '26 November 2026', title: 'Dividen Adaro Andalan (AADI) USD500 Juta, Cum Date 3 Desember 2026' },
-]
-const activities = [
-  { img: '/images/lotus/act1.png', kind: 'Webinar', title: 'Kekhawatiran Resesi Global Mulai Mereda, Haruskah Tetap Waspada?' },
-  { img: '/images/lotus/act2.png', kind: 'Podcast', title: 'Get To Know Stocks Now - Setiap Hari Pukul 08.00 WIB' },
-  { img: '/images/lotus/act3.png', kind: 'Sekolah Pasar Modal', title: 'Sekolah Pasar Modal Level 1 - Universitas Pamulang' },
-]
-const steps = ['Verifikasi data & e-KTP', 'Data pribadi', 'Data pekerjaan', 'Informasi tambahan', 'Persyaratan & tanda tangan', 'Selesai, akun dikirim via email']
-const downloads = [
-  { img: '/images/lotus/Windows.png', alt: 'Download untuk Windows', href: 'https://update.lots.co.id/api/downloads/latest/windows/x86_64' },
-  { img: '/images/lotus/MacOs.png', alt: 'Download untuk macOS', href: 'https://update.lots.co.id/api/downloads/latest/darwin/universal' },
-  { img: '/images/lotus/App-Store.png', alt: 'App Store', href: 'https://apps.apple.com/id/app/lots-lotus-online-trading/id1612377684' },
-  { img: '/images/lotus/Google-Play.png', alt: 'Google Play', href: 'https://play.google.com/store/apps/details?id=id.co.lots.mobile' },
-]
-const testimonials = [
-  { img: '/images/lotus/testi1.png', name: 'Ernest Ferdian', role: 'Founder CUANZ', quote: 'Sebagai sobat lotus, kami merasa terbantu dengan aplikasi LOTS yang friendly dan regular edukasi webinar & IG Live update tentang market yang mudah dipahami dan menarik. Terima kasih Lotus Sekuritas sudah mengedukasi dan memudahkan untuk berinvestasi.' },
-  { img: '/images/lotus/testi2.png', name: 'Sarah', role: 'Marcomm Sahamology', quote: 'Pakai LOTS Trading pas hunting saham emang paling oke. Apps nya anti nge-lag, dan user friendly banget. Cocok buat milenial yang baru mulai investasi.' },
-  { img: '/images/lotus/testi3.png', name: 'Nasabah Lotus', role: 'Investor pemula', quote: 'Saya sangat terkesan dengan webinar dan IG live dari tim LOTUS. Materinya informatif dan mudah dimengerti untuk pemula dalam dunia trading.' },
-]
-const t = ref(0)
+// Bagian halaman masuk berurutan saat terlihat. Kelas `siap` baru dipasang di sini,
+// jadi isi tetap tampil bila pengamat tidak tersedia.
+const akar = ref<HTMLElement | null>(null)
+let pengamat: IntersectionObserver | undefined
+onMounted(() => {
+  if (!akar.value || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  pengamat = new IntersectionObserver((isi) => {
+    isi.filter((e) => e.isIntersecting).forEach((e, i) => {
+      const el = e.target as HTMLElement
+      el.style.transitionDelay = `${Math.min(i, 9) * 55}ms`
+      el.classList.add('masuk')
+      pengamat?.unobserve(el)
+      setTimeout(() => { el.style.transitionDelay = ''; el.classList.add('selesai') }, 1500)
+    })
+  }, { rootMargin: '0px 0px -6% 0px' })
+  akar.value.classList.add('siap')
+  akar.value.querySelectorAll('[data-masuk]').forEach((el) => pengamat!.observe(el))
+})
+onBeforeUnmount(() => pengamat?.disconnect())
 </script>
 
 <style scoped>
-.eyebrow-lotus { @apply flex items-center gap-3 text-[13px] font-bold uppercase tracking-[0.28em] text-primary-800; }
-.eyebrow-lotus::before { content: ''; width: 9px; height: 11px; background: #252B61; clip-path: polygon(0 0, 100% 50%, 0 100%, 35% 50%); }
-.h-lotus { @apply mt-3 text-[30px] sm:text-[38px] lg:text-[42px] leading-[1.25] font-light text-[#1A1A1A]; }
-.h-lotus :deep(b), .h-lotus b { @apply font-bold text-accent-500; }
+.beranda { font-size: 1.125rem; line-height: 1.5; color: #1c2150; background: #fff; }
+.beranda :deep(h2) { font-size: clamp(3.25rem, 8.6vw, 9rem); line-height: 0.88; text-wrap: balance; }
+.beranda.siap :deep([data-masuk]:not(.selesai)) { opacity: 0; transform: translateY(26px); transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+.beranda.siap :deep([data-masuk].masuk) { opacity: 1; transform: none; }
+.tautan { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.tautan:hover { text-decoration-thickness: 3px; }
+.berita, .edukasi, .lots, .tentang { padding: var(--jeda) var(--tepi); scroll-margin-top: 72px; }
+
+.berita { background: #fff; }
+.kepala { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 0.5rem 2rem; }
+.dua { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--sela); margin-top: clamp(1.75rem, 3.5vw, 3rem); }
+.sisi { grid-column: 1 / 5; display: grid; gap: 2.5rem; align-content: start; }
+.utama { display: block; }
+.bingkai { display: block; overflow: hidden; }
+.bingkai img { display: block; width: 100%; height: auto; transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+.utama .bingkai { width: min(100%, 340px); } a:hover .bingkai img, .seminar:hover .bingkai img { transform: scale(1.04); }
+.utama h3 { font-size: 1.5rem; font-weight: 600; line-height: 1.22; margin-top: 0.9rem; text-wrap: balance; }
+.utama p { margin-top: 0.4rem; } .utama .tgl { font-size: 0.9375rem; color: #3d4466; } .utama:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
+.daftar { grid-column: 5 / 13; display: grid; gap: 6px; align-content: start; }
+.daftar li:not(.sumber) a { display: grid; grid-template-columns: minmax(8rem, 16vw) minmax(0, 1fr); align-items: center; gap: 1.5rem; background: #eef0f8; padding: 0.9rem 1.5rem; min-height: 8.1rem; transition: background-color 0.25s, color 0.25s, padding 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.daftar li:not(.sumber) a:hover, .daftar li:not(.sumber) a:focus-visible { background: #9bca41; padding-left: 2.25rem; }
+.daftar .poster { font-size: clamp(3.5rem, 6.8vw, 7rem); line-height: 0.85; } .daftar .judul { font-size: 1.5rem; font-weight: 600; line-height: 1.3; }
+.sumber { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 2rem; padding-top: 0.4rem; } .sumber > span { font-size: 0.9375rem; color: #3d4466; }
+
+.edukasi { background: #252b61; color: #fff; }
+.edukasi h2 { color: #9bca41; }
+.kelas { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.5rem) var(--sela); margin: clamp(1.75rem, 3.5vw, 3rem) 0 2rem; align-items: end; }
+.kelas img { display: block; width: 100%; height: auto; } .teks { display: block; margin-top: 0.8rem; } .teks b { display: block; font-size: 1.5rem; line-height: 1.25; font-weight: 600; }
+.pagi { grid-column: 1 / 7; background: #9bca41; color: #1c2150; align-self: stretch; display: flex; flex-direction: column; padding: 1.5rem 1.5rem 0; overflow: hidden; }
+.pagi .jam { font-size: clamp(6.5rem, 15.5vw, 16rem); line-height: 0.8; } .pagi .teks { margin: 1.5rem 0 1.75rem; } .pagi .teks b { font-size: clamp(2.75rem, 5vw, 5rem); line-height: 0.92; font-weight: 800; margin-bottom: 0.75rem; text-wrap: balance; } .pagi img { width: calc(100% + 3rem); max-width: none; margin: auto -1.5rem 0; transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); transform-origin: bottom; } .pagi:hover img { transform: scale(1.04); }
+.seminar { grid-column: 7 / 15; align-self: start; } .seminar figcaption { margin-top: 0.8rem; max-width: 38rem; }
+.kelas { grid-template-rows: auto auto; } .pagi { grid-row: 1 / 3; } .kecil { grid-column: span 4; align-self: start; }
+.kecil img { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); } .kecil:hover img { transform: translateY(-6px); } .kecil:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.edukasi .tombol { background: #fff; color: #1c2150; } .edukasi .tombol:hover { background: #9bca41; }
+
+.lots { background: #9bca41; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--sela); }
+.kata { grid-column: 1 / 7; } .jelas { margin-top: 1.25rem; max-width: 30rem; }
+.kata ul { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 6px; }
+.kata li a { display: flex; align-items: center; min-height: 4.5rem; padding: 0.2rem 1.4rem; background: #252b61; color: #fff; font-size: 2.5rem; line-height: 1; transition: background-color 0.2s, color 0.2s, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); } .kata li a:hover { background: #fff; color: #1c2150; transform: translateY(-4px); } .kata li a:active { transform: none; }
+.rupa { grid-column: 7 / 13; display: flex; flex-direction: column; gap: 2rem; justify-content: space-between; } .alat-lots { width: 100%; max-width: 760px; height: auto; align-self: end; }
+.kutipan { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 1.25rem; align-items: end; } .kutipan img { width: 120px; height: 120px; background: #c9e58f; } blockquote { font-size: 1.5rem; line-height: 1.35; font-weight: 600; } .asal { font-size: 0.9375rem; margin-top: 0.5rem; }
+
+.tentang { background: #fff; padding: 0; } .foto { height: min(86svh, 62vw); overflow: hidden; } .foto img { width: 100%; height: 112%; object-fit: cover; object-position: 50% 62%; animation: geser 1s linear both; animation-timeline: view(); }
+@keyframes geser { from { transform: translateY(0); } to { transform: translateY(-10.5%); } }
+.cerita { padding: clamp(3rem, 6vw, 5.5rem) var(--tepi) var(--jeda); }
+.kolom { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem clamp(1.5rem, 4vw, 4rem); margin-top: clamp(1.75rem, 3vw, 2.75rem); font-size: clamp(1.25rem, 1.7vw, 1.5rem); line-height: 1.38; }
+mark { background: #c9e58f; color: inherit; padding: 0 0.12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.penutup { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.75rem; margin-top: 2.25rem; } .penutup .tombol { background: #252b61; color: #fff; } .penutup .tombol:hover { background: #3a4485; }
+
+@media (max-width: 1023px) {
+  .sisi, .daftar, .kata, .rupa { grid-column: 1 / -1; } .daftar { margin-top: 2.5rem; } .rupa { margin-top: 2.5rem; }
+  .kelas { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pagi, .seminar { grid-column: 1 / -1; grid-row: auto; } .kecil { grid-column: span 1; }
+  .kolom { grid-template-columns: minmax(0, 1fr); max-width: 40rem; }
+}
+@media (max-width: 767px) {
+  .beranda :deep(h2) { font-size: min(13.2vw, 6rem); }
+  .utama { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); column-gap: 1rem; } .utama .bingkai { grid-row: 1 / 4; } .utama h3 { margin-top: 0; font-size: 1.25rem; } .utama p:not(.tgl) { display: none; } .sisi { gap: 1.25rem; }
+  .daftar li:not(.sumber) a { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; padding: 1rem 1.1rem 1.1rem; } .daftar .poster { font-size: 3.75rem; } .daftar .judul { font-size: 1.125rem; }
+  .pagi .jam { font-size: 37vw; } .kecil .teks b { font-size: 1.25rem; } .kecil .teks { font-size: 1rem; }
+  .kata li a { font-size: 2.125rem; min-height: 3.75rem; padding-inline: 1.1rem; }
+  .kutipan { grid-template-columns: 84px minmax(0, 1fr); align-items: start; } .kutipan img { width: 84px; height: 84px; } blockquote { font-size: 1.1875rem; } .foto { height: 78vw; }
+}
+@media (prefers-reduced-motion: reduce) { .foto img { animation: none; height: 100%; } .bingkai img, .daftar li:not(.sumber) a { transition: none; } }
 </style>

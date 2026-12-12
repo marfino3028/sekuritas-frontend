@@ -1,33 +1,7 @@
 <template>
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 lg:py-10">
-    <!-- Hero -->
-    <div class="relative overflow-hidden bg-brand-gradient rounded-card shadow-card p-6 lg:p-10 mb-8">
-      <div class="absolute -top-16 -right-10 w-56 h-56 rounded-full bg-accent-400/30 blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-20 -left-12 w-64 h-64 rounded-full bg-primary-400/30 blur-3xl pointer-events-none"></div>
-
-      <div class="relative max-w-2xl">
-        <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold tracking-wide uppercase backdrop-blur mb-4">
-          Peringkat AUM
-        </span>
-        <h1 class="font-display font-extrabold tracking-tight text-3xl lg:text-4xl text-white">Manajer Investasi</h1>
-        <p class="text-primary-100 text-sm lg:text-base mt-2">
-          Daftar manajer investasi terkemuka, diurutkan berdasarkan total dana kelolaan (AUM).
-        </p>
-
-        <!-- Aggregate stat pills -->
-        <div v-if="!loading && managers.length" class="flex flex-wrap gap-2 mt-5">
-          <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-white/15 text-white text-xs font-semibold backdrop-blur">
-            {{ managers.length }} Manajer Investasi
-          </span>
-          <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-white/15 text-white text-xs font-semibold backdrop-blur">
-            Total AUM {{ formatAUMShort(totalAum) }}
-          </span>
-          <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-white/15 text-white text-xs font-semibold backdrop-blur">
-            {{ totalFunds }} Produk
-          </span>
-        </div>
-      </div>
-    </div>
+  <div>
+    <UiKepalaHalaman judul="Manajer investasi" teks="Diurutkan menurut dana kelolaan. Angka di halaman ini contoh untuk demo." />
+  <div class="px-[var(--tepi)] py-8 lg:py-12">
 
     <!-- Loading state -->
     <div v-if="loading" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -84,7 +58,6 @@
         class="group relative text-left bg-white rounded-card border border-slate-100 ring-1 ring-primary-50 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-all overflow-hidden focus:outline-none focus:ring-2 focus:ring-primary-500"
       >
         <!-- soft orb -->
-        <div class="pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full bg-brand-soft opacity-70 blur-2xl"></div>
 
         <!-- Rank badge -->
         <div class="absolute top-4 right-4 z-10">
@@ -153,6 +126,7 @@
         </div>
       </button>
     </div>
+  </div>
   </div>
 </template>
 

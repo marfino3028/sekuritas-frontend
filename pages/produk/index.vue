@@ -1,20 +1,7 @@
 <template>
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 lg:py-10">
-    <!-- Hero -->
-    <div class="relative overflow-hidden bg-brand-gradient rounded-card shadow-card p-6 lg:p-10 mb-8">
-      <div class="absolute -top-16 -right-10 w-56 h-56 rounded-full bg-accent-400/30 blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-20 -left-12 w-64 h-64 rounded-full bg-primary-400/30 blur-3xl pointer-events-none"></div>
-
-      <div class="relative max-w-2xl">
-        <h1 class="font-display font-extrabold tracking-tight text-3xl lg:text-4xl text-white">Reksa Dana</h1>
-        <p class="text-primary-100 text-sm lg:text-base mt-2">Temukan produk investasi yang tepat untuk Anda</p>
-
-        <div class="flex flex-wrap gap-2 mt-5">
-          <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-white/15 text-white text-xs font-semibold backdrop-blur">Mulai dari Rp10.000</span>
-          <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-white/15 text-white text-xs font-semibold backdrop-blur">Terdaftar &amp; Diawasi OJK</span>
-        </div>
-      </div>
-    </div>
+  <div>
+    <UiKepalaHalaman judul="Reksa dana" teks="Bandingkan kinerja, risiko, dan minimum pembelian sebelum memilih. Data produk di halaman ini contoh untuk demo." />
+  <div class="px-[var(--tepi)] py-8 lg:py-12">
 
     <!-- Search -->
     <div class="relative mb-5 max-w-xl">
@@ -62,7 +49,7 @@
       </div>
 
       <!-- Sort -->
-      <div class="relative flex-shrink-0">
+      <div class="relative flex-shrink-0 self-start">
         <select
           v-model="sort"
           class="appearance-none pl-4 pr-9 py-2 text-sm font-semibold text-primary-700 bg-white border border-slate-100 ring-1 ring-primary-50 rounded-xl shadow-card focus:outline-none focus:ring-2 focus:ring-primary-500 cursor-pointer"
@@ -122,7 +109,6 @@
         @click="navigateTo(`/produk/${fund.id}`)"
         class="group relative text-left bg-white rounded-card border border-slate-100 ring-1 ring-primary-50 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-all overflow-hidden focus:outline-none focus:ring-2 focus:ring-primary-500"
       >
-        <div class="pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full bg-brand-soft opacity-70 blur-2xl"></div>
 
         <div class="relative p-5">
           <!-- Header -->
@@ -192,6 +178,7 @@
       <p class="text-gray-600 font-medium">Tidak ada produk ditemukan</p>
       <p class="text-gray-400 text-sm mt-1">Coba ubah filter pencarian Anda</p>
     </div>
+  </div>
   </div>
 </template>
 

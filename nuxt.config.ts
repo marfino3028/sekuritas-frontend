@@ -8,11 +8,15 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      title: 'Lotus Andalan Sekuritas — Online Trading Saham (Demo)',
+      title: 'Lotus Andalan Sekuritas (demo HamzTech)',
+      htmlAttrs: { lang: 'id' },
       meta: [
         { charset: 'utf-8' },
-        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: 'Demo portal Lotus Andalan Sekuritas — buka rekening efek online dengan e-KTP, berizin dan diawasi OJK' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+        { name: 'robots', content: 'noindex, nofollow' },
+        { name: 'theme-color', content: '#252B61' },
+        { name: 'apple-mobile-web-app-title', content: 'Lotus Demo' },
+        { name: 'description', content: 'Demo portal Lotus Andalan Sekuritas buatan HamzTech: cari kode saham, buka rekening efek dengan e-KTP, dan baca kabar emiten. Bukan situs resmi.' },
       ],
       link: [
         // Nama file baru (bukan /favicon.png) agar browser tidak memakai favicon Victoria yang ter-cache
@@ -20,14 +24,21 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/icon-192.png' },
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap' },
+        { rel: 'manifest', href: '/manifest.webmanifest' },
+        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/big-shoulders-800.woff2', crossorigin: '' },
+        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/public-sans.woff2', crossorigin: '' },
+      ],
+      script: [
+        // Event pemasangan bisa datang sebelum aplikasi siap, jadi ditangkap sedini mungkin
+        { innerHTML: "addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pemicuPasang=e})" },
       ],
     },
   },
 
   modules: ['@pinia/nuxt', '@nuxtjs/tailwindcss', '@vueuse/nuxt'],
+
+  // Semua gambar di template berada di /public, jadi jangan diubah menjadi import
+  vite: { vue: { template: { transformAssetUrls: false } } },
 
   postcss: {
     plugins: {

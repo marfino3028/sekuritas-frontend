@@ -2,7 +2,6 @@
   <div class="min-h-screen bg-surface-page flex font-sans">
     <!-- Sidebar (desktop) -->
     <aside class="hidden lg:flex flex-col w-64 fixed h-full z-30 bg-brand-gradient overflow-hidden">
-      <!-- Soft gradient orbs -->
 
       <!-- Logo -->
       <div class="relative flex items-center px-6 py-6 border-b border-white/10">
@@ -41,8 +40,9 @@
 
     <!-- Main content area -->
     <div class="flex-1 min-w-0 lg:ml-64 flex flex-col min-h-screen">
+      <UiPenandaDemo />
       <!-- Top bar -->
-      <header class="bg-white/80 backdrop-blur-md border-b border-slate-100 sticky top-0 z-20 shadow-card">
+      <header class="bg-white border-b border-slate-100 sticky top-0 z-20 shadow-card">
         <div class="flex items-center justify-between px-4 lg:px-6 h-16">
           <!-- Mobile hamburger -->
           <button
@@ -90,7 +90,7 @@
       class="fixed inset-0 z-40 lg:hidden"
       @click="mobileMenuOpen = false"
     >
-      <div class="absolute inset-0 bg-primary-900/60 backdrop-blur-sm"></div>
+      <div class="absolute inset-0 bg-primary-900/60"></div>
       <aside class="absolute left-0 top-0 h-full w-72 flex flex-col bg-brand-gradient overflow-hidden">
         <div class="relative flex items-center justify-between px-5 py-5 border-b border-white/10">
           <img src="/logo-white.png" alt="Lotus Andalan Sekuritas" class="h-9 w-auto" />
@@ -129,7 +129,7 @@
     </div>
 
     <!-- Bottom navigation (mobile) -->
-    <nav class="fixed bottom-0 left-0 right-0 z-20 lg:hidden bg-white/90 backdrop-blur-md border-t border-slate-100 shadow-card-hover">
+    <nav class="fixed bottom-0 left-0 right-0 z-20 lg:hidden bg-white border-t border-slate-100 shadow-card-hover">
       <div class="flex px-2 pt-2 pb-2">
         <NuxtLink
           v-for="item in bottomNavItems"
@@ -214,7 +214,7 @@ const navItems = [
 const bottomNavItems = [
   { to: '/dashboard', label: 'Beranda', icon: IconHome },
   { to: '/portofolio', label: 'Portofolio', icon: IconChart },
-  { to: '/produk', label: 'Explore', icon: IconSearch },
+  { to: '/produk', label: 'Reksa dana', icon: IconSearch },
   { to: '/transaksi', label: 'Transaksi', icon: IconList },
   { to: '/profil', label: 'Profil', icon: IconUser },
 ]

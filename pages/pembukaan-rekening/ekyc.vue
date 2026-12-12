@@ -2,7 +2,6 @@
   <div class="p-4 lg:p-8 max-w-3xl mx-auto">
     <!-- Hero -->
     <div class="relative overflow-hidden bg-brand-gradient rounded-card shadow-card p-6 lg:p-8 mb-6 text-white">
-      <div class="absolute -top-10 -right-10 w-44 h-44 rounded-full bg-white/10 blur-2xl"></div>
       <div class="relative">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide">{{ isAuto ? 'Verifikasi Otomatis (eKYC)' : 'Verifikasi Manual' }}</span>
@@ -45,7 +44,7 @@
             </p>
           </div>
           <div class="flex gap-2 p-3 bg-slate-900">
-            <button class="flex-1 py-2.5 bg-brand-gradient text-white text-sm font-semibold rounded-lg" @click="capture(cameraFor!)">📸 Ambil Foto</button>
+            <button class="flex-1 py-2.5 bg-brand-gradient text-white text-sm font-semibold rounded-lg" @click="capture(cameraFor!)"><UiIkon nama="kamera" class="inline-block w-4 h-4 mr-1 align-[-3px]" />Ambil Foto</button>
             <button class="px-4 py-2.5 bg-white/10 text-white text-sm rounded-lg" @click="closeCamera">Batal</button>
           </div>
         </div>
@@ -63,13 +62,13 @@
           <div v-if="ktpPreview" class="border-2 border-primary-200 bg-primary-50/50 rounded-xl p-3 text-center">
             <img :src="ktpPreview" class="max-h-48 mx-auto rounded-lg" alt="e-KTP" />
             <div class="flex justify-center gap-4 mt-2 text-xs font-semibold">
-              <button class="text-primary-600" :disabled="ocrScanning" @click="ktpInput?.click()">📁 Ganti (unggah)</button>
-              <button class="text-primary-600" :disabled="ocrScanning" @click="openCamera('ktp', 'environment')">📷 Foto ulang</button>
+              <button class="text-primary-600" :disabled="ocrScanning" @click="ktpInput?.click()"><UiIkon nama="folder" class="inline-block w-4 h-4 mr-1 align-[-3px]" />Ganti foto</button>
+              <button class="text-primary-600" :disabled="ocrScanning" @click="openCamera('ktp', 'environment')"><UiIkon nama="kamera" class="inline-block w-4 h-4 mr-1 align-[-3px]" />Foto ulang</button>
             </div>
           </div>
           <div v-else class="grid grid-cols-2 gap-3">
-            <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="ktpInput?.click()"><span class="text-2xl">📁</span><span class="text-sm font-semibold text-slate-700">Upload File</span><span class="text-[11px] text-slate-400">JPG/PNG dari galeri</span></button>
-            <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="openCamera('ktp', 'environment')"><span class="text-2xl">📷</span><span class="text-sm font-semibold text-slate-700">Foto dengan Kamera</span><span class="text-[11px] text-slate-400">Kamera belakang</span></button>
+            <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="ktpInput?.click()"><UiIkon nama="folder" class="w-7 h-7 text-primary-600" /><span class="text-sm font-semibold text-slate-700">Unggah foto</span><span class="text-[11px] text-slate-400">JPG/PNG dari galeri</span></button>
+            <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="openCamera('ktp', 'environment')"><UiIkon nama="kamera" class="w-7 h-7 text-primary-600" /><span class="text-sm font-semibold text-slate-700">Foto dengan Kamera</span><span class="text-[11px] text-slate-400">Kamera belakang</span></button>
           </div>
           <input ref="ktpInput" type="file" accept="image/*" class="hidden" @change="onPick($event, 'ktp')" />
 
@@ -117,17 +116,17 @@
           <div v-if="selfiePreview" class="border-2 border-primary-200 bg-primary-50/50 rounded-xl p-3 text-center">
             <img :src="selfiePreview" class="max-h-48 mx-auto rounded-lg" alt="Swafoto dengan e-KTP" />
             <div class="flex justify-center gap-4 mt-2 text-xs font-semibold">
-              <button class="text-primary-600" :disabled="selfieScanning" @click="selfieInput?.click()">📁 Ganti (unggah)</button>
-              <button class="text-primary-600" :disabled="selfieScanning" @click="openCamera('selfie', 'user')">📷 Foto ulang</button>
+              <button class="text-primary-600" :disabled="selfieScanning" @click="selfieInput?.click()"><UiIkon nama="folder" class="inline-block w-4 h-4 mr-1 align-[-3px]" />Ganti foto</button>
+              <button class="text-primary-600" :disabled="selfieScanning" @click="openCamera('selfie', 'user')"><UiIkon nama="kamera" class="inline-block w-4 h-4 mr-1 align-[-3px]" />Foto ulang</button>
             </div>
           </div>
           <div v-else class="grid grid-cols-2 gap-3">
-            <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="selfieInput?.click()"><span class="text-2xl">📁</span><span class="text-sm font-semibold text-slate-700">Upload File</span><span class="text-[11px] text-slate-400">JPG/PNG dari galeri</span></button>
-            <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="openCamera('selfie', 'user')"><span class="text-2xl">🤳</span><span class="text-sm font-semibold text-slate-700">Foto dengan Kamera</span><span class="text-[11px] text-slate-400">Kamera depan</span></button>
+            <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="selfieInput?.click()"><UiIkon nama="folder" class="w-7 h-7 text-primary-600" /><span class="text-sm font-semibold text-slate-700">Unggah foto</span><span class="text-[11px] text-slate-400">JPG/PNG dari galeri</span></button>
+            <button class="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-300 rounded-xl hover:border-primary-400" @click="openCamera('selfie', 'user')"><UiIkon nama="kamera" class="w-7 h-7 text-primary-600" /><span class="text-sm font-semibold text-slate-700">Foto dengan Kamera</span><span class="text-[11px] text-slate-400">Kamera depan</span></button>
           </div>
           <input ref="selfieInput" type="file" accept="image/*" class="hidden" @change="onPick($event, 'selfie')" />
 
-          <p v-if="selfieFile && selfieWaiting" class="mt-3 text-sm text-slate-500">⏳ Swafoto siap. Pemeriksaan wajah dimulai setelah AI selesai membaca e-KTP.</p>
+          <p v-if="selfieFile && selfieWaiting" class="mt-3 text-sm text-slate-500">Swafoto siap. Pemeriksaan wajah dimulai setelah AI selesai membaca e-KTP.</p>
           <div v-if="selfieScanning" class="mt-4 rounded-xl border border-primary-100 bg-primary-50 p-4">
             <p class="text-sm font-semibold text-primary-700 flex items-center gap-2">
               <span class="inline-block w-3.5 h-3.5 border-2 border-primary-300 border-t-primary-600 rounded-full animate-spin"></span>
@@ -281,7 +280,7 @@
           <F label="Jabatan"><input v-model="emp.position" class="fld" /></F>
           <F label="Bidang Usaha"><input v-model="emp.business_field" class="fld" /></F>
           <F label="Lama Bekerja">
-            <div class="flex gap-2 items-center"><input v-model.number="emp.work_years" type="number" min="0" class="fld" /><span class="text-sm text-slate-500">th</span><input v-model.number="emp.work_months" type="number" min="0" max="11" class="fld" /><span class="text-sm text-slate-500">bln</span></div>
+            <div class="flex gap-2 items-center"><input v-model.number="emp.work_years" type="number" min="0" aria-label="Tahun" class="fld !px-2" /><span class="text-sm text-slate-500">th</span><input v-model.number="emp.work_months" type="number" min="0" max="11" aria-label="Bulan" class="fld !px-2" /><span class="text-sm text-slate-500">bln</span></div>
           </F>
         </div>
         <F label="Pendapatan Kotor Per Tahun"><select v-model="f.income_level" class="fld"><option value="">Pilih</option><option value="below_5jt">&lt; Rp 10 juta</option><option value="5jt_10jt">Rp 10–50 juta</option><option value="10jt_25jt">Rp 50–100 juta</option><option value="25jt_50jt">Rp 100–500 juta</option><option value="above_50jt">&gt; Rp 500 juta</option></select></F>
@@ -522,7 +521,7 @@ const services = [
 // RDN mengikuti bank tabungan: BCA → RDN BCA; syariah → CIMB Niaga Syariah; selain itu → CIMB Niaga
 const rdn = computed(() => acc.value.product === 'saham_syariah' ? 'RDN CIMB Niaga Syariah' : acc.value.bank === 'BCA' ? 'RDN BCA' : 'RDN CIMB Niaga')
 
-const questions = ['Apakah Anda/Keluarga memiliki rekening efek di Lotus?', 'Hubungan dengan pemegang saham/Komisaris/Direksi/Karyawan Lotus?', 'Pemegang saham pengendali perusahaan yang punya rekening efek di Lotus?', 'Punya kendali atas salah satu rekening efek di Lotus?', 'Memiliki 5% atau lebih saham perusahaan publik?', 'Anda/Keluarga menduduki/dicalonkan posisi publik/politis (PEP)?', 'Data yang diberikan benar dan dapat dipertanggungjawabkan?']
+const questions = ['Apakah Anda/Keluarga memiliki rekening efek di Lotus?', 'Hubungan dengan pemegang saham, komisaris, direksi, atau karyawan Lotus?', 'Pemegang saham pengendali perusahaan yang punya rekening efek di Lotus?', 'Punya kendali atas salah satu rekening efek di Lotus?', 'Memiliki 5% atau lebih saham perusahaan publik?', 'Anda/Keluarga menduduki/dicalonkan posisi publik/politis (PEP)?', 'Data yang diberikan benar dan dapat dipertanggungjawabkan?']
 const fatca = ['Saya Warga Negara Amerika Serikat', 'Saya pemegang green card', 'Saya tinggal di Amerika Serikat', 'U.S Indicia lainnya']
 
 // signature pads
@@ -551,7 +550,7 @@ async function openCamera(which: 'ktp' | 'selfie', facing: 'environment' | 'user
     mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false })
     await nextTick()
     if (videoEl.value) { videoEl.value.srcObject = mediaStream; await videoEl.value.play() }
-  } catch { cameraFor.value = null; error.value = 'Tidak bisa akses kamera. Izinkan kamera atau pakai Upload File.' }
+  } catch { cameraFor.value = null; error.value = 'Tidak bisa akses kamera. Izinkan kamera atau pakai Unggah foto.' }
 }
 function capture(which: 'ktp' | 'selfie') {
   const v = videoEl.value; if (!v) return
