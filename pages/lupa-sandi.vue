@@ -12,7 +12,7 @@
         <p class="isi">{{ token ? 'Kata sandi lama berhenti berlaku setelah yang baru tersimpan.' : 'Tulis email yang dipakai saat mendaftar. Kami kirim tautan untuk membuat kata sandi baru.' }}</p>
         <p v-if="galat" class="salah" role="alert">{{ galat }} <NuxtLink v-if="hangus" to="/lupa-sandi" class="taut" @click="galat = ''; hangus = false">Minta tautan baru</NuxtLink></p>
         <form ref="formEl" novalidate @submit.prevent="kirim">
-          <label v-if="!token"><span>Email</span><input v-model="email" name="email" type="email" autocomplete="email" class="kolom-isian" /></label>
+          <label v-if="!token"><span>Email</span><input :value="email" name="email" type="email" autocomplete="email" class="kolom-isian" /></label>
           <template v-else>
             <label><span>Kata sandi baru, minimal 8 karakter</span><input name="password" type="password" autocomplete="new-password" class="kolom-isian" /></label>
             <label><span>Ulangi kata sandi baru</span><input name="confirm" type="password" autocomplete="new-password" class="kolom-isian" /></label>

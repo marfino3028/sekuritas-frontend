@@ -16,14 +16,14 @@
 
         <p v-if="error" class="salah" role="alert">{{ error }}</p>
 
-        <form ref="formEl" @submit.prevent="submit">
-          <label><span>Email</span><input v-model="form.email" name="email" type="email" autocomplete="email" required class="kolom-isian" /></label>
-          <label><span>Kata sandi, minimal 8 karakter</span><input v-model="form.password" name="password" type="password" autocomplete="new-password" required minlength="8" class="kolom-isian" /></label>
-          <label><span>Ulangi kata sandi</span><input v-model="form.confirm" name="confirm" type="password" autocomplete="new-password" required class="kolom-isian" /></label>
-          <label class="setuju"><input v-model="agree" type="checkbox" /><span>Saya menyetujui syarat, ketentuan, dan kebijakan privasi PT LiF Manajemen Investasi.</span></label>
+        <form ref="formEl" novalidate @submit.prevent="submit">
+          <label><span>Email</span><input name="email" type="email" autocomplete="email" required class="kolom-isian" /></label>
+          <label><span>Kata sandi, minimal 8 karakter</span><input name="password" type="password" autocomplete="new-password" required minlength="8" class="kolom-isian" /></label>
+          <label><span>Ulangi kata sandi</span><input name="confirm" type="password" autocomplete="new-password" required class="kolom-isian" /></label>
+          <label class="setuju"><input name="agree" type="checkbox" value="1" /><span>Saya menyetujui syarat, ketentuan, dan kebijakan privasi PT LiF Manajemen Investasi.</span></label>
 
-          <!-- Tombol selalu aktif (kecuali memuat): isian otomatis peramban tidak memicu v-model,
-               jadi pemeriksaan dilakukan saat dikirim dengan pesan yang jelas. -->
+          <!-- Isian sengaja tanpa v-model dan dibaca saat dikirim: isian otomatis peramban tidak memicu
+               v-model, lalu terhapus lagi setiap kali Vue menggambar ulang halaman. -->
           <button type="submit" class="tombol" :disabled="authStore.loading">{{ authStore.loading ? 'Memproses…' : 'Daftar' }}</button>
         </form>
 
@@ -40,7 +40,6 @@ const authStore = useAuthStore()
 const route = useRoute()
 
 const form = ref({ email: '', password: '', confirm: '' })
-const agree = ref(false)
 const error = ref('')
 const done = ref(false)
 const refCode = ref((route.query.ref as string) || '')
@@ -57,10 +56,10 @@ const submit = async () => {
     form.value.password = String(fd.get('password') ?? form.value.password)
     form.value.confirm = String(fd.get('confirm') ?? form.value.confirm)
   }
-  if (!form.value.email) { error.value = 'Email wajib diisi.'; return }
+  if (!/^\S+@\S+\.\S+$/.test(form.value.email)) { error.value = 'Tulis alamat email yang lengkap.'; return }
   if (form.value.password.length < 8) { error.value = 'Kata sandi minimal 8 karakter.'; return }
   if (form.value.password !== form.value.confirm) { error.value = 'Kedua kata sandi belum sama.'; return }
-  if (!agree.value) { error.value = 'Centang persetujuan syarat dan ketentuan dulu.'; return }
+  if (!(formEl.value && new FormData(formEl.value).get('agree'))) { error.value = 'Centang persetujuan syarat dan ketentuan dulu.'; return }
   try {
     const res: any = await authStore.registerEmail(form.value.email, form.value.password)
     autoActivated.value = !!res?.data?.auto_activated
