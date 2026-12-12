@@ -79,7 +79,8 @@
               AI sedang membaca e-KTP… {{ ktpElapsed }} dtk
             </p>
             <div class="mt-2 h-1.5 bg-white rounded-full overflow-hidden"><div class="h-full bg-primary-500 transition-all duration-1000" :style="{ width: progress(ktpElapsed, 45) + '%' }"></div></div>
-            <p class="text-xs text-primary-600/80 mt-2">Biasanya 30–60 detik. Sambil menunggu, Anda bisa langsung menyiapkan swafoto di bawah.</p>
+            <p class="text-sm text-primary-700 mt-2">{{ ktpElapsed < 75 ? 'Biasanya 30–60 detik. Sambil menunggu, siapkan swafoto di bawah.' : 'Server AI sedang ramai, jadi lebih lama dari biasanya. Anda boleh tetap menunggu atau lanjut tanpa AI.' }}</p>
+            <button v-if="ktpElapsed >= 45" type="button" class="mt-2 min-h-[44px] text-sm font-semibold text-primary-700 underline underline-offset-4" @click="keManual">Lanjut dengan verifikasi manual</button>
           </div>
 
           <!-- Hasil baca AI -->
@@ -97,6 +98,9 @@
               <Check :ok="!ocrResult.is_screenshot" :text="ocrResult.is_screenshot ? 'Terindikasi tangkapan layar' : 'Bukan tangkapan layar'" />
               <Check v-if="dukcapil" :ok="!!dukcapil.verified" :text="dukcapil.verified ? 'NIK valid (Dukcapil)' : 'NIK belum tervalidasi Dukcapil'" />
             </div>
+          </div>
+          <div v-if="ocrMasalah" role="alert" class="mt-3 p-3 bg-amber-50 border border-amber-200 text-amber-900 text-sm rounded-xl leading-relaxed">{{ ocrMasalah }}
+            <button type="button" class="block min-h-[44px] font-semibold underline underline-offset-4" @click="ktpInput?.click()">Ganti foto e-KTP</button>
           </div>
           <p v-if="ktpError" class="mt-3 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl">{{ ktpError }}
             <button v-if="ktpFile" class="ml-1 font-semibold underline" @click="runKtpOcr(ktpFile)">Coba lagi</button>
@@ -133,7 +137,8 @@
               {{ selfieStage }} {{ selfieElapsed }} dtk
             </p>
             <div class="mt-2 h-1.5 bg-white rounded-full overflow-hidden"><div class="h-full bg-primary-500 transition-all duration-1000" :style="{ width: progress(selfieElapsed, 15) + '%' }"></div></div>
-            <p class="text-xs text-primary-600/80 mt-2">Biasanya kurang dari 15 detik.</p>
+            <p class="text-sm text-primary-700 mt-2">{{ selfieElapsed < 40 ? 'Biasanya kurang dari 15 detik.' : 'Server AI sedang ramai. Anda boleh tetap menunggu atau lanjut tanpa AI.' }}</p>
+            <button v-if="selfieElapsed >= 30" type="button" class="mt-2 min-h-[44px] text-sm font-semibold text-primary-700 underline underline-offset-4" @click="keManual">Lanjut dengan verifikasi manual</button>
           </div>
 
           <div v-if="livenessResult" class="mt-4 rounded-xl border border-slate-200 overflow-hidden">
@@ -172,9 +177,10 @@
           </div>
           <p class="text-xs opacity-70 mt-2">Bobot: keterbacaan KTP 20% · keaslian wajah 35% · kecocokan wajah 45%. Keputusan akhir dihitung saat pengajuan dikirim.</p>
         </section>
-        <p v-if="isAuto && aiFailed" class="text-xs text-slate-600">
-          AI belum berhasil memeriksa foto. Anda bisa coba lagi, atau tetap lanjut — pengajuan akan diperiksa manual oleh tim Operasional.
-        </p>
+        <div v-if="isAuto && aiFailed" class="rounded-xl bg-primary-50 p-4 text-sm text-primary-900 leading-relaxed">
+          AI belum berhasil memeriksa foto Anda. Coba lagi, atau lanjutkan dengan verifikasi manual: foto yang sama diperiksa tim Operasional, paling lama 1×24 jam kerja.
+          <button type="button" class="block min-h-[44px] font-semibold underline underline-offset-4" @click="keManual">Lanjut dengan verifikasi manual</button>
+        </div>
       </div>
 
       <!-- STEP 2: Data Pribadi -->
@@ -399,6 +405,29 @@ const selfieError = ref('')
 // Swafoto sudah dipilih tapi menunggu OCR KTP selesai (face match butuh foto KTP)
 const selfieWaiting = computed(() => isAuto.value && !!selfieFile.value && !livenessResult.value && !selfieScanning.value && !selfieError.value && !ktpError.value)
 const aiFailed = computed(() => !!ktpError.value || !!selfieError.value)
+// Foto terbaca AI tetapi isinya bermasalah: jelaskan apa yang harus diperbaiki
+const ocrMasalah = computed(() => {
+  const o = ocrResult.value
+  if (!o || ocrScanning.value) return ''
+  if (o.is_blur) return 'Foto e-KTP buram. Ambil ulang di tempat terang, tahan ponsel sampai tulisannya tajam.'
+  if (!o.nik) return 'NIK tidak ditemukan di foto ini. Pastikan yang difoto e-KTP, seluruh kartu masuk bingkai, dan tulisannya terbaca.'
+  if (o.is_low_light) return 'Foto e-KTP terlalu gelap. Ambil ulang di tempat yang lebih terang, tanpa pantulan lampu.'
+  if (o.is_screenshot) return 'Ini tampak seperti tangkapan layar. Foto langsung kartu e-KTP Anda.'
+  return ''
+})
+
+/** Jalan keluar saat AI gagal atau lama: foto dan isian tetap, hanya metodenya yang berganti. */
+let giliranAi = 0
+async function keManual() {
+  giliranAi++ // hasil AI yang datang belakangan diabaikan
+  ocrScanning.value = false; selfieScanning.value = false
+  ktpError.value = ''; selfieError.value = ''
+  await draft.clear()
+  await router.replace({ query: { ...route.query, metode: 'manual' } })
+  // Simpan lagi di bawah kunci metode manual; tanpa ini foto hilang bila tab dimuat ulang sebelum ada isian baru
+  await nextTick()
+  await simpanDraf()
+}
 
 // Penghitung detik proses AI (server CPU: OCR ±30–60 dtk, pemeriksaan wajah ±2–15 dtk)
 const now = ref(Date.now())
@@ -517,13 +546,16 @@ let saveTimer: ReturnType<typeof setTimeout> | undefined
 watch([step, sessionId, ktpFile, selfieFile, ocrResult, dukcapil, livenessResult, faceResult, f, emp, add, thr], () => {
   if (restoring.value || step.value > 5) return
   clearTimeout(saveTimer)
-  saveTimer = setTimeout(() => draft.save({
+  saveTimer = setTimeout(simpanDraf, 300)
+}, { deep: true })
+function simpanDraf() {
+  return draft.save({
     step: step.value, sessionId: sessionId.value, sessionAt: sessionAt.value, thr: thr.value,
     ktp: ktpFile.value, ktpName: ktpFile.value?.name, selfie: selfieFile.value, selfieName: selfieFile.value?.name,
     ocrResult: ocrResult.value, dukcapil: dukcapil.value, livenessResult: livenessResult.value, faceResult: faceResult.value,
     f: f.value, emp: emp.value, add: add.value,
-  }), 300)
-}, { deep: true })
+  })
+}
 
 // Langkah disimpan di URL (?langkah=N) agar tombol kembali di HP mundur satu langkah, bukan keluar halaman
 function syncStepFromQuery() {
@@ -596,21 +628,25 @@ function normalizeOcr(o: any) {
 /** OCR e-KTP oleh AI (sekuritas-ai). Jalan begitu foto dipilih/diambil kamera. */
 async function runKtpOcr(file: File) {
   if (ocrScanning.value) return
-  if (!sessionId.value) {
+  // Sesi di server berumur 60 menit: foto yang diganti setelah lama dibiarkan memakai sesi baru
+  if (!sessionId.value || Date.now() - sessionAt.value > SESSION_REUSE_MS) {
     try { await startSession() }
     catch { ktpError.value = 'Sesi eKYC belum siap. Muat ulang halaman.'; return }
   }
   ktpError.value = ''; ocrScanning.value = true; ktpStartedAt.value = Date.now()
   ocrResult.value = null; localOcr.value = null; dukcapil.value = null
+  const giliran = ++giliranAi
   try {
     const res = await ekyc.ocr(sessionId.value, file)
+    if (giliran !== giliranAi) return
     ocrResult.value = res.ocr
     localOcr.value = normalizeOcr(res.ocr)
     if (ocrResult.value?.nik) { try { dukcapil.value = (await ekyc.verifyNik(sessionId.value)).dukcapil } catch {} }
     autofill()
   } catch (e: any) {
+    if (giliran !== giliranAi) return
     ktpError.value = e?.data?.message || 'Gagal membaca e-KTP. Coba lagi atau gunakan foto yang lebih jelas.'
-  } finally { ocrScanning.value = false }
+  } finally { if (giliran === giliranAi) ocrScanning.value = false }
   // Swafoto yang sudah dipilih langsung diperiksa setelah KTP terbaca
   if (ocrResult.value && selfieFile.value && !livenessResult.value) runSelfie()
 }
@@ -618,16 +654,23 @@ async function runKtpOcr(file: File) {
 /** Pemeriksaan swafoto oleh AI: liveness (+ NIK di KTP yang dipegang), lalu kecocokan wajah dengan foto e-KTP. */
 async function runSelfie() {
   if (selfieScanning.value || !selfieFile.value || !ocrResult.value) return
+  if (ktpFile.value && Date.now() - sessionAt.value > SESSION_REUSE_MS) { livenessResult.value = null; runKtpOcr(ktpFile.value); return }
   selfieError.value = ''; selfieScanning.value = true; selfieStartedAt.value = Date.now()
   livenessResult.value = null; faceResult.value = null
+  const giliran = giliranAi
   try {
     selfieStage.value = 'AI memeriksa keaslian wajah…'
-    livenessResult.value = (await ekyc.liveness(sessionId.value, selfieFile.value)).liveness
+    const l = (await ekyc.liveness(sessionId.value, selfieFile.value)).liveness
+    if (giliran !== giliranAi) return
+    livenessResult.value = l
     selfieStage.value = 'AI mencocokkan wajah dengan foto e-KTP…'
-    faceResult.value = (await ekyc.faceMatch(sessionId.value)).face_match
+    const m = (await ekyc.faceMatch(sessionId.value)).face_match
+    if (giliran !== giliranAi) return
+    faceResult.value = m
   } catch (e: any) {
+    if (giliran !== giliranAi) return
     selfieError.value = e?.data?.message || 'Gagal memeriksa swafoto. Coba lagi atau ambil ulang foto.'
-  } finally { selfieScanning.value = false }
+  } finally { if (giliran === giliranAi) selfieScanning.value = false }
 }
 
 // Baris hasil baca AI (field utama + detail dari raw_ocr)
